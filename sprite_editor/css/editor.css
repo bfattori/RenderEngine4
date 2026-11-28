@@ -103,13 +103,16 @@ button.primary:hover { background: #5a7cff; }
   border: 1px solid #4a4a56;
 }
 
-#editor-toolbar,
+.hidden,
 #editor-animation,
 #editor-filters { 
   display: none
 }
 
-#editor-toolbar.visible,
+#editor-toolbar {
+  display: block;
+}
+
 #editor-animation.visible { 
   display: flex;
   gap: 3px;
@@ -117,24 +120,34 @@ button.primary:hover { background: #5a7cff; }
 
 #editor-filters.visible {
   display: grid;
-  grid-template-columns: 185px 250px; 
+  grid-template-columns: 190px 250px; 
   gap: 10px;
 }
 
 #editor-filters label {
-  display: inline-block;
+  display: flex;
   padding-top: 5px;
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #9e9eac;
-  margin: 0 0 -6px;  
+  color: #c5c5cc;
+  margin: 0 0 -6px;
+  font-weight: bold;  
+}
+
+#editor-filters label span {
+  color: #b1b1f8;
+  font-weight: normal;
 }
 
 #editor-toolbar button { 
   padding: 4px 10px; 
   font-size: 12px; 
   margin: 5px 2px; 
+}
+
+#editor-filters label input[type=range] {
+  margin-top: 3px;
 }
 
 .icon-btn {
@@ -187,7 +200,7 @@ div.color-swatch {
 
 #filter-inputs {
   display: block;
-  width: 295px;
+  width: 290px;
   height: 130px;
   border: 1px solid #3c3c46;
   margin: 4px 0;

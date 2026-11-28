@@ -13,23 +13,21 @@
 </head>
 <body>
   <h1>Sprite Editor</h1>
-  <p class="hint">
-    Left click / drag to paint with the foreground color &middot;
-    right click / drag to erase with the background color &middot;
-    hover a cell to inspect it.
-  </p>
+
+  <div class="hidden">
+    <input type="file" id="load" accept="image/*" />
+  </div>
 
   <div class="layout">
     <div id="editor-area">
+      <div id="editor-toolbar"></div>
       <canvas id="editor" width="512" height="512"></canvas>
       <div id="editor-tabs">
         <div class="tabs">
-          <label class="selected">Toolbar</label>
-          <label>Filters</label>
+          <label class="selected">Filters</label>
           <label>Animation</label>
         </div>
-        <div id="editor-toolbar" class="tab visible"></div>
-        <div id="editor-filters" class="tab">
+        <div id="editor-filters" class="tab visible">
           <div class="filter-selection">
             <label for="filter-list">Filter: <select id="filter-list"></select></label>
             <button id="apply-filter" class="primary visible">Apply Filter</button>
@@ -63,12 +61,6 @@
         <label>Cells <input type="number" id="cells" value="16" min="1" max="128" /></label>
         <button id="applyCells">Apply</button>
         <button id="clearGrid">Clear</button>
-      </div>
-
-      <div class="section-title">Sprite</div>
-      <div class="row">
-        <label>Load <input type="file" id="load" accept="image/*" /></label>
-        <button id="export" class="primary">Export PNG</button>
       </div>
 
       <div class="section-title">Preview (1px per cell)</div>

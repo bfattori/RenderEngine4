@@ -41,8 +41,8 @@ export default class Grid {
 
 
   // ---- geometry -------------------------------------------------------
-  #cellsX = 16;
-  #cellsY = 16;
+  #cellsX = 32;
+  #cellsY = 32;
   #gridWidth = 500;
   #gridHeight = 500;
   #cellSizeX = 0;
@@ -73,7 +73,7 @@ export default class Grid {
    * Create a new grid with the given display size and the number of cell
    * divisions along x and y. Optionally attach a canvas immediately.
    */
-  constructor(spriteEditor, gridWidth = 500, gridHeight = 500, cellsX = 16, cellsY = 16, canvas = null) {
+  constructor(spriteEditor, gridWidth = 500, gridHeight = 500, cellsX = 32, cellsY = 32, canvas = null) {
     this.#editorInst = spriteEditor;
     this.#gridWidth = gridWidth;
     this.#gridHeight = gridHeight;

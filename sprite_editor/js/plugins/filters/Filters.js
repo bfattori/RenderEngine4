@@ -74,20 +74,23 @@ export default class Filtering {
    * @param {Array<number>} matrix 
    * @returns {ImageData}
    */
-  static applyColorSpace(imageData, matrix) {
+  static applyColorSpace(imageData, matrix, preMult = false) {
     const data = imageData.data;
+
+    const aP = preMult ? a : 1;
 
     for (let i = 0; i < data.length; i += 4) {
       const r = data[i];
       const g = data[i + 1];
       const b = data[i + 2];
       const a = data[i + 3];
+      const lum = r * 0.2126 + g * 0.7152 + b * 0.0722;
 
       // Uint8ClampedArray automatically clamps results to [0, 255]
-      data[i]     = r * matrix[0]  + g * matrix[1]  + b * matrix[2]  + a * matrix[3]  + matrix[4];
-      data[i + 1] = r * matrix[5]  + g * matrix[6]  + b * matrix[7]  + a * matrix[8]  + matrix[9];
-      data[i + 2] = r * matrix[10] + g * matrix[11] + b * matrix[12] + a * matrix[13] + matrix[14];
-      data[i + 3] = r * matrix[15] + g * matrix[16] + b * matrix[17] + a * matrix[18] + matrix[19];
+      data[i]     = (r * matrix[0]  * aP)  + (g * matrix[1]  * aP) + (b * matrix[2]  * aP) + (preMult ? a : a * matrix[3]) + matrix[4];
+      data[i + 1] = (r * matrix[5]  * aP)  + (g * matrix[6]  * aP) + (b * matrix[7]  * aP) + (preMult ? a : a * matrix[8])  + matrix[9];
+      data[i + 2] = (r * matrix[10] * aP)  + (g * matrix[11] * aP) + (b * matrix[12] * aP) + (preMult ? a : a * matrix[13]) + matrix[14];
+      data[i + 3] = (r * matrix[15] * aP)  + (g * matrix[16] * aP) + (b * matrix[17] * aP) + (preMult ? a : a * matrix[18]) + matrix[19];
     }
 
     return imageData;
@@ -157,16 +160,16 @@ class Kernels {
   static Emboss = { matrix: [2, 1, 0, 1, -1, -1,  0, -1, -2], divisor: 1, offset: 128 };
   static Raised = { matrix: [-2, -1, 0, -1, 1, 1,  0, 1, 2], divisor: 1, offset: 128 };
   
-  static TopLeftLight = { matrix: [1, 1, 0, 
+  static BottomRightLight = { matrix: [1, 1, 0, 
                                     1, 0, -1, 
                                     0, -1, -1], divisor: 1, offset: 128 };
-  static BottomLeftLight = { matrix: [0, -1, -1, 
+  static TopRightLight = { matrix: [0, -1, -1, 
                                         1, 0, -1, 
                                         1, 1, 0], divisor: 1, offset: 128 };
-  static TopRightLight = { matrix: [0, 1, 1, 
+  static BottomLeftLight = { matrix: [0, 1, 1, 
                                     -1, 0, 1, 
                                     -1, -1, 0], divisor: 1, offset: 128 };
-  static BottomRightLight = { matrix: [-1, -1, 0, 
+  static TopLeftLight = { matrix: [-1, -1, 0, 
                                        -1, 0, 1, 
                                         0, 1, 1], divisor: 1, offset: 128 };
 
@@ -195,194 +198,129 @@ class Kernels {
   static Tritanopia = [0.950, 0.050, 0.000, 0, 0, 0.000, 0.433, 0.567, 0, 0, 0.000, 0.475, 0.525, 0, 0, 0, 0, 0, 1, 0];
 }
 
-class ToolFunctions {
-  // Tool functions
-  static Contrast = ({amt}) => { 
-    return [amt, 0, 0, 0, 128 * (1 - amt),  0, amt, 0, 0, 128 * (1 - amt),  0, 0, amt, 0, 128 * (1 - amt),  0, 0, 0, 1, 0]; 
-  }
-  static Tint = ({tint}) => {
-    const shift = tint * 0.005;
-    return new Float32Array([1 + shift * 0.5, 0, 0, 0, tint * 0.2, 0, 1 - shift, 0, 0, -tint * 0.4, 0, 0, 1 + shift * 0.5, 0, tint * 0.2, 0, 0, 0, 1, 0]);
-  }
-  static Saturation = ({sat}) => {
-    const inv = 1 - sat, r = 0.2126 * inv, g = 0.7152 * inv, b = 0.0722 * inv;
-    return new Float32Array([r + sat, g, b, 0, 0, r, g + sat, b, 0, 0, r, g, b + sat, 0, 0, 0, 0, 0, 1, 0 ]);
-  }
-  static RotateHues = ({degrees}) => {
-    const rad = (degrees * Math.PI) / 180;
-    const cos = Math.cos(rad);
-    const sin = Math.sin(rad);
-    const lumR = 0.2126, lumG = 0.7152, lumB = 0.0722;
-
-    return new Float32Array([
-      lumR + cos * (1 - lumR) - sin * lumR,
-      lumG - cos * lumG - sin * lumG,
-      lumB - cos * lumB + sin * (1 - lumB), 0, 0,
-
-      lumR - cos * lumR + sin * 0.143,
-      lumG + cos * (1 - lumG) + sin * 0.140,
-      lumB - cos * lumB - sin * 0.283, 0, 0,
-
-      lumR - cos * lumR - sin * (1 - lumR),
-      lumG - cos * lumG + sin * lumG,
-      lumB + cos * (1 - lumB) + sin * lumB, 0, 0,
-
-      0, 0, 0, 1, 0
-    ]);
-  }
-  static ColorTemperature = ({temp}) => {
-    temp = Math.max(-50, Math.min(50, temp));
-    return new Float32Array([1 + temp * 0.005, 0, 0, 0, temp * 0.4, 0, 1, 0, 0, 0, 0, 0, 1 - temp * 0.005, 0, -temp * 0.4, 0, 0, 0, 1, 0]);
-  }
-  static Colorize = ({r, g, b, amount}) => {
-    const inv = 1 - amount;
-    return new Float32Array([inv, 0, 0, 0, r * amount, 0, inv, 0, 0, g * amount, 0, 0, inv, 0, b * amount, 0, 0, 0, 1, 0]);
-  }
-  static Chromakey = ({channel, amount}) => {
-    const inv = 1 - amount, lumR = 0.2126 * amount, lumG = 0.7152 * amount, lumB = 0.0722 * amount;
-    return new Float32Array([
-      channel === 'r' ? 1 : lumR + inv, channel === 'r' ? 0 : lumG,       channel === 'r' ? 0 : lumB,       0, 0,
-      channel === 'g' ? 0 : lumR,       channel === 'g' ? 1 : lumG + inv, channel === 'g' ? 0 : lumB,       0, 0,
-      channel === 'b' ? 0 : lumR,       channel === 'b' ? 0 : lumG,       channel === 'b' ? 1 : lumB + inv, 0, 0,
-      0,                                0,                                0,                                1, 0
-    ]);
-  }
-  static ContrastBoost = ({contrast, bias} = {bias:0}) => {
-    const offset = 128 * (1 - contrast) + bias;
-    return new Float32Array([1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, contrast, offset]);
-  }
-  static AdjustLevels = ({blackPoint, whitePoint} = {blackPoint:0, whitePoint:1}) => {
-    const scale = 255 / Math.max(1, whitePoint - blackPoint);
-    const offset = -blackPoint * scale;
-    return new Float32Array([scale, 0, 0, 0, offset, 0, scale, 0, 0, offset, 0, 0, scale, 0, offset, 0, 0, 0, 1, 0]);
-  }
-}
-
 // ====================================================================
 // Filter Sets
 // ====================================================================
 
 const FilterKernels = {
-  // Image operations
-  image: {
-    "Blur": {
-      inputs: [
-        {type:Filtering.INPUTS.select, options:['Box', 'Gaussian', 'Smooth Gaussian'], selected:'Box', name:"Blur Type", var:"type"},
-        {type:Filtering.INPUTS.oneOf, options:['Low', 'Mid', 'High'], selected:'Low', name:"Strength", var:"amt", when:["type"], is:["Box"]},
-      ],
-      matrix: ({type, amt}) => {
-        let mtx, div;
-        switch(type) {
-          case 'Box': 
-            if (amt === "Low") {
-              mtx = Kernels.LessBlur; div = 4;
-            } else if (amt === "High") {
-              mtx = Kernels.MoreBlur; div = 6;
-            } else {
-              mtx = Kernels.Blur; div = 6;
-            }
-            break;
-          case 'Gaussian': mtx = Kernels.GaussianBlur; div = 16; break;
-          case 'Smooth Gaussian': mtx = Kernels.SmoothGaussian; div = 256; break;
-        }
-        return { matrix: mtx, divisor: div, offset: 0 };
+  "Blur": {
+    inputs: [
+      {type:Filtering.INPUTS.select, options:['Box', 'Gaussian', 'Smooth Gaussian'], selected:'Box', name:"Blur Type", var:"type"},
+      {type:Filtering.INPUTS.oneOf, options:['Low', 'Mid', 'High'], selected:'Low', name:"Strength", var:"amt", when:["type"], is:["Box"]},
+    ],
+    matrix: ({type, amt}) => {
+      let mtx, div;
+      switch(type) {
+        case 'Box': 
+          if (amt === "Low") {
+            mtx = Kernels.LessBlur; div = 4;
+          } else if (amt === "High") {
+            mtx = Kernels.MoreBlur; div = 6;
+          } else {
+            mtx = Kernels.Blur; div = 6;
+          }
+          break;
+        case 'Gaussian': mtx = Kernels.GaussianBlur; div = 16; break;
+        case 'Smooth Gaussian': mtx = Kernels.SmoothGaussian; div = 256; break;
       }
-    },
-    "Stylize": {
-      inputs: [
-        {type:Filtering.INPUTS.select, options:["Invert","High Pass","Unsharp","Grayscale","Sepia","1930s Technicolor","Vintage Polaroid","Night Vision","Channel Swap","Mask"], selected:"Invert", name:"Effect", var:"type", colorspace:true}
-      ],
-      colorspace: true,
-      matrix: ({type}) => {
-        switch(type) {
-          case "Invert": return Kernels.Invert;
-          case "Grayscale": return Kernels.Grayscale;
-          case "Sepia": return Kernels.Sepia;
-          case "1930s Technicolor": return Kernels.Technicolor;
-          case "Vintage Polaroid": return Kernels.Polaroid;
-          case "Night Vision": return Kernels.NightVision;
-          case "Channel Swap": return Kernels.BGRSwap;
-          case "Mask": return Kernels.Mask;
-          case "High Pass": return Kernels.HighPass;
-          case "Unsharp": return Kernels.Unsharp;
+      return { matrix: mtx, divisor: div, offset: 0 };
+    }
+  },
+  "Stylize": {
+    inputs: [
+      {type:Filtering.INPUTS.select, options:["Invert","High Pass","Unsharp","Grayscale","Sepia","1930s Technicolor","Vintage Polaroid","Night Vision","Channel Swap","Mask"], selected:"Invert", name:"Effect", var:"type", colorspace:true}
+    ],
+    colorspace: true,
+    matrix: ({type}) => {
+      switch(type) {
+        case "Invert": return Kernels.Invert;
+        case "Grayscale": return Kernels.Grayscale;
+        case "Sepia": return Kernels.Sepia;
+        case "1930s Technicolor": return Kernels.Technicolor;
+        case "Vintage Polaroid": return Kernels.Polaroid;
+        case "Night Vision": return Kernels.NightVision;
+        case "Channel Swap": return Kernels.BGRSwap;
+        case "Mask": return Kernels.Mask;
+        case "High Pass": return Kernels.HighPass;
+        case "Unsharp": return Kernels.Unsharp;
 
-        }
       }
-    },
-    "Find Edges": {
-      inputs: [
-        {type:Filtering.INPUTS.select, options:["Normal", "Outline", "Sobel", "Sobel-Feldman", "Prewitt", "Scharr"], selected:'Normal', name:"Algorithm", var:"type"},
-        {type:Filtering.INPUTS.oneOf, options:["Horizontal", "Vertical"], selected:"Horizontal", name:"Direction", var:"dir", when:["type"], is:["Sobel", "Sobel-Feldman", "Prewitt", "Scharr"]}
-      ],
-      matrix: ({type, dir}) => {
-        switch(type) {
-          case "Normal": return Kernels.FindEdges;
-          case "Outline": return Kernels.Outline;
-          case "Sobel": return dir === "Horizontal" ? Kernels.SobelHoriz : Kernels.SobelVert;
-          case "Sobel-Feldman": return dir === "Horizontal" ? Kernels.SFHoriz : Kernels.SFVert;
-          case "Prewitt": return dir === "Horizontal" ? Kernels.PrewittHoriz : Kernels.PrewittVert;
-          case "Scharr": return dir === "Horizontal" ? Kernels.ScharrHoriz : Kernels.SharrVert;
-        }
+    }
+  },
+  "Find Edges": {
+    inputs: [
+      {type:Filtering.INPUTS.select, options:["Normal", "Outline", "Sobel", "Sobel-Feldman", "Prewitt", "Scharr"], selected:'Normal', name:"Algorithm", var:"type"},
+      {type:Filtering.INPUTS.oneOf, options:["Horizontal", "Vertical"], selected:"Horizontal", name:"Direction", var:"dir", when:["type"], is:["Sobel", "Sobel-Feldman", "Prewitt", "Scharr"]}
+    ],
+    matrix: ({type, dir}) => {
+      switch(type) {
+        case "Normal": return Kernels.FindEdges;
+        case "Outline": return Kernels.Outline;
+        case "Sobel": return dir === "Horizontal" ? Kernels.SobelHoriz : Kernels.SobelVert;
+        case "Sobel-Feldman": return dir === "Horizontal" ? Kernels.SFHoriz : Kernels.SFVert;
+        case "Prewitt": return dir === "Horizontal" ? Kernels.PrewittHoriz : Kernels.PrewittVert;
+        case "Scharr": return dir === "Horizontal" ? Kernels.ScharrHoriz : Kernels.SharrVert;
       }
-    },
-    "Sharpen": {
-      inputs: [
-        {type:Filtering.INPUTS.oneOf, options:["Normal", "More"], selected:"Normal", name:"Amount", var:"amt"}
-      ],
-      matrix: ({amt}) => {
-        if (amt === "normal") return Kernels.Sharpen
-        else return Kernels.SharpenMore;
+    }
+  },
+  "Sharpen": {
+    inputs: [
+      {type:Filtering.INPUTS.oneOf, options:["Normal", "More"], selected:"Normal", name:"Amount", var:"amt"}
+    ],
+    matrix: ({amt}) => {
+      if (amt === "normal") return Kernels.Sharpen
+      else return Kernels.SharpenMore;
+    }
+  },
+  "Emboss": {
+    inputs: [
+      {type:Filtering.INPUTS.select, options:["Embossed", "Raised", "Lighting"], selected:"Embossed", name:"Style", var:"style"},
+      {type:Filtering.INPUTS.select, options:["Top/Left", "Top/Right", "Bottom/Left", "Bottom/Right"], selected:"Top/Left", name:"Light Direction", var:"dir", when:["style"], is:["Lighting"]}
+    ],
+    matrix: ({style, dir}) => {
+      let mtx;
+      switch (style) {
+        case "Embossed": return Kernels.Emboss;
+        case "Raised": return Kernels.Raised;
+        case "Lighting":
+          switch(dir) {
+            case "Top/Left": return Kernels.TopLeftLight;
+            case "Top/Right": return Kernels.TopRightLight;
+            case "Bottom/Left": return Kernels.BottomLeftLight;
+            case "Bottom/Right": return Kernels.BottomRightLight;
+          }
       }
-    },
-    "Emboss": {
-      inputs: [
-        {type:Filtering.INPUTS.select, options:["Embossed", "Raised", "Lighting"], selected:"Embossed", name:"Style", var:"style"},
-        {type:Filtering.INPUTS.select, options:["Top/Left", "Top/Right", "Bottom/Left", "Bottom/Right"], selected:"Top/Left", name:"Light Direction", var:"dir", when:["style"], is:["Lighting"]}
-      ],
-      matrix: ({style, dir}) => {
-        let mtx;
-        switch (style) {
-          case "Embossed": return Kernels.Emboss;
-          case "Raised": return Kernels.Raised;
-          case "Lighting":
-            switch(dir) {
-              case "Top/Left": return Kernels.TopLeftLight;
-              case "Top/Right": return Kernels.TopRightLight;
-              case "Bottom/Left": return Kernels.BottomLeftLight;
-              case "Bottom/Right": return Kernels.BottomRightLight;
-            }
-        }
+    }
+  },
+  "Motion Blur": {
+    inputs: [
+      {type:Filtering.INPUTS.oneOf, options:['90°','45°','135°','0°'], selected:'90°', name:"Direction", var:"dir"},
+      {type:Filtering.INPUTS.oneOf, options:['Low','Mid','High'], selected:'Mid', name:"Intensity", var:"amt"}
+    ],
+    matrix: ({dir, amt}) => {
+      let d = 4;
+      if (amt === 'Low') { amt = 0.75; d = 5; }
+      else if (amt === 'High') { amt = 1.5; d = 6; }
+      else amt = 1;
+      let mtx;
+      switch(dir) {
+        case '90°': mtx = Kernels.MBlurHoriz(amt); break;
+        case '45°': mtx = Kernels.MBlurTopRight(amt); break;
+        case '135°': mtx = Kernels.MBlurTopLeft(amt); break;
+        case '0°': mtx = Kernels.MBlurVert(amt); break;
       }
-    },
-    "Motion Blur": {
-      inputs: [
-        {type:Filtering.INPUTS.oneOf, options:['90°','45°','135°','0°'], selected:'90°', name:"Direction", var:"dir"},
-        {type:Filtering.INPUTS.oneOf, options:['Low','Mid','High'], selected:'Mid', name:"Intensity", var:"amt"}
-      ],
-      matrix: ({dir, amt}) => {
-        let d = 4;
-        if (amt === 'Low') { amt = 0.75; d = 5; }
-        else if (amt === 'High') { amt = 1.5; d = 6; }
-        else amt = 1;
-        let mtx;
-        switch(dir) {
-          case '90°': mtx = Kernels.MBlurHoriz(amt); break;
-          case '45°': mtx = Kernels.MBlurTopRight(amt); break;
-          case '135°': mtx = Kernels.MBlurTopLeft(amt); break;
-          case '0°': mtx = Kernels.MBlurVert(amt); break;
-        }
-        return { matrix: mtx, divisor: 4, offset: 0};
-      }
-    },
-    "Color Blindness": {
-      inputs: [
-        {type:Filtering.INPUTS.select, options:["Protanopia (Red)", "Deuteranopia (Green)", "Tritanopia (Blue)"], selected:"Protanopia (Red)", name:"Type", var:"type"}
-      ],
-      matrix: ({type}) => {
-        if (type === "Protanopia (Red)") return Kernels.Protanopia
-        else if (type === "Deuteranopia (Green)") return Kernels.Deuteranopia
-        else return Kernels.Tritanopia;
-      }
+      return { matrix: mtx, divisor: 4, offset: 0};
+    }
+  },
+  "Color Blindness": {
+    inputs: [
+      {type:Filtering.INPUTS.select, options:["Protanopia (Red)", "Deuteranopia (Green)", "Tritanopia (Blue)"], selected:"Protanopia (Red)", name:"Type", var:"type"}
+    ],
+    colorspace: true,
+    matrix: ({type}) => {
+      if (type === "Protanopia (Red)") return Kernels.Protanopia
+      else if (type === "Deuteranopia (Green)") return Kernels.Deuteranopia
+      else return Kernels.Tritanopia;
     }
   }
 };
@@ -390,44 +328,106 @@ const FilterKernels = {
 const FilterTools = {
   "Brightness": {
     inputs: [
-      {type:Filtering.INPUTS.slider, val:0, min:-1, max:1, decimal:true, name:"Brightness", var:"amt"}
+      {type:Filtering.INPUTS.slider, val:1, min:0, max:2, decimal:true, name:"Brightness", var:"amt"}
     ],
     filter: ({amt}) => {
       if (amt === 0) {
         return Kernels.Identity;
       }
-      return [amt, 0, 0, 0, 1,  0, amt, 0, 0, 1,  0, 0, amt, 0, 1,  0, 0, 0, amt, 0]; 
+      return [amt, 0, 0, 0, 0,
+              0, amt, 0, 0, 0,  
+              0, 0, amt, 0, 0,  
+              0, 0, 0,   1, 0]; 
     }
   },
   "Contrast": {
     inputs: [{
-      type:Filtering.INPUTS.slider, val:0, min:-3, max:3, decimal:true, name:"Contrast", var:"amt"
+      type:Filtering.INPUTS.slider, val:1, min:0, max:2, decimal:true, name:"Contrast", var:"amt"
     }],
-    filter: ToolFunctions.Contrast
+    filter: ({amt}) => { 
+      return [amt, 0, 0, (1 - amt) * 0.5, 0, 
+              0, amt, 0, (1 - amt) * 0.5, 0,
+              0, 0, amt, (1 - amt) * 0.5, 0, 
+              0, 0, 0,   1,               0]; 
+    }
   },
   "Tint": {
     inputs: [{
       type:Filtering.INPUTS.slider, val:0, min:-50, max:50, name:"Tint", var:"tint"
     }],
-    filter: ToolFunctions.Tint
+    filter: ({tint}) => {
+      const shift = tint * 0.005;
+      return new Float32Array([1 + shift * 0.5, 0, 0, 0, tint * 0.2, 0, 1 - shift, 0, 0, -tint * 0.4, 0, 0, 1 + shift * 0.5, 0, tint * 0.2, 0, 0, 0, 1, 0]);
+    }
   },
   "Saturation": {
     inputs: [{
       type:Filtering.INPUTS.slider, val:1, min:0, max:2, decimal:true, name:"Saturation", var:"sat"
     }],
-    filter: ToolFunctions.Saturation
+    preMultiply: true,
+    filter: ({sat}) => {
+      const rC = 0.2126, gC = 0.7152, bC = 0.0722;
+      const inv = 1.0 - sat;
+      return new Float32Array([sat + inv * rC, inv * gC, inv * bC, 0, 0,
+                               inv * rC, sat + inv * gC, inv * bC, 0, 0, 
+                               inv * rC, inv * gC, sat + inv * bC, 0, 0,
+                               0, 0, 0, 1, 0 ]);
+    }
+  },
+  "Darken & Lighten": {
+    inputs: [{
+      type:Filtering.INPUTS.slider, val:0, min:-1, max:1, decimal:true, name:"Amount", var:"amt"
+    }],
+    filter: ({amt}) => {
+      if (amt < 0)
+        // darken
+        return new Float32Array([1 - Math.abs(amt), 0, 0, 0, 0, 
+                                 0, 1 - Math.abs(amt), 0, 0, 0,
+                                 0, 0, 1 - Math.abs(amt), 0, 0,
+                                 0, 0, 0,                 1, 0 ]);
+      else
+        // lighten
+        return new Float32Array([1 - amt, 0, 0, amt, 0, 
+                                 0, 1 - amt, 0, amt, 0, 
+                                 0, 0, 1 - amt, amt, 0, 
+                                 0, 0, 0,       1,   0 ]);
+    }
   },
   "Rotate Hue": {
     inputs: [{
       type:Filtering.INPUTS.slider, val:0, min:0, max:360, name:"Degrees", var:"degrees"
     }],
-    filter: ToolFunctions.RotateHues
+    filter: ({degrees}) => {
+      const rad = (degrees * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      const lumR = 0.2126, lumG = 0.7152, lumB = 0.0722;
+
+      return new Float32Array([
+        lumR + cos * (1 - lumR) - sin * lumR,
+        lumG - cos * lumG - sin * lumG,
+        lumB - cos * lumB + sin * (1 - lumB), 0, 0,
+
+        lumR - cos * lumR + sin * 0.143,
+        lumG + cos * (1 - lumG) + sin * 0.140,
+        lumB - cos * lumB - sin * 0.283, 0, 0,
+
+        lumR - cos * lumR - sin * (1 - lumR),
+        lumG - cos * lumG + sin * lumG,
+        lumB + cos * (1 - lumB) + sin * lumB, 0, 0,
+
+        0, 0, 0, 1, 0
+      ]);
+    }
   },
   "Color Temperature": {
     inputs: [{
       type:Filtering.INPUTS.slider, val:0, min:-50, max:50, name:"Warmth", var:"temp"
     }],
-    filter: ToolFunctions.ColorTemperature
+    filter: ({temp}) => {
+      temp = Math.max(-50, Math.min(50, temp));
+      return new Float32Array([1 + temp * 0.005, 0, 0, 0, temp * 0.4, 0, 1, 0, 0, 0, 0, 0, 1 - temp * 0.005, 0, -temp * 0.4, 0, 0, 0, 1, 0]);
+    }
   },
   "Exposure": {
     inputs: [
@@ -450,28 +450,46 @@ const FilterTools = {
       {type:Filtering.INPUTS.slider, val:0, min:0, max:255, name:"Blue", var:"b"},
       {type:Filtering.INPUTS.slider, val:0, min:0, max:1, decimal:true, name:"Amount", var:"amount"}
     ],
-    filter: ToolFunctions.Colorize
+    filter: ({r, g, b, amount}) => {
+      const inv = 1 - amount;
+      return new Float32Array([inv, 0, 0, 0, r * amount, 0, inv, 0, 0, g * amount, 0, 0, inv, 0, b * amount, 0, 0, 0, 1, 0]);
+    }
   },
   "Chroma Key": {
     inputs: [
       {type:Filtering.INPUTS.oneOf, options:['Red','Green','Blue'], selected:'Green', name:"Channel", var:"channel"},
       {type:Filtering.INPUTS.slider, val:0, min:0, max:1, decimal:true, name:"Amount", var:"amount"}
     ],
-    Filter: ToolFunctions.Chromakey
+    filter:  ({channel, amount}) => {
+      const inv = 1 - amount, lumR = 0.2126 * amount, lumG = 0.7152 * amount, lumB = 0.0722 * amount;
+      return new Float32Array([
+        channel === 'r' ? 1 : lumR + inv, channel === 'r' ? 0 : lumG,       channel === 'r' ? 0 : lumB,       0, 0,
+        channel === 'g' ? 0 : lumR,       channel === 'g' ? 1 : lumG + inv, channel === 'g' ? 0 : lumB,       0, 0,
+        channel === 'b' ? 0 : lumR,       channel === 'b' ? 0 : lumG,       channel === 'b' ? 1 : lumB + inv, 0, 0,
+        0,                                0,                                0,                                1, 0
+      ]);
+    }
   },
   "Contrast Boost": {
     inputs: [
       {type:Filtering.INPUTS.slider, val:1, min:0, max:3, decimal:true, name:"Contrast", var:"contrast"},
       {type:Filtering.INPUTS.slider, val:0, min:-128, max:128, name:"Bias", var:"bias"}
     ],
-    filter: ToolFunctions.ContrastBoost
+    filter: ({contrast, bias} = {bias:0}) => {
+      const offset = 128 * (1 - contrast) + bias;
+      return new Float32Array([1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, contrast, offset]);
+    }
   },
   "Adjust Levels": {
     inputs: [
       {type:Filtering.INPUTS.slider, val:0, min:0, max:254, name:"Black Level", var:"blackPoint"},
       {type:Filtering.INPUTS.slider, val:1, min:1, max:255, name:"White Level", var:"whitePoint"}
     ],
-    filter: ToolFunctions.AdjustLevels
+    filter: ({blackPoint, whitePoint} = {blackPoint:0, whitePoint:1}) => {
+      const scale = 255 / Math.max(1, whitePoint - blackPoint);
+      const offset = -blackPoint * scale;
+      return new Float32Array([scale, 0, 0, 0, offset, 0, scale, 0, 0, offset, 0, 0, scale, 0, offset, 0, 0, 0, 1, 0]);
+    }
   }
 };
 

@@ -2,7 +2,8 @@ import Grid from './Grid.js';
 import ColorUtil from './ColorUtil.js';
 
 import { DefaultPaint, DefaultErase, DefaultUndo, DefaultShift, 
-  DefaultFlip, DefaultRotate, DefaultCaptureFrame } from './plugins/toolbar/Buttons.js';
+  DefaultFlip, DefaultRotate, DefaultCaptureFrame, DefaultSaveSprite,
+  DefaultLoadSprite } from './plugins/toolbar/Buttons.js';
 import Filtering, { FilterKernels, FilterTools } from './plugins/filters/Filters.js';
 
 export default class SpriteEditor {
@@ -20,6 +21,7 @@ export default class SpriteEditor {
   #actionHandlers = new Map();
 
   #previousColors = [];
+  #hotkeys = [];
 
   static getInstance(editorEl, previewEl) {
     if (SpriteEditor.#instance === null)
@@ -42,14 +44,14 @@ export default class SpriteEditor {
     });
 
     this.#previewCtx.imageSmoothingEnabled = false;
-    this.#grid = new Grid(this, editorEl.width, editorEl.height, 16, 16, editorEl);
+    this.#grid = new Grid(this, editorEl.width, editorEl.height, 32, 32, editorEl);
     
     this.#setupEvents();
 
     // add the default plugins
     const firstButton = new DefaultPaint();
     this.addButtons(firstButton, new DefaultErase(), new DefaultUndo(), new DefaultCaptureFrame(),
-      new DefaultShift(), new DefaultFlip(), new DefaultRotate()
+      new DefaultShift(), new DefaultFlip(), new DefaultRotate(), new DefaultLoadSprite(), new DefaultSaveSprite()
     );
 
     // load default filters
@@ -148,6 +150,10 @@ export default class SpriteEditor {
     button.activate(this);
   }
 
+  getButton(buttonName) {
+    return this.#toolbarButtons.get(buttonName);
+  }
+
   /**
    * Enables the plugin associated with the button
    * @param {DefaultToolbarButton} button - The toolbar button
@@ -164,6 +170,21 @@ export default class SpriteEditor {
       this.grid.action = button.action;
 
     button.enabled();
+  }
+
+  addHotkey(handler) {
+    this.#hotkeys.push(handler);
+  }
+
+  triggerHotkeys(e) {
+    let activated = false;
+    
+    this.#hotkeys.forEach(hkHandler => {
+      if (hkHandler(e))
+        activated |= true;
+    });
+    if (activated)
+      e.preventDefault();
   }
 
   //--------------------------------------------------------------
@@ -222,7 +243,7 @@ export default class SpriteEditor {
     let header = document.createElement('optgroup');
     header.label = 'Image Filters'
     select.appendChild(header);
-    Object.keys(FilterKernels.image).forEach(k => {
+    Object.keys(FilterKernels).forEach(k => {
       const opt = document.createElement('option');
       opt.label = k;
       opt.value = `image:${k}`;
@@ -279,7 +300,7 @@ export default class SpriteEditor {
     tool.classList.add('visible');    // Filter tool inputs
     tool.replaceChildren();
 
-    const filter = type === Filtering.TYPE.Tool ? FilterTools[name] : FilterKernels[type][name];
+    const filter = type === Filtering.TYPE.Tool ? FilterTools[name] : FilterKernels[name];
     const vars = filter.inputs ? filter.inputs.map(e => e.var) : null;
 
     this.#filterFn = () => { 
@@ -297,7 +318,7 @@ export default class SpriteEditor {
         case Filtering.TYPE.Image: 
           result = !filter.colorspace ? 
             Filtering.apply2dKernel(this.#grid.previewImage, matrix.matrix, matrix.divisor, matrix.offset) :
-            Filtering.applyColorSpace(this.#grid.previewImage, matrix);
+            Filtering.applyColorSpace(this.#grid.previewImage, matrix, filter.preMultiply);
           break;
         case Filtering.TYPE.Tool:
           result = Filtering.applyColorSpace(this.#grid.previewImage, matrix);
@@ -544,14 +565,6 @@ export default class SpriteEditor {
     // ---- load sprite ----
     document.getElementById('load').addEventListener('change', (e) => { this.#loadSprite(e); });
 
-    // ---- export PNG ----
-    document.getElementById('export').addEventListener('click', () => {
-      const a = document.createElement('a');
-      a.href = this.#grid.toDataURL('image/png');
-      a.download = 'sprite.png';
-      a.click();
-    });
-
     // ---- hover readout ----
     const hoverEl = document.getElementById('hover');
     this.#editorEl.addEventListener('mousemove', () => {
@@ -581,7 +594,7 @@ export default class SpriteEditor {
     //=======================
     // Keyboard handlers
 
-    window.addEventListener('keydown', (e) => { this.triggerHandler('keyDown', e.key, e.code); })
+    window.addEventListener('keydown', (e) => { if (!this.triggerHotkeys(e)) this.triggerHandler('keyDown', e.key, e.code);  })
     window.addEventListener('keyup', (e) => { this.triggerHandler('keyUp', e.key, e.code); })
     window.addEventListener('keypress', (e) => { this.triggerHandler('keyPress', e.key, e.code); })
   }

@@ -32,6 +32,8 @@ export default class DefaultToolbarButton {
       this.spriteEditor.enableButton(this);
     });
     
+    this.#setHotkey();
+
     this.#editor.pluginToolbar.appendChild(this.#button);
   }
 
@@ -107,6 +109,46 @@ export default class DefaultToolbarButton {
     return {};
   }
 
+  #setHotkey() {
+    const NONE = 0, CONTROL = 1, ALT = CONTROL << 1, SHIFT = CONTROL << 2, META = CONTROL << 3;
+    const control = ['ctrl','control','ctl'], alt = ['alt','alternate','option','opt'], shift = ['shift', 'shft'], spacebar = ['spacebar','bar','spcbar'], enter = ['enter','return','rtn','ent'];
+    if (this.options.hotkey) {
+      const parts = this.options.hotkey.toLowerCase().split('+');
+      let modifier = NONE, key;
+      parts.forEach(part => {
+        if (control.includes(part))
+          modifier |= CONTROL;
+        else
+        if (shift.includes(part))
+          modifier |= SHIFT;
+        else
+        if (alt.includes(part))
+          modifier |= ALT;
+        else
+        if (spacebar.includes(part))
+          key = ' ';
+        else
+        if (enter.includes(part))
+          key = 'enter';
+        else
+          if (!key && /[a-z1-9\[\]\\;',./`]/.test(part)) key = part;
+      });
+
+      const $name = this.name;
+      this.spriteEditor.addHotkey((e) => {
+        let activate = key && key === e.key.toLowerCase(), mod = modifier === 0;
+        if ((modifier & CONTROL) === CONTROL && e.ctrlKey) mod = true;
+        if ((modifier & ALT) === ALT && e.altKey) mod = true;
+        if ((modifier & SHIFT) === SHIFT && e.shiftKey) mod = true;
+
+        if (activate && mod)
+          this.spriteEditor.enableButton(this.spriteEditor.getButton($name));
+        
+        return activate;
+      });
+    }
+  }
+
   /**
    * Activate the toolbar button and add it to the toolbar
    * @param {SpriteEditor} editor - The sprite editor that owns the toolbar
@@ -147,7 +189,7 @@ class DefaultPaint extends DefaultToolbarButton {
 
   get options() {
     return {
-      hotkey: 'spacebar'
+      hotkey: 'Spacebar'
     };
   }
 
@@ -207,7 +249,7 @@ class DefaultErase extends DefaultToolbarButton {
 
   get options() {
     return {
-      hotkey: 'shift+spacebar'
+      hotkey: 'Shift+Spacebar'
     }
   }
 
@@ -283,7 +325,7 @@ class DefaultUndo extends DefaultToolbarButton {
 
   get options() {
     return {
-      hotkey: "ctrl+z",
+      hotkey: "Ctrl+Z",
       priority: 1.0,
       momentary: true,
       always: ['mouseDown', 'mouseUp', 'mouseMove', 'mouseLeave', 'clearGrid', 'beforeFilter']
@@ -406,7 +448,7 @@ class DefaultShift extends DefaultToolbarButton {
 
   get options() {
     return {
-      hotkey: 's',
+      hotkey: 'S',
       momentary: true,
       always: ['keyDown']
     };
@@ -496,7 +538,7 @@ class DefaultFlip extends DefaultToolbarButton {
 
   get options() {
     return {
-      hotkey: 'f',
+      hotkey: 'F',
       always: ['keyDown'],
       momentary: true
     };
@@ -506,7 +548,7 @@ class DefaultFlip extends DefaultToolbarButton {
     super.activate(editor);
 
     // register to handle events
-    editor.addHandler(this, 'keyDown', (key) => { this.#pressedKey(key); });
+    //editor.addHandler(this, 'keyDown', (key) => { this.#pressedKey(key); });
   }
 
   enabled() {
@@ -563,7 +605,7 @@ class DefaultRotate extends DefaultToolbarButton {
 
   get options() {
     return {
-      hotkey: 'r',
+      hotkey: 'R',
       always: ['keyDown'],
       momentary: true
     };
@@ -625,7 +667,7 @@ class DefaultCaptureFrame extends DefaultToolbarButton {
 
   get options() {
     return {
-      hotkey: 'enter',
+      hotkey: 'Enter',
       momentary: true
     };
   }
@@ -644,6 +686,69 @@ class DefaultCaptureFrame extends DefaultToolbarButton {
   }  
 }
 
+class DefaultSaveSprite extends DefaultToolbarButton {
+  constructor() {
+    super('SaveSprite', 'Save the current frame as a single image');
+  }
+  
+  get icon() {
+    return super.icon + 'save.png';
+  }
+
+  get options() {
+    return {
+      hotkey: 'Ctrl+S',
+      momentary: true
+    };
+  }
+
+  enabled() {
+    super.enabled();
+    this.#saveFrame();
+    this.disabled();
+  }
+
+  //--------------------------------
+
+  #saveFrame() {
+    const a = document.createElement('a');
+    a.href = this.spriteEditor.grid.toDataURL('image/png');
+    a.download = 'sprite.png';
+    a.click();
+  }  
+}
+
+class DefaultLoadSprite extends DefaultToolbarButton {
+  constructor() {
+    super('LoadSprite', 'Load a sprite bitmap');
+  }
+  
+  get icon() {
+    return super.icon + 'open.png';
+  }
+
+  get options() {
+    return {
+      hotkey: 'Ctrl+O',
+      momentary: true
+    };
+  }
+
+  enabled() {
+    super.enabled();
+    this.#loadFrame();
+    this.disabled();
+  }
+
+  //--------------------------------
+
+  #loadFrame() {
+    const e = new MouseEvent('click', { bubbles: true });
+    document.getElementById("load").dispatchEvent(e);
+  }  
+}
+
+
 // export default plugins
 export {
   DefaultPaint,
@@ -652,5 +757,7 @@ export {
   DefaultShift,
   DefaultFlip,
   DefaultRotate,
-  DefaultCaptureFrame
+  DefaultCaptureFrame,
+  DefaultSaveSprite,
+  DefaultLoadSprite
 };
