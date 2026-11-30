@@ -1,10 +1,11 @@
 import Grid from './Grid.js';
 import ColorUtil from './ColorUtil.js';
 
-import { DefaultPaint, DefaultErase, DefaultUndo, DefaultShift, 
-  DefaultFlip, DefaultRotate, DefaultCaptureFrame, DefaultSaveSprite,
-  DefaultLoadSprite } from './plugins/toolbar/Buttons.js';
+import { DefaultPaint, DefaultErase, DefaultUndo, DefaultRedo, 
+  DefaultFlip, DefaultShift, DefaultRotate, DefaultAddFrame, DefaultCopyFrame,
+  DefaultDeleteFrame, DefaultSaveSprite, DefaultLoadSprite } from './plugins/toolbar/Buttons.js';
 import Filtering, { FilterKernels, FilterTools } from './plugins/filters/Filters.js';
+import Scrubber from './Scrubber.js';
 
 export default class SpriteEditor {
   static #instance = null;
@@ -13,9 +14,11 @@ export default class SpriteEditor {
   #previewEl;
   #editorEl;
   #grid;
+  #scrubber;
 
   #filterFn;
   #toolbarButtons = new Map();
+  #animationButtons = new Map();
   #enabledButton;
 
   #actionHandlers = new Map();
@@ -48,11 +51,15 @@ export default class SpriteEditor {
     
     this.#setupEvents();
 
-    // add the default plugins
-    const firstButton = new DefaultPaint();
-    this.addButtons(firstButton, new DefaultErase(), new DefaultUndo(), new DefaultCaptureFrame(),
-      new DefaultShift(), new DefaultFlip(), new DefaultRotate(), new DefaultLoadSprite(), new DefaultSaveSprite()
+    // add the default buttons
+    const selectedButton = new DefaultPaint();
+    this.addButtons(new DefaultLoadSprite(), new DefaultSaveSprite(), selectedButton, new DefaultErase(), 
+      new DefaultUndo(), new DefaultRedo(), new DefaultShift(),
+      new DefaultFlip(), new DefaultRotate()
     );
+
+    // add animation buttons
+    this.addAnimationButtons(new DefaultAddFrame(), new DefaultDeleteFrame(), new DefaultCopyFrame());
 
     // load default filters
     this.#loadFilters();
@@ -61,7 +68,9 @@ export default class SpriteEditor {
     this.#wireUI();
     this.#bindPreview();
     this.refreshPreview();
-    this.enableButton(firstButton);
+    this.enableButton(selectedButton);
+
+    this.#scrubber = new Scrubber(this);
 
     // force a new swatch
     this.#setForegroundColor(document.getElementById('fg').value);
@@ -81,8 +90,16 @@ export default class SpriteEditor {
     return this.#grid;
   }
 
+  get scrubber() {
+    return this.#scrubber;
+  }
+
   get pluginToolbar() {
     return document.getElementById('editor-toolbar');
+  }
+
+  get animationToolbar() {
+    return document.getElementById('animation-toolbar');
   }
 
   get currentPluginEnabled() {
@@ -141,17 +158,30 @@ export default class SpriteEditor {
     buttons.forEach(button => this.addButton(button));
   }
 
+  addAnimationButtons(...buttons) {
+    buttons.forEach(button => this.addAnimationButton(button));
+  }
+
   /**
    * Add a single button plugin to the SpriteEditor
    * @param  {any} plugin - The button to add
    */
   addButton(button) {
     this.#toolbarButtons.set(button.name, button);
-    button.activate(this);
+    button.activate(this, this.pluginToolbar);
+  }
+
+  addAnimationButton(button) {
+    this.#animationButtons.set(button.name, button);
+    button.activate(this, this.animationToolbar);
   }
 
   getButton(buttonName) {
     return this.#toolbarButtons.get(buttonName);
+  }
+
+  getAnimationButton(buttonName) {
+    return this.#animationButtons.get(buttonName);
   }
 
   /**
@@ -227,7 +257,7 @@ export default class SpriteEditor {
     ['mouseDown', 'mouseUp', 'mouseLeave', 'mouseMove', 'contextMenu', 
       'clearGrid', 'loadSprite', 'spriteLoaded', 'saveSprite', 'spriteSaved',
       'zoomIn', 'zoomOut', 'zoomReset', 'keyDown', 'keyUp', 'keyPress',
-      'beforeFilter', 'filtered']
+      'beforeFilter', 'filtered', 'undo', 'redo']
      .forEach(e => {
       this.#actionHandlers.set(e, []);
     })
@@ -260,6 +290,7 @@ export default class SpriteEditor {
       select.appendChild(opt);
     });
 
+    this.#filterSelected('image', 'Blur');
   }
 
   #getInputsForVariable(varB) {

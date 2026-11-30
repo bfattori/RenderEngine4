@@ -113,6 +113,58 @@ button.primary:hover { background: #5a7cff; }
   display: block;
 }
 
+#animation-toolbar {
+  display: block; 
+  width: 100px;
+  height: 100px;
+  margin-top: 15px;
+}
+
+#animation-toolbar button {
+  margin: 1px;
+}
+
+#animation-toolbar button:hover { background: #6e6e94; }
+
+#scrubber {
+  display: block;
+  position: relative;
+  width: 400px;
+  height: 130px;
+}
+
+#frame-number {
+  display: block;
+  position: absolute;
+  border: 1px solid #383b58;
+  background-color: #0e0e13;
+  border-radius: 4px;
+  padding: 2px;
+  top: 1px;
+  right: 1px;
+  color: white;
+}
+
+#frames {
+  display: block;
+  position: absolute;
+  width: 395px;
+  height: 100px;
+  border: 1px solid #383b58;
+  top: 26px;
+  overflow-x: scroll;
+}
+
+#frames div.frame {
+  position: relative;
+  display: inline-block;
+  width: 80px;
+  height: 80px;
+  border: 2px solid #a9abb9;
+  border-radius: 10px;
+  margin-right: 4px;
+}
+
 #editor-animation.visible { 
   display: flex;
   gap: 3px;
@@ -225,3 +277,4 @@ div.color-swatch {
   display: block;
   margin-bottom: 10px;
 }
+

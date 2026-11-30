@@ -174,6 +174,10 @@ export default class Grid {
     this.#redraw();
   }
 
+  get hasImage() {
+    return this.#cellContents.find(e => e !== Grid.BACKGROUND_COLOR);
+  }
+
   // =====================================================================
   // Hover state (updated on mousemove)
   // =====================================================================
@@ -267,9 +271,16 @@ export default class Grid {
    */
   loadContentsFromImage(source, doClear = true) {
     let imgData = source;
-    if (!imgData || !imgData.data) {
-      // Accept a canvas element as well as a raw ImageData object.
-      imgData = source.getContext('2d').getImageData(0, 0, source.width, source.height);
+    if (!imgData.data) {
+      if (imgData instanceof ImageBitmap) {
+        const tc = new OffscreenCanvas(source.width, source.height);
+        const tctx = tc.getContext('2d');
+        tctx.drawImage(imgData, 0, 0);
+        imgData = tctx.getImageData(0, 0, source.width, source.height);
+        source.close();
+      } else
+        // Accept a canvas element as well as a raw ImageData object.
+        imgData = source.getContext('2d').getImageData(0, 0, source.width, source.height);
     }
 
     this.editor.triggerHandler('loadSprite', source, imgData);

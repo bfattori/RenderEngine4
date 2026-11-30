@@ -18,7 +18,7 @@ export default class DefaultToolbarButton {
   /**
    * Adds the button to the toolbar and wires the event
    */
-  #addToToolbar() {
+  #addToToolbar(bar) {
     this.#button = document.createElement('button');
     this.#button.classList.add('icon-btn');
     this.#button.title = `${this.description}${this.options.hotkey ? '\n(Shortcut: ' + this.options.hotkey + ')' : ''}`;
@@ -34,7 +34,8 @@ export default class DefaultToolbarButton {
     
     this.#setHotkey();
 
-    this.#editor.pluginToolbar.appendChild(this.#button);
+
+    bar.appendChild(this.#button);
   }
 
   /**
@@ -136,12 +137,12 @@ export default class DefaultToolbarButton {
 
       const $name = this.name;
       this.spriteEditor.addHotkey((e) => {
-        let activate = key && key === e.key.toLowerCase(), mod = modifier === 0;
-        if ((modifier & CONTROL) === CONTROL && e.ctrlKey) mod = true;
-        if ((modifier & ALT) === ALT && e.altKey) mod = true;
-        if ((modifier & SHIFT) === SHIFT && e.shiftKey) mod = true;
+        let activate = key && key === e.key.toLowerCase(), mod = 0;
+        if (e.ctrlKey) mod += CONTROL;
+        if (e.altKey) mod += ALT;
+        if (e.shiftKey) mod += SHIFT;
 
-        if (activate && mod)
+        if (activate && mod === modifier)
           this.spriteEditor.enableButton(this.spriteEditor.getButton($name));
         
         return activate;
@@ -153,10 +154,10 @@ export default class DefaultToolbarButton {
    * Activate the toolbar button and add it to the toolbar
    * @param {SpriteEditor} editor - The sprite editor that owns the toolbar
    */
-  activate(editor) {
+  activate(editor, bar) {
     this.#loaded = true;
     this.#editor = editor;
-    this.#addToToolbar();
+    this.#addToToolbar(bar);
   }
 
   /**
@@ -193,8 +194,8 @@ class DefaultPaint extends DefaultToolbarButton {
     };
   }
 
-  activate(editor) {
-    super.activate(editor);
+  activate(editor, bar) {
+    super.activate(editor, bar);
 
     // register to handle events from the grid
     editor.addHandler(this, 'mouseDown', (button, x, y) => this.start(button, x, y));
@@ -253,8 +254,8 @@ class DefaultErase extends DefaultToolbarButton {
     }
   }
 
-  activate(editor) {
-    super.activate(editor);
+  activate(editor, bar) {
+    super.activate(editor, bar);
 
     // register to handle events from the grid
     editor.addHandler(this, 'mouseDown', (button, x, y) => this.start(button, x, y));
@@ -306,6 +307,9 @@ class DefaultUndo extends DefaultToolbarButton {
   #firstPoint = [0, 0];
   #firstColor = null;
 
+  #justLoaded = false;
+  #redo = false;
+
   constructor() {
     super('Undo', 'Undo the last operation');
     this.#captures = [];
@@ -332,8 +336,8 @@ class DefaultUndo extends DefaultToolbarButton {
     };
   }
 
-  activate(editor) {
-    super.activate(editor);
+  activate(editor, bar) {
+    super.activate(editor, bar);
 
     // register to handle events from the grid
     editor.addHandler(this, 'mouseDown', (button, x, y) => { 
@@ -345,8 +349,9 @@ class DefaultUndo extends DefaultToolbarButton {
     editor.addHandler(this, 'mouseMove', (x, y) => { this.#capture(x, y); });
     editor.addHandler(this, 'mouseUp', (target) => { if (target === this.spriteEditor.grid.mainCanvas) this.capturing = false; });
     editor.addHandler(this, 'mouseLeave', () => { this.capturing = false; });
-    editor.addHandler(this, 'clearGrid', () => { this.#cleared(); })
-    editor.addHandler(this, 'beforeFilter', () => { this.#captureAll(); })
+    editor.addHandler(this, 'clearGrid', () => { if (!this.#redo) { this.#cleared(); this.#redo = false; } });
+    editor.addHandler(this, 'beforeFilter', () => { this.#captureAll(); });
+    editor.addHandler(this, 'redo', () => { this.#redo = true; });
   }
 
   enabled() {
@@ -358,22 +363,22 @@ class DefaultUndo extends DefaultToolbarButton {
   //--------------------------------
 
   #cleared() {
+    if (this.#justLoaded) {
+      this.#justLoaded = false;
+      return;
+    }
     this.#undoBuffer.length = 0;
     this.#captures = []; 
   }
 
-  #captureAll() {
+  async #captureAll() {
+    // if there's anything in the capture buffer store that
     this.#capturing = true;
-    this.#undoBuffer = [];
-    for (let x = 0; x < this.spriteEditor.grid.cellsX; x++) {
-      for (let y = 0; y < this.spriteEditor.grid.cellsY; y++) {
-        this.#undoBuffer.push({
-          pt: [x, y],
-          c: this.spriteEditor.grid.getCellColor(x, y)
-        });
-      }
-    }
     this.#storeCurrentCapture(false);
+
+    // push a preview image instead of capturing all the cells
+    const frame = await createImageBitmap(this.spriteEditor.grid.previewImage);
+    this.#captures.push(frame);
   }
 
   #capture(x, y) {
@@ -422,10 +427,73 @@ class DefaultUndo extends DefaultToolbarButton {
   }
 
   #doUndo() {
+    this.spriteEditor.triggerHandler('undo');
+
     if (this.#captures.length > 0) {
       const capture = this.#captures.pop();
-      for (const undo of capture)
-        this.spriteEditor.grid.fillCell(undo.pt[0], undo.pt[1], undo.c);
+      if (capture instanceof ImageBitmap) {
+        this.#justLoaded = true;
+        this.spriteEditor.grid.loadContentsFromImage(capture, false);
+      } else {
+        for (const undo of capture)
+          this.spriteEditor.grid.fillCell(undo.pt[0], undo.pt[1], undo.c);
+      }
+    }
+  }
+}
+
+class DefaultRedo extends DefaultToolbarButton {
+  #captures;
+
+  constructor() {
+    super('Redo', 'Redo what was undone');
+    this.#captures = [];
+  }
+  
+  get icon() {
+    return super.icon + 'redo.png';
+  }
+  
+  get captures() {
+    return this.#captures;
+  }
+
+  get options() {
+    return {
+      hotkey: "Ctrl+Shift+Z",
+      priority: 0.3,
+      momentary: true,
+      always: ['undo']
+    };
+  }
+
+  activate(editor, bar) {
+    super.activate(editor, bar);
+
+    // register to handle events from the grid
+    editor.addHandler(this, 'undo', () => { this.#captureAll(); });
+  }
+
+  enabled() {
+    super.enabled();
+    this.#doRedo();
+    this.disabled();
+  }
+
+  //--------------------------------
+
+  async #captureAll() {
+    // if there's anything in the capture buffer store that
+    // push a preview image instead of capturing all the cells
+    const frame = await createImageBitmap(this.spriteEditor.grid.previewImage);
+    this.#captures.push(frame);
+  }
+
+  #doRedo() {
+    this.spriteEditor.triggerHandler('redo');
+    if (this.#captures.length > 0) {
+      const capture = this.#captures.pop();
+        this.spriteEditor.grid.loadContentsFromImage(capture, false);
     }
   }
 }
@@ -454,8 +522,8 @@ class DefaultShift extends DefaultToolbarButton {
     };
   }
 
-  activate(editor) {
-    super.activate(editor);
+  activate(editor, bar) {
+    super.activate(editor, bar);
 
     // register to handle events
     editor.addHandler(this, 'keyDown', (key) => { this.#pressedKey(key); });
@@ -544,8 +612,8 @@ class DefaultFlip extends DefaultToolbarButton {
     };
   }
 
-  activate(editor) {
-    super.activate(editor);
+  activate(editor, bar) {
+    super.activate(editor, bar);
 
     // register to handle events
     //editor.addHandler(this, 'keyDown', (key) => { this.#pressedKey(key); });
@@ -611,8 +679,8 @@ class DefaultRotate extends DefaultToolbarButton {
     };
   }
 
-  activate(editor) {
-    super.activate(editor);
+  activate(editor, bar) {
+    super.activate(editor, bar);
 
     // register to handle events
     editor.addHandler(this, 'keyDown', (key) => { this.#pressedKey(key); });
@@ -656,13 +724,13 @@ class DefaultRotate extends DefaultToolbarButton {
   }  
 }
 
-class DefaultCaptureFrame extends DefaultToolbarButton {
+class DefaultAddFrame extends DefaultToolbarButton {
   constructor() {
-    super('AddFrame', 'Capture the grid as\na new animation frame');
+    super('AddFrame', 'Add a new, empty frame');
   }
   
   get icon() {
-    return super.icon + 'add-item.png';
+    return super.icon + 'add-frame.png';
   }
 
   get options() {
@@ -681,10 +749,69 @@ class DefaultCaptureFrame extends DefaultToolbarButton {
   //--------------------------------
 
   #captureFrame() {
-    const animation = this.spriteEditor.animation;
+    this.spriteEditor.scrubber.addNewFrame();
 
   }  
 }
+
+class DefaultCopyFrame extends DefaultToolbarButton {
+  constructor() {
+    super('DupeFrame', 'Copy current frame\nas a new frame');
+  }
+  
+  get icon() {
+    return super.icon + 'copy-frame.png';
+  }
+
+  get options() {
+    return {
+      hotkey: 'Shift+Enter',
+      momentary: true
+    };
+  }
+
+  enabled() {
+    super.enabled();
+    this.#copyFrame();
+    this.disabled();
+  }
+
+  //--------------------------------
+
+  #copyFrame() {
+    this.spriteEditor.scrubber.copyGridToFrame();
+  }  
+}
+
+class DefaultDeleteFrame extends DefaultToolbarButton {
+  constructor() {
+    super('DeleteFrame', 'Delete the current frame');
+  }
+  
+  get icon() {
+    return super.icon + 'delete-frame.png';
+  }
+
+  get options() {
+    return {
+      hotkey: 'Delete',
+      momentary: true
+    };
+  }
+
+  enabled() {
+    super.enabled();
+    this.#deleteFrame();
+    this.disabled();
+  }
+
+  //--------------------------------
+
+  #deleteFrame() {
+    this.spriteEditor.scrubber.deleteFrame();
+  }  
+}
+
 
 class DefaultSaveSprite extends DefaultToolbarButton {
   constructor() {
@@ -754,10 +881,13 @@ export {
   DefaultPaint,
   DefaultErase,
   DefaultUndo,
+  DefaultRedo,
   DefaultShift,
   DefaultFlip,
   DefaultRotate,
-  DefaultCaptureFrame,
+  DefaultAddFrame,
+  DefaultCopyFrame,
+  DefaultDeleteFrame,
   DefaultSaveSprite,
   DefaultLoadSprite
 };

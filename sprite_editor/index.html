@@ -24,10 +24,19 @@
       <canvas id="editor" width="512" height="512"></canvas>
       <div id="editor-tabs">
         <div class="tabs">
-          <label class="selected">Filters</label>
-          <label>Animation</label>
+          <label class="selected">Animation</label>
+          <label>Filters</label>
         </div>
-        <div id="editor-filters" class="tab visible">
+        <div id="editor-animation" class="tab visible">
+          <div id="animation-toolbar"></div>
+          <div id="scrubber">
+            <label id="frame-number">Frame: 1</label>
+            <div id="frames">
+              <div class="frame"></div>
+            </div>
+          </div>
+        </div>
+        <div id="editor-filters" class="tab">
           <div class="filter-selection">
             <label for="filter-list">Filter: <select id="filter-list"></select></label>
             <button id="apply-filter" class="primary visible">Apply Filter</button>
@@ -37,7 +46,6 @@
             </div>
           </div>
         </div>
-        <div id="editor-animation" class="tab"></div>
       </div>
     </div>
 
