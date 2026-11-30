@@ -36,7 +36,9 @@ export default class Grid {
     loading: 3,
     saving: 4,
     zoomIn: 5,
-    zoomOut: 6
+    zoomOut: 6,
+    filling: 7,
+    selecting: 8
   };
 
 
@@ -316,6 +318,11 @@ export default class Grid {
     return this.#preview ? this.#preview.canvas : null;
   }
 
+  /** The preview context */
+  get previewContext() {
+    return this.#preview;
+  }
+
   /**
    * The preview image that represents what is being edited in the Grid:
    * cellsX x cellsY ImageData, one pixel per grid cell.
@@ -453,6 +460,7 @@ export default class Grid {
         this.#preview.fillRect(x, y, 1, 1);
       }
     }
+    this.editor.triggerHandler('updatePreview');
   }
 
   /** Redraw both the on-screen grid and the 1:1 preview. */
@@ -616,7 +624,7 @@ export default class Grid {
   };
 
   #onMouseUp = (e) => {
-    this.editor.triggerHandler('mouseUp', e.target);
+    this.editor.triggerHandler('mouseUp', e.target, this.#hoverX, this.#hoverY);
   };
 
   #onMouseLeave = (e) => {

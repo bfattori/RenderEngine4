@@ -1,5 +1,6 @@
 import SpriteEditor from '../../SpriteEditor.js';
 import Grid from '../../Grid.js';
+import ColorUtil from '../../ColorUtil.js';
 
 export default class DefaultToolbarButton {
   #pluginName;
@@ -86,10 +87,10 @@ export default class DefaultToolbarButton {
   }
 
   /**
-   * Generates the button in the toolbar
+   * The button in the toolbar
    * @returns {HTMLButtonElement}
    */
-  get toobarButton() {
+  get toolbarButton() {
     return this.#button;
   }
 
@@ -142,8 +143,12 @@ export default class DefaultToolbarButton {
         if (e.altKey) mod += ALT;
         if (e.shiftKey) mod += SHIFT;
 
-        if (activate && mod === modifier)
-          this.spriteEditor.enableButton(this.spriteEditor.getButton($name));
+        if (activate && mod === modifier) {
+          let btn = this.spriteEditor.getButton($name)
+          if (!btn)
+            btn = this.spriteEditor.getAnimationButton($name);
+          this.spriteEditor.enableButton(btn);
+        }
         
         return activate;
       });
@@ -181,7 +186,7 @@ class DefaultPaint extends DefaultToolbarButton {
   #painting = null;
   
   constructor() {
-    super('PaintBrush', 'Paint cells with the\nforeground color');
+    super('PaintBrush', 'Paint pixels with the\nforeground color');
   }
   
   get icon() {
@@ -241,7 +246,7 @@ class DefaultErase extends DefaultToolbarButton {
   #painting = null;
   
   constructor() {
-    super('Eraser', 'Erase cells with the\nbackground color');
+    super('Eraser', 'Erase pixels with the\nbackground color');
   }
   
   get icon() {
@@ -332,7 +337,7 @@ class DefaultUndo extends DefaultToolbarButton {
       hotkey: "Ctrl+Z",
       priority: 1.0,
       momentary: true,
-      always: ['mouseDown', 'mouseUp', 'mouseMove', 'mouseLeave', 'clearGrid', 'beforeFilter']
+      always: ['mouseDown', 'mouseUp', 'mouseMove', 'mouseLeave', 'clearGrid', 'beforeFilter', 'fill', 'redo']
     };
   }
 
@@ -351,6 +356,7 @@ class DefaultUndo extends DefaultToolbarButton {
     editor.addHandler(this, 'mouseLeave', () => { this.capturing = false; });
     editor.addHandler(this, 'clearGrid', () => { if (!this.#redo) { this.#cleared(); this.#redo = false; } });
     editor.addHandler(this, 'beforeFilter', () => { this.#captureAll(); });
+    editor.addHandler(this, 'fill', () => { this.#captureAll(); });
     editor.addHandler(this, 'redo', () => { this.#redo = true; });
   }
 
@@ -724,95 +730,6 @@ class DefaultRotate extends DefaultToolbarButton {
   }  
 }
 
-class DefaultAddFrame extends DefaultToolbarButton {
-  constructor() {
-    super('AddFrame', 'Add a new, empty frame');
-  }
-  
-  get icon() {
-    return super.icon + 'add-frame.png';
-  }
-
-  get options() {
-    return {
-      hotkey: 'Enter',
-      momentary: true
-    };
-  }
-
-  enabled() {
-    super.enabled();
-    this.#captureFrame();
-    this.disabled();
-  }
-
-  //--------------------------------
-
-  #captureFrame() {
-    this.spriteEditor.scrubber.addNewFrame();
-
-  }  
-}
-
-class DefaultCopyFrame extends DefaultToolbarButton {
-  constructor() {
-    super('DupeFrame', 'Copy current frame\nas a new frame');
-  }
-  
-  get icon() {
-    return super.icon + 'copy-frame.png';
-  }
-
-  get options() {
-    return {
-      hotkey: 'Shift+Enter',
-      momentary: true
-    };
-  }
-
-  enabled() {
-    super.enabled();
-    this.#copyFrame();
-    this.disabled();
-  }
-
-  //--------------------------------
-
-  #copyFrame() {
-    this.spriteEditor.scrubber.copyGridToFrame();
-  }  
-}
-
-class DefaultDeleteFrame extends DefaultToolbarButton {
-  constructor() {
-    super('DeleteFrame', 'Delete the current frame');
-  }
-  
-  get icon() {
-    return super.icon + 'delete-frame.png';
-  }
-
-  get options() {
-    return {
-      hotkey: 'Delete',
-      momentary: true
-    };
-  }
-
-  enabled() {
-    super.enabled();
-    this.#deleteFrame();
-    this.disabled();
-  }
-
-  //--------------------------------
-
-  #deleteFrame() {
-    this.spriteEditor.scrubber.deleteFrame();
-  }  
-}
-
-
 class DefaultSaveSprite extends DefaultToolbarButton {
   constructor() {
     super('SaveSprite', 'Save the current frame as a single image');
@@ -847,7 +764,7 @@ class DefaultSaveSprite extends DefaultToolbarButton {
 
 class DefaultLoadSprite extends DefaultToolbarButton {
   constructor() {
-    super('LoadSprite', 'Load a sprite bitmap');
+    super('LoadSprite', 'Load a single image into the grid');
   }
   
   get icon() {
@@ -875,19 +792,149 @@ class DefaultLoadSprite extends DefaultToolbarButton {
   }  
 }
 
+class DefaultFill extends DefaultToolbarButton {
+  constructor() {
+    super('Fill', 'Fill pixels with\nthe foreground color');
+  }
+  
+  get icon() {
+    return super.icon + 'bucket.png';
+  }
+
+  get options() {
+    return {
+      hotkey: 'Ctrl+F'
+    };
+  }
+
+  activate(editor, bar) {
+    super.activate(editor, bar);
+
+    // register to handle events
+    editor.addHandler(this, 'mouseDown', (button, x, y) => { if (button === 'left') this.#doFill(x, y); });
+  }
+
+  //--------------------------------
+  #doFill(x, y) {
+    this.spriteEditor.triggerHandler('fill', x, y, this.spriteEditor.grid.foregroundColor);
+    const filled = ColorUtil.floodFillCanvas(this.spriteEditor.grid.previewContext, x, y, this.spriteEditor.grid.foregroundColor);
+    this.spriteEditor.grid.loadContentsFromImage(filled, false);
+  }
+}
+
+class DefaultSelect extends DefaultToolbarButton {
+  #selecting = false;
+  #selected = false;
+  #selection;
+  
+  constructor() {
+    super('SelectArea', 'Select pixels in the grid');
+  }
+  
+  get icon() {
+    return super.icon + 'select.png';
+  }
+
+  get options() {
+    return {
+      hotkey: 'Shift+L'
+    };
+  }
+
+  get areaSelected() {
+    return this.#selection;
+  }
+
+  get hasSelection() {
+    return this.#selected;
+  }
+
+  get isSelecting() {
+    return this.#selecting;
+  }
+
+  activate(editor, bar) {
+    super.activate(editor, bar);
+
+    // register to handle events from the grid
+    editor.addHandler(this, 'mouseDown', (button, x, y) => this.start(button, x, y)); 
+    editor.addHandler(this, 'mouseUp', (target, x, y) => { if (this.isSelecting && target === this.spriteEditor.grid.mainCanvas) this.finish(x, y); });
+    editor.addHandler(this, 'mouseMove', (x, y) => { if (this.isSelecting) this.updateSelection(x, y); });
+    editor.addHandler(this, 'mouseLeave', () => { if (this.isSelecting) this.stop(); });
+  }
+
+  //--------------------------------
+
+  clearSelection() {
+    this.#selection = null;
+    this.#selected = false;
+    this.#selecting = false;
+  }
+
+  start(button, x, y) {
+    if (button === 'left') {
+      if (!this.hasSelection || (this.hasSelection && !this.inSelection(x, y)))
+        this.clearSelection();
+
+      this.#selecting = true;
+      this.spriteEditor.grid.action = Grid.ACTIONS.selecting;
+
+      this.#selection = {
+        topLeft: [x, y],
+        bottomRight: [0, 0]
+      };
+      this.updateSelection(x, y);
+
+    } else {
+      this.#selecting = false;
+      this.spriteEditor.grid.action = Grid.ACTIONS.none;
+    }
+  }
+
+  stop() {
+    this.clearSelection();
+    this.spriteEditor.grid.action = Grid.ACTIONS.none;
+  }
+
+  finish(x, y) {
+    if (!this.#selecting) return;
+    this.updateSelection(x, y);
+    this.#selected = true;
+  }
+
+  updateSelection(x, y) {
+    if (!this.#selecting) return;
+    this.#selection.bottomRight[0] = x;
+    this.#selection.bottomRight[1] = y;
+    this.#drawSelection();
+  }
+
+  inSelection(x, y) {
+    return x >= this.#selection.topLeft[0] && x <= this.#selection.bottomRight[0] &&
+      y >= this.#selection.topLeft[1] && y <= this.#selection.bottomRight[1];
+  }
+
+  /**
+   * Apply the current paint mode to the hovered cell.
+   */
+  #drawSelection() {
+    if (!(this.#selecting || this.selected)) return;
+
+    // draw the selection outline
+  }  
+}
 
 // export default plugins
 export {
   DefaultPaint,
   DefaultErase,
+  DefaultFill,
   DefaultUndo,
   DefaultRedo,
   DefaultShift,
   DefaultFlip,
   DefaultRotate,
-  DefaultAddFrame,
-  DefaultCopyFrame,
-  DefaultDeleteFrame,
   DefaultSaveSprite,
-  DefaultLoadSprite
+  DefaultLoadSprite,
+  DefaultSelect
 };

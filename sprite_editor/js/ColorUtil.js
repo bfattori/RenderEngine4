@@ -186,4 +186,70 @@ export default class ColorUtil {
     }
     return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
   }
+
+    static rgbaToUint32(r, g, b, a = 255) {
+        return ((a << 24) | (b << 16) | (g << 8) | r) >>> 0;
+    }
+
+   /**
+    * Fills a contiguous area on a Canvas2D context starting at (startX, startY).
+    * @param {CanvasRenderingContext2D} ctx 
+    * @param {number} startX 
+    * @param {number} startY 
+    * @param {number} fillColor - 32-bit integer (e.g., 0xFF0000FF for opaque red in little-endian ABGR)
+    */
+    static floodFillCanvas(ctx, startX, startY, fillColor) {
+        const ch = ColorUtil.extractColorChannels(fillColor);
+        const fillColor32 = ColorUtil.rgbaToUint32(...ch);
+        const { width, height } = ctx.canvas;
+        if (startX < 0 || startX >= width || startY < 0 || startY >= height) return;
+
+        const imageData = ctx.getImageData(0, 0, width, height);
+        // View the underlying ArrayBuffer as 32-bit unsigned integers (1 element = 1 RGBA pixel)
+        const pixels = new Uint32Array(imageData.data.buffer);
+
+        const startPos = startY * width + startX;
+        const targetColor = pixels[startPos];
+
+        // Exit early if the target color is already the fill color
+        if (targetColor === fillColor32) return;
+
+        // Use a flat array as a stack of 1D pixel indices
+        const stack = [startPos];
+        pixels[startPos] = fillColor32;
+
+        while (stack.length > 0) {
+            const pos = stack.pop();
+            const x = pos % width;
+
+            // Check West (Left)
+            if (x > 0 && pixels[pos - 1] === targetColor) {
+            pixels[pos - 1] = fillColor32;
+            stack.push(pos - 1);
+            }
+
+            // Check East (Right)
+            if (x < width - 1 && pixels[pos + 1] === targetColor) {
+            pixels[pos + 1] = fillColor32;
+            stack.push(pos + 1);
+            }
+
+            // Check North (Up)
+            const north = pos - width;
+            if (north >= 0 && pixels[north] === targetColor) {
+            pixels[north] = fillColor32;
+            stack.push(north);
+            }
+
+            // Check South (Down)
+            const south = pos + width;
+            if (south < pixels.length && pixels[south] === targetColor) {
+            pixels[south] = fillColor32;
+            stack.push(south);
+            }
+        }
+
+        return imageData;
+    }
+
 }

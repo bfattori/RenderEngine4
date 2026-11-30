@@ -1,9 +1,9 @@
 import Grid from './Grid.js';
 import ColorUtil from './ColorUtil.js';
 
-import { DefaultPaint, DefaultErase, DefaultUndo, DefaultRedo, 
-  DefaultFlip, DefaultShift, DefaultRotate, DefaultAddFrame, DefaultCopyFrame,
-  DefaultDeleteFrame, DefaultSaveSprite, DefaultLoadSprite } from './plugins/toolbar/Buttons.js';
+import DefaultToolbarButton, { DefaultPaint, DefaultErase, DefaultUndo, DefaultRedo, DefaultFill,
+  DefaultFlip, DefaultShift, DefaultRotate, DefaultSaveSprite, DefaultLoadSprite, DefaultSelect } from './plugins/toolbar/MainButtons.js';
+import { DefaultAddFrame, DefaultDeleteFrame, DefaultCopyFrame, DefaultSaveAsAnimation } from './plugins/toolbar/ScrubberButtons.js';
 import Filtering, { FilterKernels, FilterTools } from './plugins/filters/Filters.js';
 import Scrubber from './Scrubber.js';
 
@@ -54,12 +54,13 @@ export default class SpriteEditor {
     // add the default buttons
     const selectedButton = new DefaultPaint();
     this.addButtons(new DefaultLoadSprite(), new DefaultSaveSprite(), selectedButton, new DefaultErase(), 
-      new DefaultUndo(), new DefaultRedo(), new DefaultShift(),
+      new DefaultFill(), new DefaultSelect(), new DefaultUndo(), new DefaultRedo(), new DefaultShift(),
       new DefaultFlip(), new DefaultRotate()
     );
 
     // add animation buttons
-    this.addAnimationButtons(new DefaultAddFrame(), new DefaultDeleteFrame(), new DefaultCopyFrame());
+    this.addAnimationButtons(new DefaultAddFrame(), new DefaultCopyFrame(), new DefaultDeleteFrame(),
+      new DefaultSaveAsAnimation());
 
     // load default filters
     this.#loadFilters();
@@ -223,16 +224,24 @@ export default class SpriteEditor {
 
   /**
    * Register an event handler to call on a button.
-   * @param {DefaultToolbarButton} button - The target for the event
+   * @param {any} obj - The target for the event
    * @param {String} handlerName - The handler to attach to
    * @param {*} fn - The function to call when the event is triggered
    */
-  addHandler(button, handlerName, fn) {
+  addHandler(obj, handlerName, fn) {
     const handlers = this.#actionHandlers.get(handlerName);
-    handlers.push({ p: button, f: fn });
-    this.#actionHandlers.set(handlerName, handlers.sort((a, b) => (b.p.options.priority || 0.5) - (a.p.options.priority || 0.5)));
-  }
+    if (obj instanceof DefaultToolbarButton)
+      handlers.push({ t:'b', p: obj, f: fn });
+    else 
+      handlers.push({ t:'a', p: obj, f: fn });
+    
+    handlers.sort((a, b) => {
+      if (a.t === 'a' || b.t === 'a') { return 0; }
+      return ((b.p.options.priority || 0.5) - (a.p.options.priority || 0.5))
+    });
 
+    this.#actionHandlers.set(handlerName, handlers);
+  }
 
   /**
    * Trigger an event handler on the SpriteEditor.
@@ -242,9 +251,10 @@ export default class SpriteEditor {
   triggerHandler(handlerName, ... args) {
     const handlers = this.#actionHandlers.get(handlerName);
     if (handlers) {
-      handlers.forEach(h => { 
-        if (h.p.isEnabled || (h.p.options.always && h.p.options.always.includes(handlerName))) 
-          h.f(...args); 
+      handlers.forEach(h => {
+        if ((h.t === 'a') ||
+          (h.p.isEnabled || (h.p.options.always && h.p.options.always.includes(handlerName)))) 
+            h.f(...args); 
       });
     }
   }
@@ -257,7 +267,8 @@ export default class SpriteEditor {
     ['mouseDown', 'mouseUp', 'mouseLeave', 'mouseMove', 'contextMenu', 
       'clearGrid', 'loadSprite', 'spriteLoaded', 'saveSprite', 'spriteSaved',
       'zoomIn', 'zoomOut', 'zoomReset', 'keyDown', 'keyUp', 'keyPress',
-      'beforeFilter', 'filtered', 'undo', 'redo']
+      'beforeFilter', 'filtered', 'undo', 'redo', 'addFrame', 'copyFrame', 'deleteFrame',
+      'insertFrame', 'frame', 'updatePreview', 'fill']
      .forEach(e => {
       this.#actionHandlers.set(e, []);
     })
