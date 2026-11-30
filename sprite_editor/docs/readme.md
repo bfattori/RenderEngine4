@@ -1,5 +1,8 @@
 # Sprite Editor
-To assist with the development of games, it is useful to have some tools to improve the experience. To that effect, I would like to create a Sprite Editor for the RenderEngine4. This editor should have a simple interface for editing pixel-based art. It should run in the browser, use the Canvas API for rendering pixel data, and HTML for the interface.
+
+![Sprite Editor](image.png)
+
+To assist with the development of games, it is useful to have some tools to improve the experience.
 
 ## Sprite Sheet
 A sprite sheet defines a collection of sprites, all occupying different areas of the same bitmap image. This is an example of a sprite sheet:
