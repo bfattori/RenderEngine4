@@ -532,25 +532,10 @@ class DefaultRotate extends DefaultToolbarButton {
   }
 
   #doRotate() {
-    const cX = this.spriteEditor.grid.cellsX,
-          cY = this.spriteEditor.grid.cellsY;
-
-    let cells = this.spriteEditor.grid.contentArray;
-    let temp;
-
-    switch (this.#direction) {
-      case DefaultFlip.LEFT_RIGHT:
-        for (let i = 0; i < cY; i++) {
-          let row = cells[i];
-          row = row.reverse();
-        }
-        break;
-      case DefaultFlip.UP_DOWN:
-        cells = cells.reverse();
-        break;
-    }
-    this.spriteEditor.grid.contentArray = cells;
-    this.spriteEditor.refreshPreview();
+    if (this.#direction === DefaultRotate.LEFT)
+      this.spriteEditor.grid.rotate90CC();
+    else
+      this.spriteEditor.grid.rotate90C();
   }  
 }
 
@@ -683,14 +668,15 @@ class DefaultSelect extends DefaultToolbarButton {
     // register to handle events from the grid
     editor.addHandler(this, 'mouseDown', (button, x, y) => this.start(button, x, y)); 
     editor.addHandler(this, 'mouseUp', (target, x, y) => { if (this.isSelecting && target === this.spriteEditor.grid.mainCanvas) this.finish(x, y); });
-    editor.addHandler(this, 'mouseMove', (x, y) => { if (this.isSelecting) this.updateSelection(x, y); });
-    editor.addHandler(this, 'mouseLeave', () => { if (this.isSelecting) this.stop(); });
+    editor.addHandler(this, 'mouseMove', (x, y) => { if (this.isSelecting && !this.#selected) this.updateSelection(x, y); });
+    editor.addHandler(this, 'mouseLeave', () => { if (!this.#selected && this.isSelecting) this.stop(); });
   }
 
   //--------------------------------
 
   clearSelection() {
     this.#selection = null;
+    this.spriteEditor.selection = null;
     this.#selected = false;
     this.#selecting = false;
   }
@@ -722,30 +708,90 @@ class DefaultSelect extends DefaultToolbarButton {
 
   finish(x, y) {
     if (!this.#selecting) return;
-    this.updateSelection(x, y);
     this.#selected = true;
+    this.updateSelection(x, y);
   }
 
   updateSelection(x, y) {
     if (!this.#selecting) return;
     this.#selection.bottomRight[0] = x;
     this.#selection.bottomRight[1] = y;
-    this.#drawSelection();
+    this.spriteEditor.selection = this.#selection;
   }
 
   inSelection(x, y) {
     return x >= this.#selection.topLeft[0] && x <= this.#selection.bottomRight[0] &&
       y >= this.#selection.topLeft[1] && y <= this.#selection.bottomRight[1];
   }
+}
 
-  /**
-   * Apply the current paint mode to the hovered cell.
-   */
-  #drawSelection() {
-    if (!(this.#selecting || this.selected)) return;
+class DefaultZoomIn extends DefaultToolbarButton {
+  constructor() {
+    super('ZoomIn', 'Increase magnification of the grid cells');
+  }
+  
+  get icon() {
+    return super.icon + 'zoom-in.png';
+  }
 
-    // draw the selection outline
-  }  
+  get options() {
+    return {
+      momentary: true,
+      hotkey: 'PageUp'
+    };
+  }
+
+  enabled() {
+    super.enabled();
+    this.spriteEditor.grid.zoomIn();
+    this.disabled();
+  }
+}
+
+class DefaultZoomOut extends DefaultToolbarButton {
+  constructor() {
+    super('ZoomOut', 'Decrease magnification of the grid cells');
+  }
+  
+  get icon() {
+    return super.icon + 'zoom-out.png';
+  }
+
+  get options() {
+    return {
+      momentary: true,
+      hotkey: 'PageDown'
+    };
+  }
+
+  enabled() {
+    super.enabled();
+    this.spriteEditor.grid.zoomOut();
+    this.disabled();
+  }
+}
+
+class DefaultClearGrid extends DefaultToolbarButton {
+  constructor() {
+    super('ClearGrid', 'Clear the pixels in the grid');
+  }
+  
+  get icon() {
+    return super.icon + 'clear.png';
+  }
+
+  get options() {
+    return {
+      momentary: true,
+      hotkey: 'Ctrl+Backspace'
+    };
+  }
+
+  enabled() {
+    super.enabled();
+    this.spriteEditor.grid.clear();
+    this.disabled();
+  }
 }
 
 // export default plugins
@@ -760,5 +806,8 @@ export {
   DefaultRotate,
   DefaultSaveSprite,
   DefaultLoadSprite,
-  DefaultSelect
+  DefaultSelect,
+  DefaultZoomIn,
+  DefaultZoomOut,
+  DefaultClearGrid
 };

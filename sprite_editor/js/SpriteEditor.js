@@ -22,6 +22,8 @@ export default class SpriteEditor {
   #previousColors = [];
   #init = false;
 
+  #currentSelection = null;
+
   static getInstance(editorEl, previewEl) {
     if (SpriteEditor.#instance === null)
       SpriteEditor.#instance = new SpriteEditor(editorEl, previewEl);
@@ -96,6 +98,15 @@ export default class SpriteEditor {
 
   get filters() {
     return this.#filters;
+  }
+
+  set selection(value) {
+    this.#currentSelection = value;
+    this.grid.selection = value;
+  }
+
+  get selection() {
+    return this.#currentSelection;
   }
 
   /**
@@ -255,25 +266,25 @@ export default class SpriteEditor {
     bgAlpha.addEventListener('change', () => { this.#grid.backgroundAlpha = bgAlpha.value; });
 
     // ---- zoom ----
-    document.getElementById('zoomIn').addEventListener('click', () => this.#grid.zoomIn());
-    document.getElementById('zoomOut').addEventListener('click', () => this.#grid.zoomOut());
-    document.getElementById('zoomReset').addEventListener('click', () => this.#grid.resetZoom());
+    // document.getElementById('zoomIn').addEventListener('click', () => this.#grid.zoomIn());
+    // document.getElementById('zoomOut').addEventListener('click', () => this.#grid.zoomOut());
+    // document.getElementById('zoomReset').addEventListener('click', () => this.#grid.resetZoom());
 
     // ---- grid size ----
-    const cellsInput = document.getElementById('cells');
-    document.getElementById('applyCells').addEventListener('click', () => {
-      const n = parseInt(cellsInput.value, 10);
-      if (n >= 1) {
-        this.#grid.setCells(n, n);
-        this.refreshPreview();
-      }
-    });
+    // const cellsInput = document.getElementById('cells');
+    // document.getElementById('applyCells').addEventListener('click', () => {
+    //   const n = parseInt(cellsInput.value, 10);
+    //   if (n >= 1) {
+    //     this.#grid.setCells(n, n);
+    //     this.refreshPreview();
+    //   }
+    // });
 
-    // ---- clear grid ----
-    document.getElementById('clearGrid').addEventListener('click', () => {
-      this.#grid.clear();
-      this.refreshPreview();
-    });
+    // // ---- clear grid ----
+    // document.getElementById('clearGrid').addEventListener('click', () => {
+    //   this.#grid.clear();
+    //   this.refreshPreview();
+    // });
 
     // ---- load sprite ----
     document.getElementById('load').addEventListener('change', (e) => { this.#loadSprite(e); });

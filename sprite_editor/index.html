@@ -32,17 +32,9 @@
           <div id="scrubber">
             <label id="frame-number">Frame: 1/1</label>
             <div id="frames">
-              <div class="frame"></div>
-            </div>
-          </div>
-        </div>
-        <div id="editor-filters" class="tab">
-          <div class="filter-selection">
-            <label for="filter-list">Filter: <select id="filter-list"></select></label>
-            <button id="apply-filter" class="primary visible">Apply Filter</button>
-          </div>
-          <div id="filter-inputs">
-            <div id="tool-inputs">
+              <div class="scroller">
+                <div class="frame"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -57,18 +49,18 @@
       </div>
       <div id="previous-colors" class="row"></div>
 
-      <div class="section-title">Zoom</div>
-      <div class="row">
-        <button id="zoomIn">Zoom in</button>
-        <button id="zoomOut">Zoom out</button>
-        <button id="zoomReset">Reset</button>
-      </div>
-
-      <div class="section-title">Grid</div>
-      <div class="row">
-        <label>Cells <input type="number" id="cells" value="16" min="1" max="128" /></label>
-        <button id="applyCells">Apply</button>
-        <button id="clearGrid">Clear</button>
+      <div class="section-title">Filters</div>
+      <div class="row filters">
+        <div id="editor-filters">
+          <div class="filter-selection">
+            <label for="filter-list">Filter: <select id="filter-list"></select>
+            <button id="apply-filter" class="primary visible">Apply</button></label>
+          </div>
+          <div id="filter-inputs">
+            <div id="tool-inputs">
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="section-title">Preview (1px per cell)</div>

@@ -71,6 +71,8 @@ export default class Grid {
   #currentAction = Grid.ACTIONS.none;
   #editorInst;
 
+  #selection = null;
+
   /**
    * Create a new grid with the given display size and the number of cell
    * divisions along x and y. Optionally attach a canvas immediately.
@@ -200,6 +202,14 @@ export default class Grid {
    */
   get hoveredColor() {
     return this.#hoverColor;
+  }
+
+  get selection() {
+    return this.#selection;
+  }
+
+  set selection(value) {
+    this.#selection = value;
   }
 
   // =====================================================================
@@ -418,6 +428,21 @@ export default class Grid {
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
       ctx.strokeRect(hx + 1.5, hy + 1.5, this.#cellSizeX - 3, this.#cellSizeY - 3);
     }
+
+    // Selection highlight: a high-contrast outline
+    if (this.#selection !== null) {
+      const { topLeft, bottomRight } = this.#selection;
+      const sx = topLeft[0] * this.#cellSizeX;
+      const sy = topLeft[1] * this.#cellSizeY;
+      const sw = (bottomRight[0] - topLeft[0] + 1) * this.#cellSizeX;
+      const sh = (bottomRight[1] - topLeft[1] + 1) * this.#cellSizeY;
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(255, 255, 0, 1.0)';
+      ctx.setLineDash([5, 4]);
+      ctx.lineDashOffset = 5;
+      ctx.strokeRect(sx + 1, sy + 1, sw - 2, sh - 2);
+    }
+
     ctx.restore();
   }
 
@@ -525,6 +550,40 @@ export default class Grid {
 
     this.draw();
     return true;
+  }
+
+  // =====================================================================
+  // 90 degree rotation
+  // =====================================================================
+
+  // 90 degrees clockwise (returns a new grid; works on rectangular grids too)
+  rotate90C() {
+    const rows = this.cellsY;
+    const cols = this.cellsX;
+    const rotated = Array.from({ length: cols }, () => new Array(rows));
+
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        rotated[x][rows - 1 - y] = this.contentArray[y][x];
+      }
+    }
+    this.contentArray = rotated;
+    this.#redraw();
+  }
+
+  // 90 degrees counter-clockwise
+  rotate90CC() {
+    const rows = this.cellsY;
+    const cols = this.cellsX;
+    const rotated = Array.from({ length: cols }, () => new Array(rows));
+
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        rotated[cols - 1 - x][y] = this.contentArray[y][x];
+      }
+    }
+    this.contentArray = rotated;
+    this.#redraw();
   }
 
   // =====================================================================

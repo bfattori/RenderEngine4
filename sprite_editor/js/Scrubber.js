@@ -12,7 +12,7 @@ export default class Scrubber {
     this.#editor = editor;
     this.#grid = editor.grid;
 
-    this.#frameSet = document.getElementById('frames');
+    this.#frameSet = document.querySelector('#frames div.scroller');
     this.#frameCounter = document.getElementById('frame-number');
 
     editor.addHandler(this, 'updatePreview', () => { if (!this.frozen) this.saveFrame(this.#currentFrame, this.grid.previewImage); });

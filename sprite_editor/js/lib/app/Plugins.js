@@ -2,8 +2,9 @@
 import Grid from '../../Grid.js';
 
 import DefaultToolbarButton from '../toolbar/DefaultToolbarButton.js';
-import { DefaultPaint, DefaultErase, DefaultUndo, DefaultRedo, DefaultFill,
-  DefaultFlip, DefaultShift, DefaultRotate, DefaultSaveSprite, DefaultLoadSprite, DefaultSelect } from '../toolbar/MainButtons.js';
+import { DefaultPaint, DefaultErase, DefaultUndo, DefaultRedo, DefaultFill, DefaultSelect,
+  DefaultFlip, DefaultShift, DefaultRotate, DefaultSaveSprite, DefaultLoadSprite, DefaultZoomIn, 
+  DefaultZoomOut, DefaultClearGrid } from '../toolbar/MainButtons.js';
 import { DefaultAddFrame, DefaultDeleteFrame, DefaultCopyFrame, DefaultSaveAsAnimation } from '../toolbar/ScrubberButtons.js';
 
 
@@ -44,9 +45,9 @@ export default class Plugins {
   loadDefaults() {
     // add the default buttons
     const selectedButton = new DefaultPaint();
-    this.addButtons(new DefaultLoadSprite(), new DefaultSaveSprite(), selectedButton, new DefaultErase(), 
-      new DefaultFill(), new DefaultSelect(), new DefaultUndo(), new DefaultRedo(), new DefaultShift(),
-      new DefaultFlip(), new DefaultRotate()
+    this.addButtons(new DefaultClearGrid(), new DefaultLoadSprite(), new DefaultSaveSprite(), selectedButton, new DefaultErase(), 
+      new DefaultFill(), new DefaultSelect(), new DefaultUndo(), new DefaultRedo(), new DefaultZoomIn(), new DefaultZoomOut(),
+      new DefaultShift(), new DefaultFlip(), new DefaultRotate()
     );
 
     // add animation buttons

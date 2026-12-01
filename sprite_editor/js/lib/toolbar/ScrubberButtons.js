@@ -20,7 +20,7 @@ class DefaultAddFrame extends DefaultAnimationButton {
 
   get options() {
     return {
-      hotkey: 'Enter',
+      hotkey: 'Insert',
       momentary: true
     };
   }
@@ -50,7 +50,7 @@ class DefaultCopyFrame extends DefaultAnimationButton {
 
   get options() {
     return {
-      hotkey: 'Shift+Enter',
+      hotkey: 'Shift+Insert',
       momentary: true
     };
   }
