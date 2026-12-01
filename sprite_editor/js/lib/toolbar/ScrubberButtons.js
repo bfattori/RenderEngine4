@@ -1,5 +1,5 @@
 
-import DefaultToolbarButton from './MainButtons.js';
+import DefaultToolbarButton from './DefaultToolbarButton.js';
 
 class DefaultAnimationButton extends DefaultToolbarButton {
   activate(editor, bar) {

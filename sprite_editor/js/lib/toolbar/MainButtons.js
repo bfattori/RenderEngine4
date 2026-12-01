@@ -1,186 +1,6 @@
-import SpriteEditor from '../../SpriteEditor.js';
+import DefaultToolbarButton from './DefaultToolbarButton.js';
 import Grid from '../../Grid.js';
 import ColorUtil from '../../ColorUtil.js';
-
-export default class DefaultToolbarButton {
-  #pluginName;
-  #description;
-  
-  #loaded = false;
-  #enabled = false;
-  #editor;
-  #button;
-  
-  constructor(name = 'Default Button', description = 'This is the default toolbar button') {
-    this.#pluginName = name;
-    this.#description = description;
-  }
-
-  /**
-   * Adds the button to the toolbar and wires the event
-   */
-  #addToToolbar(bar) {
-    this.#button = document.createElement('button');
-    this.#button.classList.add('icon-btn');
-    this.#button.title = `${this.description}${this.options.hotkey ? '\n(Shortcut: ' + this.options.hotkey + ')' : ''}`;
-    const img = document.createElement('img');
-    img.src=`${this.icon}`;
-    img.alt=`${this.name}`; 
-    img.width='24';
-    img.height='24';
-    this.#button.appendChild(img);
-    this.#button.addEventListener('click', () => {
-      this.spriteEditor.enableButton(this);
-    });
-    
-    this.#setHotkey();
-
-
-    bar.appendChild(this.#button);
-  }
-
-  /**
-   * Returns the name of the button
-   * @returns {String}
-   */
-  get name() {
-    return this.#pluginName;
-  }
-
-  /**
-   * Returns the description of the button
-   * @return {String}
-   */
-  get description() {
-    return this.#description;
-  }
-
-  /**
-   * Returns the name of the icon for the button
-   * @return {String}
-   */
-  get icon() {
-    return '/sprite_editor/img/icons/';
-  }
-
-  /**
-   * The action the button will perform when enabled
-   * @return {Grid.ACTIONS} - The action to be performed
-   */
-  get action() {
-    return Grid.ACTIONS.none;
-  }
-
-  /**
-   * Returns `true` if the button was loaded
-   */
-  get isLoaded() {
-    return this.#loaded;
-  }
-
-  /**
-   * Returns the `SpriteEditor` instance associated with the button
-   * @returns {SpriteEditor}
-   */
-  get spriteEditor() {
-    return this.#editor;
-  }
-
-  /**
-   * The button in the toolbar
-   * @returns {HTMLButtonElement}
-   */
-  get toolbarButton() {
-    return this.#button;
-  }
-
-  /**
-   * Returns `true` if the button is enabled
-   * @returns {boolean}
-   */
-  get isEnabled() {
-    return this.#enabled;
-  }
-
-  /**
-   * Returns an object with options to configure the behavior of SpriteEditor
-   * and Grid.
-   * @returns {Object}
-   */
-  get options() {
-    return {};
-  }
-
-  #setHotkey() {
-    const NONE = 0, CONTROL = 1, ALT = CONTROL << 1, SHIFT = CONTROL << 2, META = CONTROL << 3;
-    const control = ['ctrl','control','ctl'], alt = ['alt','alternate','option','opt'], shift = ['shift', 'shft'], spacebar = ['spacebar','bar','spcbar'], enter = ['enter','return','rtn','ent'];
-    if (this.options.hotkey) {
-      const parts = this.options.hotkey.toLowerCase().split('+');
-      let modifier = NONE, key;
-      parts.forEach(part => {
-        if (control.includes(part))
-          modifier |= CONTROL;
-        else
-        if (shift.includes(part))
-          modifier |= SHIFT;
-        else
-        if (alt.includes(part))
-          modifier |= ALT;
-        else
-        if (spacebar.includes(part))
-          key = ' ';
-        else
-        if (enter.includes(part))
-          key = 'enter';
-        else
-          if (!key && /[a-z1-9\[\]\\;',./`]/.test(part)) key = part;
-      });
-
-      const $name = this.name;
-      this.spriteEditor.addHotkey((e) => {
-        let activate = key && key === e.key.toLowerCase(), mod = 0;
-        if (e.ctrlKey) mod += CONTROL;
-        if (e.altKey) mod += ALT;
-        if (e.shiftKey) mod += SHIFT;
-
-        if (activate && mod === modifier) {
-          let btn = this.spriteEditor.getButton($name)
-          if (!btn)
-            btn = this.spriteEditor.getAnimationButton($name);
-          this.spriteEditor.enableButton(btn);
-        }
-        
-        return activate;
-      });
-    }
-  }
-
-  /**
-   * Activate the toolbar button and add it to the toolbar
-   * @param {SpriteEditor} editor - The sprite editor that owns the toolbar
-   */
-  activate(editor, bar) {
-    this.#loaded = true;
-    this.#editor = editor;
-    this.#addToToolbar(bar);
-  }
-
-  /**
-   * Called when the plugin is enabled (selected in the toolbar)
-   */
-  enabled() {
-    this.#button.classList.add('enabled');
-    this.#enabled = true;
-  }
-
-  /**
-   * Called when the toolbar button is no longer the selected one.
-   */
-  disabled() {
-    this.#button.classList.remove('enabled');
-    this.#enabled = false;
-  }
-}
 
 class DefaultPaint extends DefaultToolbarButton {
   #painting = null;
@@ -428,6 +248,8 @@ class DefaultUndo extends DefaultToolbarButton {
     if (this.#capturing && !value && this.#undoBuffer.length !== 0) {
       this.#captures.push([].concat(this.#undoBuffer));
       this.#undoBuffer.length = 0;
+      if (this.#captures.length > this.#maxDepth)
+        this.#captures.length = this.#maxDepth;
     }
     this.#capturing = value;
   }
@@ -513,7 +335,7 @@ class DefaultShift extends DefaultToolbarButton {
   #direction = DefaultShift.LEFT;
 
   constructor() {
-    super('Shift', 'Shift the pixels in the grid\nleft, right, up or down');
+    super('Shift', 'Shift the pixels in the grid\nleft, right, up or down.\nArrow keys set the\ndirection.');
   }
   
   get icon() {
@@ -603,7 +425,7 @@ class DefaultFlip extends DefaultToolbarButton {
   #direction = DefaultFlip.LEFT_RIGHT;
 
   constructor() {
-    super('Flip', 'Mirror the pixels of the\ngrid horizontally or\nvertically');
+    super('Flip', 'Mirror the pixels of the\ngrid horizontally or\nvertically. Use arrow-left\nor -right for horizontal\nand arrow-up or -down for vertical.');
   }
   
   get icon() {
@@ -622,7 +444,7 @@ class DefaultFlip extends DefaultToolbarButton {
     super.activate(editor, bar);
 
     // register to handle events
-    //editor.addHandler(this, 'keyDown', (key) => { this.#pressedKey(key); });
+    editor.addHandler(this, 'keyDown', (key) => { this.#pressedKey(key); });
   }
 
   enabled() {
@@ -635,8 +457,10 @@ class DefaultFlip extends DefaultToolbarButton {
 
   #pressedKey(key) {
     switch (key) {
-      case 'Shift': this.#direction = DefaultFlip.LEFT_RIGHT; break;
-      case 'Control': this.#direction = DefaultFlip.UP_DOWN; break;
+      case 'ArrowLeft': 
+      case 'ArrowRight': this.#direction = DefaultFlip.LEFT_RIGHT; break;
+      case 'ArrowUp':
+      case 'ArrowDown': this.#direction = DefaultFlip.UP_DOWN; break;
     }
   }
 
@@ -670,7 +494,7 @@ class DefaultRotate extends DefaultToolbarButton {
   #direction = DefaultRotate.RIGHT;
 
   constructor() {
-    super('Rotate', 'Rotate the pixels in the grid\ncounter-clockwise or clockwise');
+    super('Rotate', 'Rotate the pixels in the grid\ncounter-clockwise or clockwise.\nLeft- and right-arrow keys\nset the direction.');
   }
   
   get icon() {
@@ -732,7 +556,7 @@ class DefaultRotate extends DefaultToolbarButton {
 
 class DefaultSaveSprite extends DefaultToolbarButton {
   constructor() {
-    super('SaveSprite', 'Save the current frame as a single image');
+    super('SaveSprite', 'Save the current frame\nto a PNG file.');
   }
   
   get icon() {
@@ -764,7 +588,7 @@ class DefaultSaveSprite extends DefaultToolbarButton {
 
 class DefaultLoadSprite extends DefaultToolbarButton {
   constructor() {
-    super('LoadSprite', 'Load a single image into the grid');
+    super('LoadSprite', 'Load a sprite bitmap into the grid');
   }
   
   get icon() {
@@ -828,7 +652,7 @@ class DefaultSelect extends DefaultToolbarButton {
   #selection;
   
   constructor() {
-    super('SelectArea', 'Select pixels in the grid');
+    super('SelectArea', 'Select an area of pixels in the grid');
   }
   
   get icon() {

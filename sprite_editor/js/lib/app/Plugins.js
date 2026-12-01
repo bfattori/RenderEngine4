@@ -1,0 +1,178 @@
+
+import Grid from '../../Grid.js';
+
+import DefaultToolbarButton from '../toolbar/DefaultToolbarButton.js';
+import { DefaultPaint, DefaultErase, DefaultUndo, DefaultRedo, DefaultFill,
+  DefaultFlip, DefaultShift, DefaultRotate, DefaultSaveSprite, DefaultLoadSprite, DefaultSelect } from '../toolbar/MainButtons.js';
+import { DefaultAddFrame, DefaultDeleteFrame, DefaultCopyFrame, DefaultSaveAsAnimation } from '../toolbar/ScrubberButtons.js';
+
+
+export default class Plugins {
+  #editor;
+
+  #enabledButton;
+
+  #appPlugins = new Map();
+  #toolbarButtons = new Map();
+  #animationButtons = new Map();
+  #hotkeys = [];
+
+  constructor(spriteEditor) {
+    this.#editor = spriteEditor;
+  }
+
+  get spriteEditor() {
+    return this.#editor;
+  }
+
+  get pluginToolbar() {
+    return document.getElementById('editor-toolbar');
+  }
+
+  get animationToolbar() {
+    return document.getElementById('animation-toolbar');
+  }
+
+  get currentButtonEnabled() {
+    return this.#enabledButton;
+  }
+
+  //-----------------------------------------------------------
+  // Sprite Editor Plugin System
+  //-----------------------------------------------------------
+
+  loadDefaults() {
+    // add the default buttons
+    const selectedButton = new DefaultPaint();
+    this.addButtons(new DefaultLoadSprite(), new DefaultSaveSprite(), selectedButton, new DefaultErase(), 
+      new DefaultFill(), new DefaultSelect(), new DefaultUndo(), new DefaultRedo(), new DefaultShift(),
+      new DefaultFlip(), new DefaultRotate()
+    );
+
+    // add animation buttons
+    this.addAnimationButtons(new DefaultAddFrame(), new DefaultCopyFrame(), new DefaultDeleteFrame(),
+      new DefaultSaveAsAnimation());
+
+    this.enableButton(selectedButton);
+  }
+
+  /**
+   * Add a set of plugins to the SpriteEditor
+   * @param  {...any} plugins - The plugins to add
+   */
+  addAppPlugins(...plugins) {
+    plugins.forEach(plugin => this.addAppPlugin(plugin));
+  }
+
+  /**
+   * Add a single plugin to the SpriteEditor
+   * @param  {any} plugin - The plugin to add
+   */
+  addAppPlugin(plugin) {
+    this.#appPlugins.set(plugin.name, plugin);
+    plugin.activate(this.spriteEditor);
+  }
+
+  /**
+   * Add a set of buttons to the SpriteEditor
+   * @param  {...any} buttons - The buttons to add
+   */
+  addButtons(...buttons) {
+    buttons.forEach(button => this.addButton(button));
+  }
+
+  /**
+   * Add a set of button plugins to the Scrubber
+   * @param  {...any} buttons - The buttons to add
+   */
+  addAnimationButtons(...buttons) {
+    buttons.forEach(button => this.addAnimationButton(button));
+  }
+
+  /**
+   * Add a single button to the SpriteEditor
+   * @param  {any} plugin - The button to add
+   */
+  addButton(button) {
+    this.#toolbarButtons.set(button.name, button);
+    button.activate(this.spriteEditor, this.pluginToolbar);
+  }
+
+  /**
+   * Add a single button to the Scrubber
+   * @param  {any} plugin - The button to add
+   */
+  addAnimationButton(button) {
+    this.#animationButtons.set(button.name, button);
+    button.activate(this.spriteEditor, this.animationToolbar);
+  }
+
+  /**
+   * Get a plugin by name
+   * @param {String} pluginName - The plugin name
+   * @returns 
+   */
+  getPlugin(pluginName) {
+    return this.#appPlugins.get(pluginName);
+  }
+
+  /**
+   * Get a toolbar button by name
+   * @param {String} buttonName - The button name
+   * @returns 
+   */
+  getButton(buttonName) {
+    return this.#toolbarButtons.get(buttonName);
+  }
+
+  /**
+   * Get a scrubber toolbar button by name
+   * @param {String} buttonName - The button name
+   * @returns 
+   */
+  getAnimationButton(buttonName) {
+    return this.#animationButtons.get(buttonName);
+  }
+
+  /**
+   * Enables a button when selected or the hotkey is pressed
+   * @param {DefaultToolbarButton} button - The toolbar button
+   */
+  enableButton(button) {
+    if (!button.options.momentary) {
+      // if the plugin should stay on, replace the previous plugin
+      this.#enabledButton?.disabled();
+      this.#enabledButton = button;
+    }
+
+    // only change action when not "none"
+    if (button.action !== Grid.ACTIONS.none)
+      this.grid.action = button.action;
+
+    button.enabled();
+  }
+
+  /**
+   * 
+   * @param {Function} handler - The function to handle the hotkey
+   */
+  addHotkey(handler) {
+    this.#hotkeys.push(handler);
+  }
+
+  /**
+   * Trigger any hotkeys when a key is pressed
+   * @param {Event} e - The event that triggered the hotkey
+   */
+  triggerHotkeys(e) {
+    let activated = false;
+    
+    this.#hotkeys.forEach(hkHandler => {
+      if (hkHandler(e))
+        activated |= true;
+    });
+
+    if (activated)
+      e.preventDefault();
+  }
+}

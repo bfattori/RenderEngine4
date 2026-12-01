@@ -467,6 +467,8 @@ export default class Grid {
   #redraw() {
     this.draw();
     this.updatePreview();
+    if (this.editor.initialized)
+      this.editor.refreshPreview();
   }
 
   refreshGrid() {
