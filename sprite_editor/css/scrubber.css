@@ -1,0 +1,73 @@
+#animation-toolbar {
+  display: block; 
+  width: 400px;
+  height: 40px;
+}
+
+#animation-toolbar button {
+  margin: 1px;
+}
+
+#animation-toolbar button { background: #c7c7c7; }
+#animation-toolbar button:hover { background: #a0a0a0; }
+
+#scrubber {
+  display: block;
+  position: relative;
+  width: 550px;
+  height: 110px;
+}
+
+#frame-number {
+  display: block;
+  position: absolute;
+  border: 1px solid #383b58;
+  background-color: #0e0e13;
+  border-radius: 4px;
+  padding: 2px;
+  top: -36px;
+  right: 1px;
+  color: white;
+}
+
+#frames {
+  display: block;
+  position: absolute;
+  width: 540px;
+  height: 100px;
+  border: 1px solid #383b58;
+  top: 5px;
+  overflow-x: auto;
+  margin-left: 5px;
+}
+
+#frames div.scroller {
+  display: flex;
+}
+
+#frames div.frame {
+  position: relative;
+  display: inline-block;
+  width: 80px;
+  height: 80px;
+  border: 4px solid #676871;
+  border-radius: 10px;
+  margin-right: 4px;
+  z-index: 100;
+  overflow: clip;
+}
+
+#frames div.frame.current-frame {
+  border: 4px solid #e1e2e9;
+}
+
+#frames div.frame canvas {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  z-index: 10;
+}
+
+#editor-animation.visible { 
+  display: block;
+}

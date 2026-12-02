@@ -241,12 +241,21 @@ export default class SpriteEditor {
     this.#previousColors.push(color);
   }
 
-  #switchTab(label, tabId) {
-    const editorTabs = document.getElementById('editor-tabs');
-    editorTabs.querySelector('label.selected').classList.remove('selected');
-    editorTabs.querySelector('div.tab.visible').classList.remove('visible');
+  #switchTab(label, tab) {
+    const tabHeaders = label.parentElement;
+    const tabs = tabHeaders.parentElement;
+    
+    const visTabs = tabs.querySelectorAll('div.tab.visible');
+    visTabs.forEach(visTab => {
+      if (tabs === tab) {
+        visTab.classList.remove('visible');
+      }
+    });
+    const selectedLabel = tabHeaders.querySelector('label.selected');
+    selectedLabel.classList.remove('selected');
+
     label.classList.add('selected');
-    document.getElementById(tabId).classList.add('visible');
+    document.getElementById(label.htmlFor).classList.add('visible');
   }
 
   /**
@@ -265,11 +274,6 @@ export default class SpriteEditor {
     fgAlpha.addEventListener('change', () => { this.#grid.foregroundAlpha = fgAlpha.value; });
     bgAlpha.addEventListener('change', () => { this.#grid.backgroundAlpha = bgAlpha.value; });
 
-    // ---- zoom ----
-    // document.getElementById('zoomIn').addEventListener('click', () => this.#grid.zoomIn());
-    // document.getElementById('zoomOut').addEventListener('click', () => this.#grid.zoomOut());
-    // document.getElementById('zoomReset').addEventListener('click', () => this.#grid.resetZoom());
-
     // ---- grid size ----
     // const cellsInput = document.getElementById('cells');
     // document.getElementById('applyCells').addEventListener('click', () => {
@@ -280,17 +284,11 @@ export default class SpriteEditor {
     //   }
     // });
 
-    // // ---- clear grid ----
-    // document.getElementById('clearGrid').addEventListener('click', () => {
-    //   this.#grid.clear();
-    //   this.refreshPreview();
-    // });
-
     // ---- load sprite ----
     document.getElementById('load').addEventListener('change', (e) => { this.#loadSprite(e); });
 
     // ---- hover readout ----
-    const hoverEl = document.getElementById('hover');
+    const hoverEl = document.getElementById('color-callout');
     this.#editorEl.addEventListener('mousemove', () => {
       if (this.#grid.hoveredX === null) {
         hoverEl.innerHTML = 'hover: &mdash;';
@@ -302,6 +300,7 @@ export default class SpriteEditor {
     });
     this.#editorEl.addEventListener('mouseleave', () => { hoverEl.innerHTML = 'hover: &mdash;'; });
 
+    // ---- preview sizes ----
     const previewSizes = document.querySelectorAll('#preview-sizes button');
     previewSizes.forEach(el => {
       el.addEventListener('click', () => {
@@ -311,8 +310,10 @@ export default class SpriteEditor {
     });
 
     //-------- tabs -------------
-    document.getElementById('editor-tabs').querySelectorAll('div.tabs label').forEach(label => {
-      label.addEventListener('click', () => this.#switchTab(label, `editor-${label.textContent.toLowerCase()}`));
+    document.querySelectorAll('.tabs').forEach(tab => {
+      tab.querySelectorAll('div.tab-headers label').forEach(label => {
+        label.addEventListener('click', () => this.#switchTab(label, tab));
+      });
     });
 
     //=======================
