@@ -39,6 +39,14 @@ export default class Scrubber {
     return this.#currentFrame;
   }
 
+  get frameCount() {
+    return this.#frames.length;
+  }
+
+  get frames() {
+    return this.#frames;
+  }
+
   /**
    * Set the current frame number (the frame pointer) and
    * updates the display;
@@ -195,6 +203,11 @@ export default class Scrubber {
       this.grid.loadContentsFromImage(this.#frames[num].image, false);
     this.#currentFrame = num;
     this.#highlightCurrentFrame();
+
+    // skinning? keep skinning
+    if (this.grid.onionSkin !== null)
+      this.grid.onionSkin = this.#currentFrame;
+
     this.spriteEditor.triggerHandler('frame', this.#currentFrame, prevFrame);
     this.frozen = false;
   }

@@ -15,7 +15,7 @@ class DefaultPaint extends DefaultToolbarButton {
 
   get options() {
     return {
-      hotkey: 'Spacebar'
+      hotkey: 'P'
     };
   }
 
@@ -75,7 +75,7 @@ class DefaultErase extends DefaultToolbarButton {
 
   get options() {
     return {
-      hotkey: 'Shift+Spacebar'
+      hotkey: 'Shift+P'
     }
   }
 
@@ -827,6 +827,42 @@ class DefaultClearGrid extends DefaultToolbarButton {
   }
 }
 
+class DefaultOnionSkin extends DefaultToolbarButton {
+  #skinning = false;
+
+  constructor() {
+    super('OnionSkin', 'Display previous and next\nframes as a translucent\noverlay on the current frame');
+  }
+  
+  get icon() {
+    return super.icon + 'onion.png';
+  }
+
+  get options() {
+    return {
+      momentary: true,
+      hotkey: 'Spacebar'
+    };
+  }
+
+  enabled() {
+    super.enabled();
+    this.#toggleOnionSkin();
+    if (!this.#skinning)
+      this.disabled();
+  }
+
+  //--------------------------------
+
+  #toggleOnionSkin() {
+    this.#skinning = !this.#skinning;
+    if (this.#skinning) 
+      this.spriteEditor.grid.onionSkin = this.spriteEditor.scrubber.currentFrame;
+    else
+      this.spriteEditor.grid.onionSkin = null;
+  }
+}
+
 // export default plugins
 export {
   DefaultPaint,
@@ -842,5 +878,6 @@ export {
   DefaultSelect,
   DefaultZoomIn,
   DefaultZoomOut,
-  DefaultClearGrid
+  DefaultClearGrid,
+  DefaultOnionSkin
 };

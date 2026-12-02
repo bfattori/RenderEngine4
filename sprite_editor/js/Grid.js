@@ -72,6 +72,9 @@ export default class Grid {
   #editorInst;
 
   #selection = null;
+  #skinFrame = null;
+  #skinPrev = null;
+  #skinNext = null;
 
   /**
    * Create a new grid with the given display size and the number of cell
@@ -227,6 +230,43 @@ export default class Grid {
   // Contents
   // =====================================================================
 
+  get onionSkin() {
+    return this.#skinFrame;
+  }
+
+  set onionSkin(frameNum) {
+    this.#skinFrame = frameNum;
+    this.#genOnionSkins();
+  }
+
+  get previousOnionSkin() {
+    return this.#skinPrev;
+  }  
+
+  get nextOnionSkin() {
+    return this.#skinNext;
+  }
+
+  async #genOnionSkins() {
+    this.#skinPrev = null;
+    this.#skinNext = null;
+
+    let prevFrame = null, nextFrame = null;
+    if (this.#skinFrame > 0)
+      prevFrame = this.editor.scrubber.frames[this.#skinFrame - 1];
+
+    if (this.#skinFrame < this.editor.scrubber.frameCount - 1)
+      nextFrame = this.editor.scrubber.frames[this.#skinFrame + 1];
+
+    if (prevFrame && prevFrame.image)
+      this.#skinPrev = await createImageBitmap(prevFrame.image);
+
+    if (nextFrame && nextFrame.image)
+      this.#skinNext = await createImageBitmap(nextFrame.image);
+
+    this.draw();
+  }
+
   /**
    * Get the stored color of a cell. Returns Grid.BACKGROUND_COLOR for
    * unpainted cells, and null for out-of-bounds coordinates.
@@ -277,12 +317,15 @@ export default class Grid {
   }
 
   /**
-   * Load the contents of the grid from image data (an ImageData object, or
-   * any canvas element). Pixels outside the grid are ignored, and fully
-   * transparent pixels are treated as background.
+   * Convert ImageData, a Canvas, or an ImageBitmap to a 2D array of color strings, one per cell.
+   * @param {ImageData|Canvas|ImageBitmap} source - The source of the image data
+   * @returns {Array<Array<string>>} - A 2D array of color strings representing the source contents
    */
-  loadContentsFromImage(source, doClear = true) {
+  getContentArrayFrom(source) {
     let imgData = source;
+    let contentArray = Array.from({ length: this.#cellsY }, () =>
+      new Array(this.#cellsX).fill(Grid.BACKGROUND_COLOR)
+    );
     if (!imgData.data) {
       if (imgData instanceof ImageBitmap) {
         const tc = new OffscreenCanvas(source.width, source.height);
@@ -295,16 +338,12 @@ export default class Grid {
         imgData = source.getContext('2d').getImageData(0, 0, source.width, source.height);
     }
 
-    this.editor.triggerHandler('loadSprite', source, imgData);
-
-    if (doClear) this.clear();
-
     const w = Math.min(imgData.width, this.#cellsX);
     const h = Math.min(imgData.height, this.#cellsY);
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const i = (y * imgData.width + x) * 4;
-        this.#cellContents[y][x] = this.#rgbaToHex(
+        contentArray[y][x] = this.#rgbaToHex(
           imgData.data[i],
           imgData.data[i + 1],
           imgData.data[i + 2],
@@ -312,7 +351,19 @@ export default class Grid {
         );
       }
     }
+    
+    return contentArray;
+  }
 
+  /**
+   * Load the contents of the grid from image data (an ImageData object, or
+   * any canvas element). Pixels outside the grid are ignored, and fully
+   * transparent pixels are treated as background.
+   */
+  loadContentsFromImage(source, doClear = true) {
+    this.editor.triggerHandler('loadSprite', source);
+    if (doClear) this.clear();
+    this.#cellContents = this.getContentArrayFrom(source);
     this.editor.triggerHandler('spriteLoaded');
 
     // Update the grid and preview with the new image.
@@ -392,13 +443,35 @@ export default class Grid {
    * Draw the entire grid on its canvas: cell contents, grid lines, and the
    * hover highlight.
    */
-  draw() {
+  async draw() {
     if (!this.#ctx) return;
     const ctx = this.#ctx;
     const canvas = this.#canvas;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    this.drawContentsToGrid();
+
+    if (this.#skinFrame !== null && (this.previousOnionSkin || this.nextOnionSkin)) {
+      if (this.previousOnionSkin) {
+        ctx.save();
+        ctx.globalAlpha = 0.40;
+        ctx.drawImage(this.previousOnionSkin, 0, 0, this.#gridWidth, this.#gridHeight);
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.globalAlpha = 1.0;
+      this.drawContentsToGrid();
+      ctx.restore();
+
+      if (this.nextOnionSkin) {
+        ctx.save();
+        ctx.globalAlpha = 0.65;
+        ctx.drawImage(this.nextOnionSkin, 0, 0, this.#gridWidth, this.#gridHeight);
+        ctx.restore();
+      }
+    } else
+      this.drawContentsToGrid();
+
 
     // Grid lines.
     ctx.save();
@@ -449,7 +522,7 @@ export default class Grid {
   /**
    * Draw the contents of the grid to the canvas display of the grid.
    */
-  drawContentsToGrid() {
+  drawContentsToGrid(data = this.#cellContents) {
     if (!this.#ctx) return;
     const ctx = this.#ctx;
 
@@ -460,9 +533,9 @@ export default class Grid {
     ctx.save();
     for (let y = 0; y < this.#cellsY; y++) {
       for (let x = 0; x < this.#cellsX; x++) {
-        const content = this.#cellContents[y][x];
+        const content = data[y][x];
         ctx.fillStyle = content === Grid.BACKGROUND_COLOR
-          ? this.#backgroundColor
+          ? ColorUtil.setAlpha(0.0, this.#backgroundColor)
           : content;
         ctx.fillRect(x * this.#cellSizeX, y * this.#cellSizeY, w, h);
       }

@@ -4,7 +4,7 @@ import Grid from '../../Grid.js';
 import DefaultToolbarButton from '../toolbar/DefaultToolbarButton.js';
 import { DefaultPaint, DefaultErase, DefaultUndo, DefaultRedo, DefaultFill, DefaultSelect,
   DefaultFlip, DefaultShift, DefaultRotate, DefaultSaveSprite, DefaultLoadSprite, DefaultZoomIn, 
-  DefaultZoomOut, DefaultClearGrid } from '../toolbar/MainButtons.js';
+  DefaultZoomOut, DefaultClearGrid, DefaultOnionSkin } from '../toolbar/MainButtons.js';
 import { DefaultAddFrame, DefaultDeleteFrame, DefaultCopyFrame, DefaultSaveAsAnimation } from '../toolbar/ScrubberButtons.js';
 
 
@@ -47,7 +47,7 @@ export default class Plugins {
     const selectedButton = new DefaultPaint();
     this.addButtons(new DefaultClearGrid(), new DefaultLoadSprite(), new DefaultSaveSprite(), selectedButton, new DefaultErase(), 
       new DefaultFill(), new DefaultSelect(), new DefaultUndo(), new DefaultRedo(), new DefaultZoomIn(), new DefaultZoomOut(),
-      new DefaultShift(), new DefaultFlip(), new DefaultRotate()
+      new DefaultShift(), new DefaultFlip(), new DefaultRotate(), new DefaultOnionSkin()
     );
 
     // add animation buttons
