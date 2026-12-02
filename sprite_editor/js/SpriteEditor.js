@@ -319,7 +319,7 @@ export default class SpriteEditor {
     //=======================
     // Keyboard handlers
 
-    window.addEventListener('keydown', (e) => { if (!this.plugins.triggerHotkeys(e)) this.triggerHandler('keyDown', e.key, e.code);  })
+    window.addEventListener('keydown', (e) => { if (!this.plugins.triggerHotkeys(e)) this.triggerHandler('keyDown', e.key, e.code, { ctrl: e.ctrlKey, shift: e.shiftKey, alt: e.altKey });  })
     window.addEventListener('keyup', (e) => { this.triggerHandler('keyUp', e.key, e.code); })
     window.addEventListener('keypress', (e) => { this.triggerHandler('keyPress', e.key, e.code); })
   }

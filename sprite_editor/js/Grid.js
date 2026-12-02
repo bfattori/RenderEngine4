@@ -501,6 +501,46 @@ export default class Grid {
   }
 
   // =====================================================================
+  // Clipboard/Selection
+  // =====================================================================
+
+  copySelection() {
+    const copiedCells = [];
+    for (let y = this.#selection.topLeft[1]; y <= this.#selection.bottomRight[1]; y++) {
+      for (let x = this.#selection.topLeft[0]; x <= this.#selection.bottomRight[0]; x++) {
+        copiedCells.push(this.getCellColor(x, y));
+      }
+    }
+    return copiedCells;
+  }
+
+  clearSelection() {
+    for (let y = this.#selection.topLeft[1]; y <= this.#selection.bottomRight[1]; y++) {
+      for (let x = this.#selection.topLeft[0]; x <= this.#selection.bottomRight[0]; x++) {
+        this.clearCell(x, y);
+      }
+    }
+  }
+
+  pasteSelection(clipboard) {
+    if (clipboard) {
+      let offsX = this.hoveredX;
+      let offsY = this.hoveredY;
+      let posX = offsX;
+      clipboard.copy.forEach(color => {
+        this.fillCell(offsX, offsY, color);
+        if (offsX < posX + clipboard.width)
+          offsX++;
+        else {
+          offsX = posX;
+          offsY++;
+        }
+      });
+    }
+  }
+
+
+  // =====================================================================
   // Zoom
   // =====================================================================
 

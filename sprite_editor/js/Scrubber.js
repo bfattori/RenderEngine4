@@ -213,11 +213,15 @@ export default class Scrubber {
         ctx.putImageData(frame.image, 0, 0);
 
       const f = document.createElement("div");
-      f.__frame = 
       f.classList.add('frame');
       if (this.currentFrame === idx)
         f.classList.add('current-frame');
       f.appendChild(out);
+
+      const fNum = document.createElement("div");
+      fNum.classList.add('frame-number');
+      fNum.textContent = idx + 1;
+      f.appendChild(fNum);
 
       this.#frameSet.appendChild(f);
       f.addEventListener('click', (e) => {

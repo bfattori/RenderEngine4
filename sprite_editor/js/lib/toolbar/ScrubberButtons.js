@@ -35,7 +35,6 @@ class DefaultAddFrame extends DefaultAnimationButton {
 
   #captureFrame() {
     this.spriteEditor.scrubber.addFrame();
-
   }  
 }
 

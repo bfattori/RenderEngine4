@@ -635,6 +635,7 @@ class DefaultSelect extends DefaultToolbarButton {
   #selecting = false;
   #selected = false;
   #selection;
+  #clipboard = null;
   
   constructor() {
     super('SelectArea', 'Select an area of pixels in the grid');
@@ -646,7 +647,8 @@ class DefaultSelect extends DefaultToolbarButton {
 
   get options() {
     return {
-      hotkey: 'Shift+L'
+      hotkey: 'Shift+L',
+      always: ['keyDown']
     };
   }
 
@@ -670,6 +672,8 @@ class DefaultSelect extends DefaultToolbarButton {
     editor.addHandler(this, 'mouseUp', (target, x, y) => { if (this.isSelecting && target === this.spriteEditor.grid.mainCanvas) this.finish(x, y); });
     editor.addHandler(this, 'mouseMove', (x, y) => { if (this.isSelecting && !this.#selected) this.updateSelection(x, y); });
     editor.addHandler(this, 'mouseLeave', () => { if (!this.#selected && this.isSelecting) this.stop(); });
+
+    editor.addHandler(this, 'keyDown', (key, code, modifiers) => { this.#handleKeyDown(key, modifiers); });
   }
 
   //--------------------------------
@@ -722,6 +726,35 @@ class DefaultSelect extends DefaultToolbarButton {
   inSelection(x, y) {
     return x >= this.#selection.topLeft[0] && x <= this.#selection.bottomRight[0] &&
       y >= this.#selection.topLeft[1] && y <= this.#selection.bottomRight[1];
+  }
+
+  copySelection(clear = true) {
+    if (!this.hasSelection) return;
+    this.#clipboard = {
+      copy: this.spriteEditor.grid.copySelection(),
+      width: this.#selection.bottomRight[0] - this.#selection.topLeft[0],
+      height: this.#selection.bottomRight[1] - this.#selection.topLeft[1]
+    };
+    if (clear) this.clearSelection();
+  }
+
+  cutSelection() {
+    if (!this.hasSelection) return;
+    this.copySelection(false);
+    this.spriteEditor.grid.clearSelection(this.#selection);
+    this.clearSelection();
+  }
+
+  pasteSelection() {
+    if (!this.#clipboard) return;
+    this.spriteEditor.grid.pasteSelection(this.#clipboard);
+  }
+
+  #handleKeyDown(key, modifiers) {
+    if (key === 'Escape') this.clearSelection();
+    if (key === 'c' && modifiers.ctrl) this.copySelection();
+    if (key === 'x' && modifiers.ctrl) this.cutSelection();
+    if (key === 'v' && modifiers.ctrl) this.pasteSelection();
   }
 }
 

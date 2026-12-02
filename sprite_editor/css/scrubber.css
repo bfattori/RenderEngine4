@@ -68,6 +68,22 @@
   z-index: 10;
 }
 
+#frames div.frame div.frame-number {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  background-color: #cbceeb78;
+  color: #18107d;
+  font-size: 10px;
+  font-weight: bold;
+  padding: 1px;
+  border-radius: 4px;
+  z-index: 200;
+  min-width: 15px;
+  text-align: center;
+  border: 1px solid #19173938;
+}
+
 #editor-animation.visible { 
   display: block;
 }
