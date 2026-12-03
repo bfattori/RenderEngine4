@@ -150,3 +150,29 @@ button.primary:hover { background: #5a7cff; }
   padding: 0;
   margin-left: -9px;
 }
+
+/* ------------ Checkerboard Backgrounds --------------- */
+
+.bg-checkerboard-8 {
+  image-rendering: pixelated;
+  background:
+    repeating-conic-gradient(#555555 0% 25%, #26262d 0% 50%) 0 0 / 8px 8px;
+}
+
+.bg-checkerboard-16 {
+  image-rendering: pixelated;
+  background:
+    repeating-conic-gradient(#3f3f3f 0% 25%, #26262d 0% 50%) 0 0 / 16px 16px;
+}
+
+.bg-checkerboard-24 {
+  image-rendering: pixelated;
+  background:
+    repeating-conic-gradient(#454545 0% 25%, #26262d 0% 50%) 0 0 / 24px 24px;
+}
+
+.bg-checkerboard-32 {
+  image-rendering: pixelated;
+  background:
+    repeating-conic-gradient(#454545 0% 25%, #26262d 0% 50%) 0 0 / 32px 32px;
+}

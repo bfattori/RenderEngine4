@@ -52,9 +52,9 @@ export default class Grid {
 
   // ---- contents & colors ---------------------------------------------
   #cellContents = [];
-  #foregroundColor = '#ffffff';
+  #foregroundColor = 'rgba(255,255,255,1)';
   #foregroundAlpha = 1.0;
-  #backgroundColor = '#000000';
+  #backgroundColor = 'rgba(0,0,0,0)';
   #backgroundAlpha = 0.0;
 
   // ---- canvas & preview -----------------------------------------------
@@ -131,7 +131,7 @@ export default class Grid {
 
   set foregroundColor(value) {
     if (typeof value === 'string' && value.length > 0) {
-      this.#foregroundColor = this.#mixAlpha(value, this.#foregroundAlpha);
+      this.#foregroundColor = value;
       this.draw();
     }
   }
@@ -143,29 +143,9 @@ export default class Grid {
 
   set backgroundColor(value) {
     if (typeof value === 'string' && value.length > 0) {
-      this.#backgroundColor = this.#mixAlpha(value, this.#backgroundAlpha);
+      this.#backgroundColor = value;
       this.draw();
     }
-  }
-
-  get foreroundAlpha() {
-    return this.#foregroundAlpha;
-  }
-
-  set foregroundAlpha(value) {
-    this.#foregroundAlpha = value;  
-  }
-
-  get backgroundAlpha() {
-    return this.#backgroundAlpha;
-  }
-
-  set backgroundAlpha(value) {
-    this.#backgroundAlpha = value;
-  }
-
-  #mixAlpha(hexColor, alpha) {
-    return ColorUtil.setAlpha(alpha, hexColor);
   }
 
   // =====================================================================
@@ -329,13 +309,19 @@ export default class Grid {
     if (!imgData.data) {
       if (imgData instanceof ImageBitmap) {
         const tc = new OffscreenCanvas(source.width, source.height);
-        const tctx = tc.getContext('2d');
+        const tctx = tc.getContext('2d', {
+          alpha: true,
+          colorType: 'float16'
+        });
         tctx.drawImage(imgData, 0, 0);
         imgData = tctx.getImageData(0, 0, source.width, source.height);
         source.close();
       } else
         // Accept a canvas element as well as a raw ImageData object.
-        imgData = source.getContext('2d').getImageData(0, 0, source.width, source.height);
+        imgData = source.getContext('2d', {
+          alpha: true,
+          colorType: 'float16'
+        }).getImageData(0, 0, source.width, source.height);
     }
 
     const w = Math.min(imgData.width, this.#cellsX);
@@ -395,14 +381,17 @@ export default class Grid {
   /**
    * Export the preview as a data URL (e.g. for a PNG download link).
    */
-  toDataURL(type = 'image/png') {
+  toDataURL() {
     this.editor.triggerHandler('saveSprite');
 
     const out = document.createElement('canvas');
     out.width = this.#cellsX;
     out.height = this.#cellsY;
-    out.getContext('2d').putImageData(this.previewImage, 0, 0);
-    const dataUrl = out.toDataURL(type);
+    out.getContext('2d', {
+      alpha: true,
+      colorType: 'float16'
+    }).putImageData(this.previewImage, 0, 0);
+    const dataUrl = out.toDataURL('image/png');
 
     this.editor.triggerHandler('spriteSaved');
     return dataUrl;
@@ -433,7 +422,7 @@ export default class Grid {
       previewCanvas.height = this.#cellsY;
     }
     this.#preview = previewCanvas.getContext('2d', {
-        alpha: false,
+        alpha: true,
         colorType: 'float16',
         willReadFrequently: true
       });
@@ -535,7 +524,7 @@ export default class Grid {
       for (let x = 0; x < this.#cellsX; x++) {
         const content = data[y][x];
         ctx.fillStyle = content === Grid.BACKGROUND_COLOR
-          ? ColorUtil.setAlpha(0.0, this.#backgroundColor)
+          ? this.#backgroundColor
           : content;
         ctx.fillRect(x * this.#cellSizeX, y * this.#cellSizeY, w, h);
       }
@@ -551,8 +540,8 @@ export default class Grid {
     this.#preview.clearRect(0, 0, this.#cellsX, this.#cellsY);
     for (let y = 0; y < this.#cellsY; y++) {
       for (let x = 0; x < this.#cellsX; x++) {
-        const fill = this.#cellContents[y][x];
-        if (fill === Grid.BACKGROUND_COLOR) continue;
+        let fill = this.#cellContents[y][x];
+        if (fill === Grid.BACKGROUND_COLOR) fill = this.#backgroundColor;
 
         this.#preview.fillStyle = fill;
         this.#preview.fillRect(x, y, 1, 1);
@@ -709,7 +698,11 @@ export default class Grid {
   attachCanvas(canvas) {
     this.detachCanvas();
     this.#canvas = canvas;
-    this.#ctx = canvas.getContext('2d');
+    this.#ctx = canvas.getContext('2d', {
+      alpha: true,
+      colorType: 'float16',
+      willReadFrequently: true
+    });
 
     canvas.addEventListener('mousemove', this.#onMouseMove);
     canvas.addEventListener('mousedown', this.#onMouseDown);
@@ -831,6 +824,6 @@ export default class Grid {
   #rgbaToHex(r, g, b, a) {
     if (a === 0) return Grid.BACKGROUND_COLOR;
     const h = (v) => v.toString(16).padStart(2, '0');
-    return `#${h(r)}${h(g)}${h(b)}`;
+    return `#${h(r)}${h(g)}${h(b)}${h(a)}`;
   }
 }

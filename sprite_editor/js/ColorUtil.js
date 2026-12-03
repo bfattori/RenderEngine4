@@ -146,6 +146,21 @@ export default class ColorUtil {
     return ColorUtil.getColor(ColorUtil.randomRange(r, 1.0), ColorUtil.randomRange(g, 1.0), ColorUtil.randomRange(b, 1.0), 1.0);
   }
 
+  static stripAlpha(color) {
+    if (isNaN(color)) {
+        if (color.charAt(0) === '#')
+            color = color.substring(0, 7);
+        else if (color.startsWith('rgb')) {
+            const parts = color.split(',');
+            let s = 4;
+            if (color.startsWith('rgba'))
+                s = 5;
+            color = `#${parseInt(parts[0].substring(s)).toString(16).padStart(2,'0')}${parseInt(parts[1]).toString(16).padStart(2,'0')}${parseInt(parts[2]).toString(16).padStart(2,'0')}`;
+        }
+    }
+    return color;
+  }
+
   /**
    * Get a color value with the alpha channel set to the value provided. If the color is already a hex code,
    * it will be modified to include the alpha channel. Otherwise, a new hex color will be generated.
@@ -156,8 +171,8 @@ export default class ColorUtil {
    * @param {number} b - The blue component (0.0 to 1.0), ignored if color is a hex number
    * @returns 
    */
-  static setAlpha(alpha, color, g, b) {
-    let r = color, a = alpha;
+  static setAlpha(alpha = 1.0, color, g, b) {
+    let r = color, a = parseFloat(alpha);
     if (isNaN(color)) {
       if (color.charAt(0) === '#') {
         const small = color.length <= 5;
@@ -166,22 +181,22 @@ export default class ColorUtil {
         g = parseInt(small ? `${color[1]}${color[1]}` : color.substring(2, 4), 16);
         b = parseInt(small ? `${color[2]}${color[2]}` : color.substring(4, 6), 16);
         if (color.length > 6) {
-          a = parseInt(color.substring(6,8), 16);
+          a = parseInt(color.substring(6,8), 16) / 255;
           a *= alpha;
         } else if (color.length === 4) {
-          a = parseInt(`${color[3]}${color[3]}`, 16);
+          a = parseInt(`${color[3]}${color[3]}`, 16) / 255;
           a *= alpha;
-        } else {
-          a *= 255;
         }
+
       } else {
         color = color.split(',');
         // 0 - 255
         r = parseInt(color[0].substring(5));
         g = parseInt(color[1]);
         b = parseInt(color[2]);
-        // 0.0 - 1.0
-        a *= (parseInt(color[3].substring(0, color[3].length - 1)) / 255);
+        if (color.length === 4)
+            // 0.0 - 1.0
+            a *= parseFloat(color[3].substring(0, color[3].length - 1));
       }
     }
     return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';

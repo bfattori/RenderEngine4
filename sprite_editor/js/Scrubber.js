@@ -216,8 +216,10 @@ export default class Scrubber {
     this.#frameSet.innerHTML = '';
     this.#frames.forEach((frame, idx) => {
       const out = document.createElement('canvas');
+      out.classList.add('bg-checkerboard-16');
       const ctx = out.getContext('2d', {
-        alpha: false
+        alpha: true,
+        colorType: 'float16'
       });
       out.width = this.grid.cellsX;
       out.height = this.grid.cellsY;
