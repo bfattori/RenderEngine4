@@ -69,7 +69,7 @@ export default class ColorUtil {
               r = parseInt(color[0].includes('a(') ? color[0].substring(5) : color[0].substring(4));
               g = parseInt(color[1]);
               b = parseInt(color[2]);
-              a = parseInt(color[0].includes('a(') ? color[3].substring(0, color[3].length - 1) : "255");
+              a = parseFloat(color[0].includes('a(') ? color[3].substring(0, color[3].length - 1) : "255");
           } else {
               throw new RenderEngineError(`Invalid color format ${color} (${r},${g},${b},${a})  - must be #rrggbb[aa] or rgb[a](r,g,b[,a])`);
           }
@@ -203,6 +203,9 @@ export default class ColorUtil {
   }
 
     static rgbaToUint32(r, g, b, a = 255) {
+        if (a <= 1) {
+            a = Math.floor(a * 255);
+        }
         return ((a << 24) | (b << 16) | (g << 8) | r) >>> 0;
     }
 
@@ -267,4 +270,24 @@ export default class ColorUtil {
         return imageData;
     }
 
+    /**
+     * Distance between two points 
+     * @param {Array<number>} point1 - The first point
+     * @param {Array<number>} point2 - The second point
+     * @returns {number} The distance between the two points
+     */
+    static distance(point1, point2) {
+        return Math.sqrt(ColorUtil.distanceSqrd(point1, point2));
+    }
+
+    /**
+     * Squared distance between two points 
+     * @param {Array<number>} point1 - The first point
+     * @param {Array<number>} point2 - The second point
+     * @returns {number} The squared distance between the two points
+     */
+    static distanceSqrd(point1, point2) {
+        return (point2[0] - point1[0]) * (point2[0] - point1[0]) + 
+            (point2[1] - point1[1]) * (point2[1] - point1[1]);
+    }
 }

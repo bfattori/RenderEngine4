@@ -67,6 +67,7 @@ export default class Grid {
   #hoverY = null;
   #hoverColor = null;
   #painting = null; // 'fill' | 'clear' | null (while a button is held down)
+  #brushSize = 1;
 
   #currentAction = Grid.ACTIONS.none;
   #editorInst;
@@ -123,6 +124,14 @@ export default class Grid {
   // =====================================================================
   // Colors (settable at runtime)
   // =====================================================================
+
+  set brushSize(size) {
+    this.#brushSize = size;
+  }
+
+  get brushSize() {
+    return this.#brushSize;
+  }
 
   /** The color used when a cell is filled (left click). */
   get foregroundColor() {
@@ -485,10 +494,10 @@ export default class Grid {
       const hy = this.#hoverY * this.#cellSizeY;
       ctx.lineWidth = 3;
       ctx.strokeStyle = 'rgba(0, 0, 0, 0.9)';
-      ctx.strokeRect(hx + 1.5, hy + 1.5, this.#cellSizeX - 3, this.#cellSizeY - 3);
+      ctx.strokeRect(hx + 1.5, hy + 1.5, this.#cellSizeX * this.#brushSize - 3, this.#cellSizeY * this.#brushSize - 3);
       ctx.lineWidth = 1.5;
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
-      ctx.strokeRect(hx + 1.5, hy + 1.5, this.#cellSizeX - 3, this.#cellSizeY - 3);
+      ctx.strokeRect(hx + 1.5, hy + 1.5, this.#cellSizeX * this.#brushSize - 3, this.#cellSizeY * this.#brushSize - 3);
     }
 
     // Selection highlight: a high-contrast outline

@@ -4,9 +4,10 @@ import ColorUtil from '../../ColorUtil.js';
 
 class DefaultPaint extends DefaultToolbarButton {
   #painting = null;
+  #brushSize = 1;
   
   constructor() {
-    super('PaintBrush', 'Paint pixels with the\nforeground color');
+    super('PaintBrush', 'Paint with foreground color');
   }
   
   get icon() {
@@ -17,6 +18,34 @@ class DefaultPaint extends DefaultToolbarButton {
     return {
       hotkey: 'P'
     };
+  }
+
+  get toolOptions() {
+    const toolOpts = super.toolOptions;
+    
+    // add paintbrush types and sizes
+    ['1','2','3','4'].forEach(n => {
+      const d = document.createElement('img');
+      d.classList.add('paint-size',`size-${n}`);
+      if (n === '1')
+        d.classList.add('selected');
+      d.src = `/sprite_editor/img/tools/p_${n}.png`;
+      d.width = 32;
+      d.height = 32;
+      d.title = `${n} x ${n}`;
+
+      d.addEventListener('click', () => {
+        toolOpts.querySelector('img.selected').classList.remove('selected');
+        this.setBrushSize(n);
+        d.classList.add('selected');
+
+        this.spriteEditor.grid.brushSize = n;
+      });
+
+      toolOpts.appendChild(d);
+    });
+
+    return toolOpts;
   }
 
   activate(editor, bar) {
@@ -30,6 +59,10 @@ class DefaultPaint extends DefaultToolbarButton {
   }
 
   //--------------------------------
+
+  setBrushSize(size) {
+    this.#brushSize = size;
+  }
 
   start(button, x, y) {
     if (button === 'left') {
@@ -58,15 +91,18 @@ class DefaultPaint extends DefaultToolbarButton {
    */
   #applyPaint(x, y) {
     if (this.spriteEditor.grid.hoveredX === null || this.#painting === null) return;
-    this.spriteEditor.grid.paintCell(x, y);
+    for (let xp = 0; xp < this.#brushSize; xp++)
+      for (let yp = 0; yp < this.#brushSize; yp++)
+        this.spriteEditor.grid.paintCell(x + xp, y + yp);
   }
 }
 
 class DefaultErase extends DefaultToolbarButton {
   #painting = null;
+  #eraseSize = 1;
   
   constructor() {
-    super('Eraser', 'Erase pixels with the\nbackground color');
+    super('Eraser', 'Erase with background color');
   }
   
   get icon() {
@@ -77,6 +113,33 @@ class DefaultErase extends DefaultToolbarButton {
     return {
       hotkey: 'Shift+P'
     }
+  }
+
+  get toolOptions() {
+    const toolOpts = super.toolOptions;
+    
+    // add paintbrush types and sizes
+    ['1','2','3','4'].forEach(n => {
+      const d = document.createElement('img');
+      d.classList.add('paint-size',`size-${n}`);
+      if (n === '1')
+        d.classList.add('selected');
+      d.src = `/sprite_editor/img/tools/p_${n}.png`;
+      d.width = 32;
+      d.height = 32;
+      d.title = `${n} x ${n}`;
+
+      d.addEventListener('click', () => {
+        toolOpts.querySelector('img.selected').classList.remove('selected');
+        this.setEraseSize(n);
+        d.classList.add('selected');
+        this.spriteEditor.grid.brushSize = n;
+      });
+
+      toolOpts.appendChild(d);
+    });
+
+    return toolOpts;
   }
 
   activate(editor, bar) {
@@ -90,6 +153,10 @@ class DefaultErase extends DefaultToolbarButton {
   }
 
   //--------------------------------
+
+  setEraseSize(size) {
+    this.#eraseSize = size;
+  }
 
   start(button, x, y) {
     if (button === 'left') {
@@ -109,7 +176,9 @@ class DefaultErase extends DefaultToolbarButton {
   erase(x, y) {
     // Continue erasing while a button is held down.
     if (this.#painting !== null) {
-      this.#applyErase(x, y);
+    for (let xp = 0; xp < this.#eraseSize; xp++)
+      for (let yp = 0; yp < this.#eraseSize; yp++)
+        this.#applyErase(x + xp, y + yp);
     }
   }
 
@@ -136,7 +205,7 @@ class DefaultUndo extends DefaultToolbarButton {
   #redo = false;
 
   constructor() {
-    super('Undo', 'Undo the last operation');
+    super('Undo', 'Undo');
     this.#captures = [];
   }
   
@@ -157,7 +226,7 @@ class DefaultUndo extends DefaultToolbarButton {
       hotkey: "Ctrl+Z",
       priority: 1.0,
       momentary: true,
-      always: ['mouseDown', 'mouseUp', 'mouseMove', 'mouseLeave', 'clearGrid', 'beforeFilter', 'fill', 'redo']
+      always: ['mouseDown', 'mouseUp', 'mouseMove', 'mouseLeave', 'captureUndo', 'clearGrid', 'redo']
     };
   }
 
@@ -175,8 +244,7 @@ class DefaultUndo extends DefaultToolbarButton {
     editor.addHandler(this, 'mouseUp', (target) => { if (target === this.spriteEditor.grid.mainCanvas) this.capturing = false; });
     editor.addHandler(this, 'mouseLeave', () => { this.capturing = false; });
     editor.addHandler(this, 'clearGrid', () => { if (!this.#redo) { this.#cleared(); this.#redo = false; } });
-    editor.addHandler(this, 'beforeFilter', () => { this.#captureAll(); });
-    editor.addHandler(this, 'fill', () => { this.#captureAll(); });
+    editor.addHandler(this, 'captureUndo', () => { this.#captureAll(); });
     editor.addHandler(this, 'redo', () => { this.#redo = true; });
   }
 
@@ -274,7 +342,7 @@ class DefaultRedo extends DefaultToolbarButton {
   #captures;
 
   constructor() {
-    super('Redo', 'Redo what was undone');
+    super('Redo', 'Redo');
     this.#captures = [];
   }
   
@@ -327,15 +395,10 @@ class DefaultRedo extends DefaultToolbarButton {
 }
 
 class DefaultShift extends DefaultToolbarButton {
-  static LEFT = 0;
-  static UP = 1;
-  static RIGHT = 2;
-  static DOWN = 3;
-
-  #direction = DefaultShift.LEFT;
+  #direction = 'Left';
 
   constructor() {
-    super('Shift', 'Shift the pixels in the grid\nleft, right, up or down.\nArrow keys set the\ndirection.');
+    super('Shift', 'Shift pixels in frame');
   }
   
   get icon() {
@@ -344,38 +407,72 @@ class DefaultShift extends DefaultToolbarButton {
 
   get options() {
     return {
-      hotkey: 'S',
-      momentary: true,
-      always: ['keyDown']
+      hotkey: 'S'
     };
+  }
+
+  get toolOptions() {
+    const toolOpts = super.toolOptions;
+
+    const b = document.createElement('button');
+    b.classList.add('primary');
+    b.textContent = 'Shift';
+    b.addEventListener('click', () => { this.#doShift(); });
+    toolOpts.appendChild(b);
+
+    // add shift directions
+    ['Left','Right','Up','Down'].forEach(n => {
+      const s = document.createElement('span');
+      s.classList.add('radio-option');
+      s.textContent = n;
+      toolOpts.appendChild(s);
+
+      const d = document.createElement('input');
+      d.classList.add(`shift-${n}`);
+      d.type = 'radio';
+      d.name = 'shift-dir';
+      d.value = n;
+      if (n === 'Left')
+        d.checked = true;
+
+      toolOpts.appendChild(d);
+
+      d.addEventListener('click', () => {
+        this.setDirection(n);
+      });
+
+
+    });
+
+    return toolOpts;
   }
 
   activate(editor, bar) {
     super.activate(editor, bar);
 
     // register to handle events
-    editor.addHandler(this, 'keyDown', (key) => { this.#pressedKey(key); });
-  }
-
-
-  enabled() {
-    super.enabled();
-    this.#doShift();
-    this.disabled();
+    editor.addHandler(this, 'keyDown', (key) => { this.#pressedKey(key); return true; });
   }
 
   //--------------------------------
 
   #pressedKey(key) {
     switch (key) {
-      case 'ArrowLeft': this.#direction = DefaultShift.LEFT; break;
-      case 'ArrowRight': this.#direction = DefaultShift.RIGHT; break;
-      case 'ArrowDown': this.#direction = DefaultShift.DOWN; break;
-      case 'ArrowUp': this.#direction = DefaultShift.UP; break;
+      case 'ArrowLeft': this.setDirection('Left'); this.#doShift(); break;
+      case 'ArrowRight': this.setDirection('Right'); this.#doShift(); break;
+      case 'ArrowDown': this.setDirection('Down'); this.#doShift(); break;
+      case 'ArrowUp': this.setDirection('Up'); this.#doShift(); break;
     }
   }
 
+  setDirection(dir) {
+    this.#direction = dir;
+    document.getElementById('toolOptsContainer').querySelector(`input[type=radio][value=${dir}]`).checked = true;
+  }
+
   #doShift() {
+    this.spriteEditor.triggerHandler('captureUndo');
+
     const cX = this.spriteEditor.grid.cellsX,
           cY = this.spriteEditor.grid.cellsY;
 
@@ -383,14 +480,14 @@ class DefaultShift extends DefaultToolbarButton {
     let temp;
 
     switch (this.#direction) {
-      case DefaultShift.LEFT:
+      case 'Left':
         for (let i = 0; i < cY; i++) {
           const row = cells[i];
           temp = row.shift();
           row.push(temp);
         }
         break;
-      case DefaultShift.RIGHT:
+      case 'Right':
         for (let i = 0; i < cY; i++) {
           const row = cells[i];
           temp = row[cX - 1];
@@ -398,14 +495,14 @@ class DefaultShift extends DefaultToolbarButton {
           row.length = cX;
         }
         break;
-      case DefaultShift.UP:
+      case 'Up':
         const topRow = cells[0];
         for (let i = 1; i < cY; i++) {
           cells[i - 1] = cells[i];
         }
         cells[cY - 1] = topRow;
         break;
-      case DefaultShift.DOWN:
+      case 'Down':
         const bottomRow = cells[cY - 1];
         for (let i = cY - 2; i >= 0; i--) {
           cells[i + 1] = cells[i];
@@ -419,13 +516,10 @@ class DefaultShift extends DefaultToolbarButton {
 }
 
 class DefaultFlip extends DefaultToolbarButton {
-  static LEFT_RIGHT = 0;
-  static UP_DOWN = 1;
-
-  #direction = DefaultFlip.LEFT_RIGHT;
+  #direction = 'Horizontal';
 
   constructor() {
-    super('Flip', 'Mirror the pixels of the\ngrid horizontally or\nvertically. Use arrow-left\nor -right for horizontal\nand arrow-up or -down for vertical.');
+    super('Flip', 'Mirror pixels in the frame');
   }
   
   get icon() {
@@ -434,23 +528,51 @@ class DefaultFlip extends DefaultToolbarButton {
 
   get options() {
     return {
-      hotkey: 'F',
-      always: ['keyDown'],
-      momentary: true
+      hotkey: 'F'
     };
   }
+
+  get toolOptions() {
+    const toolOpts = super.toolOptions;
+
+    const b = document.createElement('button');
+    b.classList.add('primary');
+    b.textContent = 'Mirror';
+    b.addEventListener('click', () => { this.#doFlip(); });
+    toolOpts.appendChild(b);
+
+    // add shift directions
+    ['Horizontal','Vertical'].forEach(n => {
+      const s = document.createElement('span');
+      s.classList.add('radio-option');
+      s.textContent = n;
+      toolOpts.appendChild(s);
+
+      const d = document.createElement('input');
+      d.classList.add(`shift-${n}`);
+      d.type = 'radio';
+      d.name = 'flip-dir';
+      d.value = n;
+      if (n === 'Horizontal')
+        d.checked = true;
+
+      toolOpts.appendChild(d);
+
+      d.addEventListener('click', () => {
+        this.setDirection(n);
+      });
+
+
+    });
+
+    return toolOpts;
+  }  
 
   activate(editor, bar) {
     super.activate(editor, bar);
 
     // register to handle events
-    editor.addHandler(this, 'keyDown', (key) => { this.#pressedKey(key); });
-  }
-
-  enabled() {
-    super.enabled();
-    this.#doFlip();
-    this.disabled();
+    editor.addHandler(this, 'keyDown', (key) => { this.#pressedKey(key); return true; });
   }
 
   //--------------------------------
@@ -458,13 +580,21 @@ class DefaultFlip extends DefaultToolbarButton {
   #pressedKey(key) {
     switch (key) {
       case 'ArrowLeft': 
-      case 'ArrowRight': this.#direction = DefaultFlip.LEFT_RIGHT; break;
+      case 'ArrowRight': this.setDirection('Horizontal'); this.#doFlip(); break;
       case 'ArrowUp':
-      case 'ArrowDown': this.#direction = DefaultFlip.UP_DOWN; break;
+      case 'ArrowDown': this.setDirection('Vertical'); this.#doFlip(); break;
     }
   }
 
+  setDirection(dir) {
+    this.#direction = dir;
+    document.getElementById('toolOptsContainer').querySelector(`input[type=radio][value=${dir}]`).checked = true;
+  }
+
+
   #doFlip() {
+    this.spriteEditor.triggerHandler('captureUndo');
+
     const cX = this.spriteEditor.grid.cellsX,
           cY = this.spriteEditor.grid.cellsY;
 
@@ -472,13 +602,13 @@ class DefaultFlip extends DefaultToolbarButton {
     let temp;
 
     switch (this.#direction) {
-      case DefaultFlip.LEFT_RIGHT:
+      case 'Horizontal':
         for (let i = 0; i < cY; i++) {
           let row = cells[i];
           row = row.reverse();
         }
         break;
-      case DefaultFlip.UP_DOWN:
+      case 'Vertical':
         cells = cells.reverse();
         break;
     }
@@ -488,60 +618,91 @@ class DefaultFlip extends DefaultToolbarButton {
 }
 
 class DefaultRotate extends DefaultToolbarButton {
-  static LEFT = 0;
-  static RIGHT = 1;
-
-  #direction = DefaultRotate.RIGHT;
+  #direction = 'Clockwise';
 
   constructor() {
-    super('Rotate', 'Rotate the pixels in the grid\ncounter-clockwise or clockwise.\nLeft- and right-arrow keys\nset the direction.');
+    super('Rotate', 'Rotate pixels by 90° CW or CCW');
   }
   
   get icon() {
-    return super.icon + 'rotate.png';
+    return super.icon + 'cw-ccw.png';
   }
 
   get options() {
     return {
-      hotkey: 'R',
-      always: ['keyDown'],
-      momentary: true
+      hotkey: 'R'
     };
+  }
+
+  get toolOptions() {
+    const toolOpts = super.toolOptions;
+
+    const b = document.createElement('button');
+    b.classList.add('primary');
+    b.textContent = 'Rotate';
+    b.addEventListener('click', () => { this.#doRotate(); });
+    toolOpts.appendChild(b);
+
+    // add shift directions
+    ['Clockwise','Counter-clockwise'].forEach(n => {
+      const s = document.createElement('span');
+      s.classList.add('radio-option');
+      s.textContent = n;
+      toolOpts.appendChild(s);
+
+      const d = document.createElement('input');
+      d.classList.add(`rotate-${n}`);
+      d.type = 'radio';
+      d.name = 'rotate-dir';
+      d.value = n;
+      if (n === 'Clockwise')
+        d.checked = true;
+
+      toolOpts.appendChild(d);
+
+      d.addEventListener('click', () => {
+        this.setDirection(n);
+      });
+
+
+    });
+
+    return toolOpts;
   }
 
   activate(editor, bar) {
     super.activate(editor, bar);
 
     // register to handle events
-    editor.addHandler(this, 'keyDown', (key) => { this.#pressedKey(key); });
-  }
-
-  enabled() {
-    super.enabled();
-    this.#doRotate();
-    this.disabled();
+    editor.addHandler(this, 'keyDown', (key) => { this.#pressedKey(key); return true; });
   }
 
   //--------------------------------
 
   #pressedKey(key) {
     switch (key) {
-      case 'ArrowLeft': this.#direction = DefaultRotate.LEFT; break;
-      case 'ArrowRight': this.#direction = DefaultRotate.RIGHT; break;
+      case 'ArrowRight': this.setDirection('Clockwise'); this.#doRotate(); break;
+      case 'ArrowLeft': this.setDirection('Counter-clockwise'); this.#doRotate(); break;
     }
   }
 
+  setDirection(dir) {
+    this.#direction = dir;
+    document.getElementById('toolOptsContainer').querySelector(`input[type=radio][value=${dir}]`).checked = true;
+  }
+
   #doRotate() {
-    if (this.#direction === DefaultRotate.LEFT)
-      this.spriteEditor.grid.rotate90CC();
-    else
+    this.spriteEditor.triggerHandler('captureUndo');
+    if (this.#direction === 'Clockwise')
       this.spriteEditor.grid.rotate90C();
+    else
+      this.spriteEditor.grid.rotate90CC();
   }  
 }
 
 class DefaultSaveSprite extends DefaultToolbarButton {
   constructor() {
-    super('SaveSprite', 'Save the current frame\nto a PNG file.');
+    super('SaveSprite', 'Save the frame');
   }
   
   get icon() {
@@ -573,7 +734,7 @@ class DefaultSaveSprite extends DefaultToolbarButton {
 
 class DefaultLoadSprite extends DefaultToolbarButton {
   constructor() {
-    super('LoadSprite', 'Load a sprite bitmap into the grid');
+    super('LoadSprite', 'Load a frame');
   }
   
   get icon() {
@@ -596,14 +757,18 @@ class DefaultLoadSprite extends DefaultToolbarButton {
   //--------------------------------
 
   #loadFrame() {
-    const e = new MouseEvent('click', { bubbles: true });
-    document.getElementById("load").dispatchEvent(e);
+    if (this.spriteEditor.grid.hasImage &&
+      confirm('Loading a frame will overwrite the current frame. Proceed?')) {
+
+      const e = new MouseEvent('click', { bubbles: true });
+      document.getElementById("load").dispatchEvent(e);
+    }
   }  
 }
 
 class DefaultFill extends DefaultToolbarButton {
   constructor() {
-    super('Fill', 'Fill pixels with\nthe foreground color');
+    super('Fill', 'Fill with foreground color');
   }
   
   get icon() {
@@ -626,6 +791,7 @@ class DefaultFill extends DefaultToolbarButton {
   //--------------------------------
   #doFill(x, y) {
     this.spriteEditor.triggerHandler('fill', x, y, this.spriteEditor.grid.foregroundColor);
+    this.spriteEditor.triggerHandler('captureUndo');
     const filled = ColorUtil.floodFillCanvas(this.spriteEditor.grid.previewContext, x, y, this.spriteEditor.grid.foregroundColor);
     this.spriteEditor.grid.loadContentsFromImage(filled, false);
   }
@@ -638,7 +804,7 @@ class DefaultSelect extends DefaultToolbarButton {
   #clipboard = null;
   
   constructor() {
-    super('SelectArea', 'Select an area of pixels in the grid');
+    super('SelectArea', 'Select pixels in the frame');
   }
   
   get icon() {
@@ -760,7 +926,7 @@ class DefaultSelect extends DefaultToolbarButton {
 
 class DefaultZoomIn extends DefaultToolbarButton {
   constructor() {
-    super('ZoomIn', 'Increase magnification of the grid cells');
+    super('ZoomIn', 'Increase magnification');
   }
   
   get icon() {
@@ -783,7 +949,7 @@ class DefaultZoomIn extends DefaultToolbarButton {
 
 class DefaultZoomOut extends DefaultToolbarButton {
   constructor() {
-    super('ZoomOut', 'Decrease magnification of the grid cells');
+    super('ZoomOut', 'Decrease magnification');
   }
   
   get icon() {
@@ -806,7 +972,7 @@ class DefaultZoomOut extends DefaultToolbarButton {
 
 class DefaultClearGrid extends DefaultToolbarButton {
   constructor() {
-    super('ClearGrid', 'Clear the pixels in the grid');
+    super('ClearGrid', 'Clear the current frame');
   }
   
   get icon() {
@@ -822,7 +988,8 @@ class DefaultClearGrid extends DefaultToolbarButton {
 
   enabled() {
     super.enabled();
-    this.spriteEditor.grid.clear();
+    if (confirm('Are you sure you want to clear the frame?'))
+      this.spriteEditor.grid.clear();
     this.disabled();
   }
 }
@@ -831,7 +998,7 @@ class DefaultOnionSkin extends DefaultToolbarButton {
   #skinning = false;
 
   constructor() {
-    super('OnionSkin', 'Display previous and next\nframes as a translucent\noverlay on the current frame');
+    super('OnionSkin', 'Display surrounding frames for comparison');
   }
   
   get icon() {
@@ -863,6 +1030,108 @@ class DefaultOnionSkin extends DefaultToolbarButton {
   }
 }
 
+class DefaultFreeRotate extends DefaultToolbarButton {
+  #rotationCenter = null;
+  #startAngle = 0;
+  #prevColor = null;
+  #scratchCtx = null;
+
+  constructor() {
+    super('FreeRotate', 'Free rotate pixels in the frame');
+  }
+  
+  get icon() {
+    return super.icon + 'rotate.png';
+  }
+
+  get options() {
+    return {
+      hotkey: 'Shift+R'
+    };
+  }
+
+  get toolOptions() {
+    const toolOpts = super.toolOptions;
+
+    
+    const s = document.createElement('span');
+    s.classList.add('radio-option');
+    s.textContent = 'Image smoothing';
+    toolOpts.appendChild(s);
+
+    const d = document.createElement('input');
+    d.id = 'freeRotateSmoothing';
+    d.type = 'checkbox';
+    d.name = 'img-smooth';
+    d.value = 'smooth';
+    d.checked = true;
+
+    toolOpts.appendChild(d);
+
+    return toolOpts;
+  }  
+
+  activate(editor, bar) {
+    super.activate(editor, bar);
+    this.#scratchCtx = document.getElementById('scratch').getContext('2d', {
+      alpha: true,
+      colorType: 'float16',
+      willReadFrequently: true
+    });
+
+    // register to handle events
+    editor.addHandler(this, 'mouseDown', (button, x, y) => { if (button === 'left') this.#setCenter(x, y); });
+    editor.addHandler(this, 'mouseUp', (target) => { if (target === this.spriteEditor.grid.mainCanvas) this.#clearCenter(); });
+    editor.addHandler(this, 'mouseMove', (x, y) => { if (this.#rotationCenter !== null) this.#rotate(x, y); });
+  }
+
+  //--------------------------------
+
+  #setCenter(x, y) {
+    this.#rotationCenter = [x, y];
+    this.#startAngle = 0;
+
+    this.spriteEditor.triggerHandler('captureUndo');
+    this.#scratchCtx.imageSmoothingEnabled = document.getElementById('freeRotateSmoothing').checked;
+
+    const e = document.getElementById('editor').style;
+    document.getElementById('scratch').classList.remove('hidden');
+    this.#prevColor = e.backgroundColor;
+    e.backgroundColor = 'transparent';
+    this.#draw(0);
+  }
+
+  #clearCenter() {
+    const g = this.spriteEditor.grid;
+    const arr = g.getContentArrayFrom(this.#scratchCtx.getImageData(0, 0, g.cellsX, g.cellsY));
+    g.contentArray = arr;
+
+
+    this.#rotationCenter = null;
+    document.getElementById('scratch').classList.add('hidden');
+    document.getElementById('editor').style.backgroundColor = this.#prevColor;
+  }
+
+  #rotate(x, y) {
+    const pos = [x, y];
+    const neg = x - this.#rotationCenter[0] >= 0 ? 1 : -1;
+    const amount = ColorUtil.distance(this.#rotationCenter, pos) * (5 * neg);
+    this.#draw(amount);
+  }  
+
+  #draw(angle) {
+    const g = this.spriteEditor.grid;
+    const ctx = this.#scratchCtx;
+    const rc = this.#rotationCenter;
+    ctx.clearRect(0, 0, g.cellsX, g.cellsY);
+    ctx.save();
+    ctx.translate(rc[0], rc[1]);
+    ctx.rotate(0.01745 * (this.#startAngle + angle));
+    ctx.drawImage(g.previewCanvas, -rc[0], -rc[1], g.cellsX, g.cellsY);
+    ctx.restore();
+  }
+}
+
 // export default plugins
 export {
   DefaultPaint,
@@ -879,5 +1148,6 @@ export {
   DefaultZoomIn,
   DefaultZoomOut,
   DefaultClearGrid,
-  DefaultOnionSkin
+  DefaultOnionSkin,
+  DefaultFreeRotate
 };

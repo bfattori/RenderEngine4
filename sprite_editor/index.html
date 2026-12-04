@@ -27,7 +27,10 @@
       <div class="layout">
         <div id="editor-area">
           <div id="editor-toolbar"></div>
-          <canvas id="editor" width="512" height="512"></canvas>
+          <div id="grid-view">
+            <canvas id="editor" width="512" height="512"></canvas>
+            <canvas id="scratch" class="hidden" width="32" height="32"></canvas>
+          </div>
           
           <div id="editor-tabs">
             <div id="editor-animation" class="panel">
@@ -58,7 +61,7 @@
           <div id="previous-colors" class="row"></div>
 
           <div class="section-title">Tool Options</div>
-          <div class="row">
+          <div id="toolOptsContainer" class="row">
           </div>
 
           <div class="section-title">Filters</div>

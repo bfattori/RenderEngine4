@@ -142,7 +142,7 @@ export default class SpriteEditor {
       'clearGrid', 'loadSprite', 'spriteLoaded', 'saveSprite', 'spriteSaved',
       'zoomIn', 'zoomOut', 'zoomReset', 'keyDown', 'keyUp', 'keyPress',
       'beforeFilter', 'filtered', 'undo', 'redo', 'addFrame', 'copyFrame', 'deleteFrame',
-      'insertFrame', 'frame', 'updatePreview', 'fill']
+      'insertFrame', 'frame', 'updatePreview', 'captureUndo']
      .forEach(e => {
       this.#actionHandlers.set(e, []);
     })
@@ -176,12 +176,15 @@ export default class SpriteEditor {
    */
   triggerHandler(handlerName, ... args) {
     const handlers = this.#actionHandlers.get(handlerName);
+    let prevent = false;
     if (handlers) {
       handlers.forEach(h => {
         if ((h.t === 'a') ||
           (h.p.isEnabled || (h.p.options.always && h.p.options.always.includes(handlerName)))) 
-            h.f(...args); 
+            prevent = prevent || !!h.f(...args); 
       });
+
+      return prevent;
     }
   }
 
@@ -342,9 +345,16 @@ export default class SpriteEditor {
     //=======================
     // Keyboard handlers
 
-    window.addEventListener('keydown', (e) => { if (!this.plugins.triggerHotkeys(e)) this.triggerHandler('keyDown', e.key, e.code, { ctrl: e.ctrlKey, shift: e.shiftKey, alt: e.altKey });  })
-    window.addEventListener('keyup', (e) => { this.triggerHandler('keyUp', e.key, e.code); })
-    window.addEventListener('keypress', (e) => { this.triggerHandler('keyPress', e.key, e.code); })
+    window.addEventListener('keydown', (e) => { 
+      if (!this.plugins.triggerHotkeys(e))
+        e.preventDefault(this.triggerHandler('keyDown', e.key, e.code, { ctrl: e.ctrlKey, shift: e.shiftKey, alt: e.altKey }));
+    });
+    window.addEventListener('keyup', (e) => { 
+      e.preventDefault(this.triggerHandler('keyUp', e.key, e.code)); 
+    });
+    window.addEventListener('keypress', (e) => { 
+      e.preventDefault(this.triggerHandler('keyPress', e.key, e.code)); 
+    });
   }
 };
 

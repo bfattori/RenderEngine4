@@ -131,3 +131,26 @@ input[type=range].alpha-slider {
   color: #9a9aa5; 
   min-height: 16px; 
 }
+
+/* --- Tool Options --- */
+
+#toolOptsContainer span {
+padding-top: 0;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #c5c5cc;
+  margin: 0px 0px 0px 15px;
+  display: inline-block;
+  position: relative;
+  top: -2px; 
+}
+
+img.paint-size {
+  width: 32px;
+  height: 32px;
+}
+
+img.paint-size.selected {
+  outline: 1px solid #007bff;
+}

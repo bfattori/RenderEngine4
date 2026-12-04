@@ -103,7 +103,7 @@ export default class Filters {
     const vars = filter.inputs ? filter.inputs.map(e => e.var) : null;
 
     this.#filterFn = () => { 
-      this.spriteEditor.triggerHandler('beforeFilter');
+      this.spriteEditor.triggerHandler('captureUndo');
 
       const fields = {};
       if (vars)

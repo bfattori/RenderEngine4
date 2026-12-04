@@ -107,6 +107,12 @@ export default class DefaultToolbarButton {
     return {};
   }
 
+  get toolOptions() {
+    const toolOpts = document.createElement('div');
+    toolOpts.classList.add('tool-options');
+    return toolOpts;
+  }
+
   #setHotkey() {
     const NONE = 0, CONTROL = 1, ALT = CONTROL << 1, SHIFT = CONTROL << 2, META = CONTROL << 3;
     const control = ['ctrl','control','ctl'], alt = ['alt','alternate','option','opt'], shift = ['shift', 'shft'], spacebar = ['spacebar','bar','spcbar'], enter = ['enter','return','rtn','ent'];

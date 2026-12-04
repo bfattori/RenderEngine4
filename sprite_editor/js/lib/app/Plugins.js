@@ -4,7 +4,7 @@ import Grid from '../../Grid.js';
 import DefaultToolbarButton from '../toolbar/DefaultToolbarButton.js';
 import { DefaultPaint, DefaultErase, DefaultUndo, DefaultRedo, DefaultFill, DefaultSelect,
   DefaultFlip, DefaultShift, DefaultRotate, DefaultSaveSprite, DefaultLoadSprite, DefaultZoomIn, 
-  DefaultZoomOut, DefaultClearGrid, DefaultOnionSkin } from '../toolbar/MainButtons.js';
+  DefaultZoomOut, DefaultClearGrid, DefaultOnionSkin, DefaultFreeRotate } from '../toolbar/MainButtons.js';
 import { DefaultAddFrame, DefaultDeleteFrame, DefaultCopyFrame, DefaultSaveAsAnimation } from '../toolbar/ScrubberButtons.js';
 
 
@@ -45,13 +45,22 @@ export default class Plugins {
   loadDefaults() {
     // add the default buttons
     const selectedButton = new DefaultPaint();
-    this.addButtons(new DefaultClearGrid(), new DefaultLoadSprite(), new DefaultSaveSprite(), selectedButton, new DefaultErase(), 
-      new DefaultFill(), new DefaultSelect(), new DefaultUndo(), new DefaultRedo(), new DefaultZoomIn(), new DefaultZoomOut(),
-      new DefaultShift(), new DefaultFlip(), new DefaultRotate(), new DefaultOnionSkin()
+    this.addButtons(new DefaultLoadSprite(), new DefaultSaveSprite(), new DefaultClearGrid(), 
+      { spacer: 15 },
+      new DefaultUndo(), new DefaultRedo(),
+      { spacer: 15 },
+      new DefaultSelect(), selectedButton, new DefaultErase(), new DefaultFill(), 
+      { spacer: 10 },
+      new DefaultZoomIn(), new DefaultZoomOut(),
+      { spacer: 5 },
+      new DefaultShift(), new DefaultFlip(), new DefaultRotate(), new DefaultFreeRotate(),
+      { spacer: 15 },
+      new DefaultOnionSkin()
     );
 
     // add animation buttons
     this.addAnimationButtons(new DefaultAddFrame(), new DefaultCopyFrame(), new DefaultDeleteFrame(),
+      { spacer: 10 },
       new DefaultSaveAsAnimation());
 
     this.enableButton(selectedButton);
@@ -95,8 +104,14 @@ export default class Plugins {
    * @param  {any} plugin - The button to add
    */
   addButton(button) {
-    this.#toolbarButtons.set(button.name, button);
-    button.activate(this.spriteEditor, this.pluginToolbar);
+    if (button && !button.spacer) {
+      this.#toolbarButtons.set(button.name, button);
+      button.activate(this.spriteEditor, this.pluginToolbar);
+    } else {
+      const spc = document.createElement('div');
+      spc.classList.add('spacer', `width-${button.spacer}`);
+      this.pluginToolbar.appendChild(spc);
+    }
   }
 
   /**
@@ -104,8 +119,14 @@ export default class Plugins {
    * @param  {any} plugin - The button to add
    */
   addAnimationButton(button) {
-    this.#animationButtons.set(button.name, button);
-    button.activate(this.spriteEditor, this.animationToolbar);
+    if (button && !button.spacer) {
+      this.#animationButtons.set(button.name, button);
+      button.activate(this.spriteEditor, this.animationToolbar);
+    } else {
+      const spc = document.createElement('div');
+      spc.classList.add('spacer', 'short', `width-${button.spacer}`);
+      this.animationToolbar.appendChild(spc);
+    }
   }
 
   /**
@@ -151,6 +172,12 @@ export default class Plugins {
       this.grid.action = button.action;
 
     button.enabled();
+    const toolOpts = button.toolOptions;
+    if (toolOpts && !button.options.momentary) {
+      const toc = document.getElementById('toolOptsContainer');
+      toc.innerHTML = '';
+      toc.appendChild(toolOpts);
+    }
   }
 
   /**
