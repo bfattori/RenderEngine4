@@ -135,7 +135,7 @@ input[type=range].alpha-slider {
 /* --- Tool Options --- */
 
 #toolOptsContainer span {
-padding-top: 0;
+  padding-top: 0;
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.08em;

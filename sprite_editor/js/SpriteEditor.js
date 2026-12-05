@@ -54,12 +54,12 @@ export default class SpriteEditor {
     this.#filters = new Filters(this);
     this.#filters.loadFilters();
 
+    // animation scrubber
+    this.#scrubber = new Scrubber(this);
+
     // load plugins
     this.#plugins = new Plugins(this);
     this.#plugins.loadDefaults();
-
-    // animation scrubber
-    this.#scrubber = new Scrubber(this);
 
     // get everything ready
     this.#bindUI();

@@ -1,9 +1,17 @@
 
 import DefaultToolbarButton from './DefaultToolbarButton.js';
+import { TrackItem, Frame, FrameGroup } from '../../Scrubber.js';
 
 class DefaultAnimationButton extends DefaultToolbarButton {
+  #scrubber;
+
+  get scrubber() {
+    return this.#scrubber;
+  }
+
   activate(editor, bar) {
     super.activate(editor, bar);
+    this.#scrubber = editor.scrubber;
 
     this.toolbarButton.classList.add('anim');
   }
@@ -27,20 +35,14 @@ class DefaultAddFrame extends DefaultAnimationButton {
 
   enabled() {
     super.enabled();
-    this.#captureFrame();
+    this.spriteEditor.scrubber.addTrackItem();
     this.disabled();
   }
-
-  //--------------------------------
-
-  #captureFrame() {
-    this.spriteEditor.scrubber.addFrame();
-  }  
 }
 
-class DefaultCopyFrame extends DefaultAnimationButton {
+class DefaultCopy extends DefaultAnimationButton {
   constructor() {
-    super('DupeFrame', 'Copy current frame\nas a new frame');
+    super('CopyItems', 'Copy selected items into new items at the end of the track');
   }
   
   get icon() {
@@ -56,20 +58,30 @@ class DefaultCopyFrame extends DefaultAnimationButton {
 
   enabled() {
     super.enabled();
-    this.#copyFrame();
+    this.#copyItems();
     this.disabled();
   }
 
   //--------------------------------
 
-  #copyFrame() {
-    this.spriteEditor.scrubber.copyFrame();
-  }  
+  #copyItems() {
+    this.scrubber.track.length += this.scrubber.selected.length;
+    let idx;
+    this.scrubber.selected.forEach(item => {
+      idx = this.scrubber.trackLength - 1;
+      this.scrubber.addTrackItem(item.type, item);
+    });
+
+    this.scrubber.itemIndex = this.scrubber.trackLength - 1;
+
+    this.scrubber.update();
+    this.scrubber.grid.updatePreview();
+  }
 }
 
-class DefaultDeleteFrame extends DefaultAnimationButton {
+class DefaultDelete extends DefaultAnimationButton {
   constructor() {
-    super('DeleteFrame', 'Delete the current frame');
+    super('DeleteItem', 'Delete selection from the scrubber');
   }
   
   get icon() {
@@ -85,20 +97,40 @@ class DefaultDeleteFrame extends DefaultAnimationButton {
 
   enabled() {
     super.enabled();
-    this.#deleteFrame();
+    this.#deleteTrackItems();
     this.disabled();
   }
 
   //--------------------------------
 
-  #deleteFrame() {
-    this.spriteEditor.scrubber.deleteFrame();
+  /**
+   * Delete the selected track items
+   */
+  #deleteTrackItems() {
+    if (this.scrubber.selected.length === 0) return;
+    if (this.#okayToDelete()) {
+      this.spriteEditor.triggerHandler('deleteTrackItem', this.scrubber.selected);
+      let items = this.scrubber.selectedItems.toReversed();
+      items.forEach(item => {
+        this.scrubber.track.splice(item.trackIndex, 1);
+      });
+
+      const lowest = items[0].trackIndex;
+      if (lowest > this.scrubber.trackLength - 1)
+        this.scrubber.trackIndex = this.scrubber.trackLength - 1;
+      else 
+        this.scrubber.update(); // prevent double update
+    }
   }  
+
+  #okayToDelete() {
+    return window.confirm('Are you sure you want to the selected items?');
+  }
 }
 
-class DefaultSaveAsAnimation extends DefaultAnimationButton {
+class DefaultGroupFrames extends DefaultAnimationButton {
   constructor() {
-    super('SaveAnimation', 'Save the animation to the sprite sheet');
+    super('GroupFrames', 'Group frames into an animation state');
   }
   
   get icon() {
@@ -107,28 +139,58 @@ class DefaultSaveAsAnimation extends DefaultAnimationButton {
 
   get options() {
     return {
-      hotkey: 'Alt+S',
+      hotkey: 'G',
       momentary: true
     };
   }
 
   enabled() {
     super.enabled();
-    this.#saveFrames();
+    this.#groupFrames(this.scrubber.selected);
     this.disabled();
   }
 
   //--------------------------------
 
-  #saveFrames() {
-    this.spriteEditor.scrubber.saveAnimation();
-  }  
-}
+  #groupFrames(selection) {
+    if (selection.find(item => item.type === TrackItem.FrameGroup)) {
+        alert('Cannot add a group to another group - Only frames');
+        return;
+    }
 
+    // frames must be sequential
+    if (selection.length > 1) {
+      const seq = selection.every((item, i) => i === 0 || item.trackIndex === selection[i - 1].trackIndex + 1);
+      if (!seq) {
+        alert(`The selected frames aren't sequential!`);
+        return;
+      }
+    }
+
+    // ask for a name to give the group
+    // ...
+    let name = 'New Group';
+
+    // find the lowest track index
+    let sorted = selection.map(item => item.trackIndex);
+    sorted = sorted.sort();
+    const lowest = sorted[0], len = sorted.length;
+
+    const frameGroup = new FrameGroup(this.scrubber, name, lowest, selection);
+
+    // splice out the selected frames from the scrubber's frame array
+    this.scrubber.track.splice(lowest, len);
+
+    // splice in the frame group
+    this.scrubber.track.splice(lowest, 0, frameGroup);
+    this.scrubber.trackIndex = lowest;
+    this.scrubber.update();
+  }
+}
 
 export {
   DefaultAddFrame,
-  DefaultCopyFrame,
-  DefaultDeleteFrame,
-  DefaultSaveAsAnimation
+  DefaultCopy,
+  DefaultDelete,
+  DefaultGroupFrames
 };

@@ -5,7 +5,7 @@ import DefaultToolbarButton from '../toolbar/DefaultToolbarButton.js';
 import { DefaultPaint, DefaultErase, DefaultUndo, DefaultRedo, DefaultFill, DefaultSelect,
   DefaultFlip, DefaultShift, DefaultRotate, DefaultSaveSprite, DefaultLoadSprite, DefaultZoomIn, 
   DefaultZoomOut, DefaultClearGrid, DefaultOnionSkin, DefaultFreeRotate } from '../toolbar/MainButtons.js';
-import { DefaultAddFrame, DefaultDeleteFrame, DefaultCopyFrame, DefaultSaveAsAnimation } from '../toolbar/ScrubberButtons.js';
+import { DefaultAddFrame, DefaultDelete, DefaultCopy, DefaultGroupFrames } from '../toolbar/ScrubberButtons.js';
 
 
 export default class Plugins {
@@ -59,9 +59,9 @@ export default class Plugins {
     );
 
     // add animation buttons
-    this.addAnimationButtons(new DefaultAddFrame(), new DefaultCopyFrame(), new DefaultDeleteFrame(),
+    this.addAnimationButtons(new DefaultAddFrame(), new DefaultCopy(), new DefaultDelete(),
       { spacer: 10 },
-      new DefaultSaveAsAnimation());
+      new DefaultGroupFrames());
 
     this.enableButton(selectedButton);
   }
