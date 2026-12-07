@@ -1,4 +1,4 @@
-import Grid from '../../Grid.js';
+import Grid from '../app/Grid.js';
 
 export default class DefaultToolbarButton {
   #name;
@@ -8,6 +8,8 @@ export default class DefaultToolbarButton {
   #enabled = false;
   #editor;
   #button;
+
+  #selection = null;
   
   constructor(name = 'Default Button', description = 'This is the default toolbar button') {
     this.#name = name;
@@ -99,6 +101,29 @@ export default class DefaultToolbarButton {
   }
 
   /**
+   * Returns the currently selected region, or `null` if nothing is selected.
+   * @returns {Object|null} An object with `topLeft`, `bottomRight`, `selection` - a 1d array of color values
+   */
+  get selection() {
+    return this.#selection;
+  }
+
+  /**
+   * Determine if the position is in the selection.
+   * @param {number} x - X position
+   * @param {number} y - Y position
+   * @returns {boolean} `true` if the position is in the selection
+   */
+  inSelection(x, y) {
+    if (this.selection === null) return true; // nothing selected, always true
+
+    const tl = this.#selection.topLeft;
+    const br = this.#selection.bottomRight;
+
+    return (x >= tl[0] && x <= br[0] && y >= tl[1] && y <= br[1]);
+  }
+
+  /**
    * Returns an object with options to configure the behavior of SpriteEditor
    * and Grid.
    * @returns {Object}
@@ -107,6 +132,11 @@ export default class DefaultToolbarButton {
     return {};
   }
 
+  /**
+   * Generates a dynamic display to gather inputs or
+   * set options for the currently selected tool.
+   * @returns {HTMLElement} The container element
+   */
   get toolOptions() {
     const toolOpts = document.createElement('div');
     toolOpts.classList.add('tool-options');
@@ -164,6 +194,20 @@ export default class DefaultToolbarButton {
   activate(editor, bar) {
     this.#loaded = true;
     this.#editor = editor;
+
+    editor.addHandler(this, 'selection', (topLeft, bottomRight, selection) => {
+      const tl = [topLeft[0], topLeft[1]], br = [bottomRight[0], bottomRight[1]];
+      const cells = this.toCells((br[0] + 1) - tl[0], (br[1] + 1) - tl[1], selection);
+      this.#selection = {
+        topLeft: topLeft,
+        bottomRight: bottomRight,
+        width: bottomRight[0] - topLeft[0],
+        height: bottomRight[1] - topLeft [1],
+        copy: selection,
+        cells: cells
+      };
+    })
+
     this.#addToToolbar(bar);
   }
 
@@ -181,5 +225,27 @@ export default class DefaultToolbarButton {
   disabled() {
     this.#button.classList.remove('enabled');
     this.#enabled = false;
+  }
+
+  toCells(width, height, selection) {
+    let cells = Array.from({ length: height }, () =>
+      new Array(width).fill(-1)
+    );
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        cells[y][x] = selection[y * width + x];
+      }
+    }
+    return cells;
+  }
+
+  toSelection(width, height, cells) {
+    let selection = new Array(width * height).fill(-1);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        selection[y * width + x] = cells[y][x];
+      }
+    }
+    return selection;
   }
 }

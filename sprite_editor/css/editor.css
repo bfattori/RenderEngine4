@@ -2,10 +2,26 @@
 
 #editor-toolbar {
   display: block;
-  max-width: 575px;
+  width: 650px;
 }
 
 /* ------- color panel --------- */
+
+#colors-palette {
+  height: 657px;
+}
+
+div.row.colors {
+  height: 200px;  
+}
+
+#previous-colors {
+  position: relative;
+  border: 1px solid #3c3c46;
+  border-radius: 6px;
+  padding: 10px;
+  height: 300px;
+}
 
 div.color-swatch {
   position: relative;
@@ -31,6 +47,14 @@ input[type=range].alpha-slider {
 }
 
 /* ------- filter panel --------- */
+
+#tools-filters {
+  height: 657px;
+}
+
+.row.filters {
+  height: 300px;
+}
 
 #editor-filters.visible {
   display: grid;
@@ -103,7 +127,17 @@ input[type=range].alpha-slider {
   margin-bottom: 10px;
 }
 
+/* ------- tool options ---------- */
+
+.row.tool-opts {
+  height: 273px;
+}
+
 /* ------- preview panel --------- */
+
+#layers-preview {
+  height: 657px;
+}
 
 #preview {
   image-rendering: pixelated;

@@ -1,10 +1,11 @@
-import Grid from './Grid.js';
-import ColorUtil from './ColorUtil.js';
+import Grid from './lib/app/Grid.js';
+import ColorUtil from './lib/app/ColorUtil.js';
 
 import DefaultToolbarButton from './lib/toolbar/DefaultToolbarButton.js';
 import Filters from './lib/filters/Filters.js';
 import Plugins from './lib/app/Plugins.js';
-import Scrubber from './Scrubber.js';
+import Scrubber from './lib/app/Scrubber.js';
+import Layers from './lib/app/Layers.js';
 
 export default class SpriteEditor {
   static #instance = null;
@@ -16,6 +17,7 @@ export default class SpriteEditor {
   #scrubber;
   #filters;
   #plugins;
+  #layers;
 
   #actionHandlers = new Map();
 
@@ -60,6 +62,10 @@ export default class SpriteEditor {
     // load plugins
     this.#plugins = new Plugins(this);
     this.#plugins.loadDefaults();
+
+    // initialize the layers
+    this.#layers = new Layers(this);
+    this.#layers.addLayer();
 
     // get everything ready
     this.#bindUI();
@@ -138,14 +144,28 @@ export default class SpriteEditor {
   //--------------------------------------------------------------
 
   #setupEvents() {
-    ['mouseDown', 'mouseUp', 'mouseLeave', 'mouseMove', 'contextMenu', 
-      'clearGrid', 'loadSprite', 'spriteLoaded', 'saveSprite', 'spriteSaved',
-      'zoomIn', 'zoomOut', 'zoomReset', 'keyDown', 'keyUp', 'keyPress',
-      'beforeFilter', 'filtered', 'undo', 'redo', 'addFrame', 'copyFrame', 'deleteFrame',
-      'insertFrame', 'frame', 'updatePreview', 'captureUndo']
-     .forEach(e => {
-      this.#actionHandlers.set(e, []);
-    })
+    [ /* general */
+      'cut', 'copy', 'paste', 'undo', 'redo', 'captureUndo', 'frame',
+      'mouseDown', 'mouseUp', 'mouseLeave', 'mouseMove', 'contextMenu', 
+      'keyDown', 'keyUp', 'keyPress', 'preDraw', 'selection',
+
+      /* editor actions */
+      'zoomIn', 'zoomOut', 'zoomReset', 'clearGrid', 'updatePreview',
+      'loadSprite', 'spriteLoaded', 'saveSprite', 'spriteSaved',
+      
+      /* filters */
+      'beforeFilter', 'filtered', 
+      
+      /* scrubber */
+      'trackAdd', 'trackCopy', 'trackDelete', 'trackInsert', 'group', 'ungroup',
+      'smMove', 'smLeave', 'smContextMenu', 'smUp', 'smDown'
+
+    ].forEach(e => this.addEventType(e));
+  }
+
+  addEventType(type) {
+    if (!this.#actionHandlers.get(type))
+      this.#actionHandlers.set(type, []);
   }
 
   /**
@@ -180,7 +200,7 @@ export default class SpriteEditor {
     if (handlers) {
       handlers.forEach(h => {
         if ((h.t === 'a') ||
-          (h.p.isEnabled || (h.p.options.always && h.p.options.always.includes(handlerName)))) 
+          (handlerName === 'selection' || h.p.isEnabled || (h.p.options.always && h.p.options.always.includes(handlerName)))) 
             prevent = prevent || !!h.f(...args); 
       });
 

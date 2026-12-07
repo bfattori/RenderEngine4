@@ -1,6 +1,6 @@
 
 import DefaultToolbarButton from './DefaultToolbarButton.js';
-import { TrackItem, Frame, FrameGroup } from '../../Scrubber.js';
+import { TrackItem, Frame, FrameGroup } from '../app/Scrubber.js';
 
 class DefaultAnimationButton extends DefaultToolbarButton {
   #scrubber;
@@ -36,6 +36,7 @@ class DefaultAddFrame extends DefaultAnimationButton {
   enabled() {
     super.enabled();
     this.spriteEditor.scrubber.addTrackItem();
+    this.spriteEditor.grid.clear();
     this.disabled();
   }
 }
@@ -65,16 +66,12 @@ class DefaultCopy extends DefaultAnimationButton {
   //--------------------------------
 
   #copyItems() {
-    this.scrubber.track.length += this.scrubber.selected.length;
-    let idx;
+    this.spriteEditor.triggerHandler('trackCopy', this.scrubber.selected, this.scrubber.trackLength);
+
     this.scrubber.selected.forEach(item => {
-      idx = this.scrubber.trackLength - 1;
       this.scrubber.addTrackItem(item.type, item);
     });
 
-    this.scrubber.itemIndex = this.scrubber.trackLength - 1;
-
-    this.scrubber.update();
     this.scrubber.grid.updatePreview();
   }
 }
@@ -109,8 +106,8 @@ class DefaultDelete extends DefaultAnimationButton {
   #deleteTrackItems() {
     if (this.scrubber.selected.length === 0) return;
     if (this.#okayToDelete()) {
-      this.spriteEditor.triggerHandler('deleteTrackItem', this.scrubber.selected);
-      let items = this.scrubber.selectedItems.toReversed();
+      this.spriteEditor.triggerHandler('trackDelete', this.scrubber.selected);
+      let items = this.scrubber.selected.toReversed();
       items.forEach(item => {
         this.scrubber.track.splice(item.trackIndex, 1);
       });
@@ -169,7 +166,7 @@ class DefaultGroupFrames extends DefaultAnimationButton {
 
     // ask for a name to give the group
     // ...
-    let name = 'New Group';
+    let name = window.prompt('Enter a name for your group: ', 'New Group');
 
     // find the lowest track index
     let sorted = selection.map(item => item.trackIndex);
@@ -182,9 +179,8 @@ class DefaultGroupFrames extends DefaultAnimationButton {
     this.scrubber.track.splice(lowest, len);
 
     // splice in the frame group
-    this.scrubber.track.splice(lowest, 0, frameGroup);
-    this.scrubber.trackIndex = lowest;
-    this.scrubber.update();
+    this.scrubber.insertTrackItem(lowest, TrackItem.FrameGroup, frameGroup, false);
+    this.spriteEditor.triggerHandler('group', selection, lowest, frameGroup);
   }
 }
 

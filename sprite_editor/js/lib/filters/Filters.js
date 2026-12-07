@@ -105,6 +105,8 @@ export default class Filters {
     this.#filterFn = () => { 
       this.spriteEditor.triggerHandler('captureUndo');
 
+      const preMult = document.getElementById('filter-premult').checked;
+
       const fields = {};
       if (vars)
         vars.forEach(varB => {
@@ -116,11 +118,11 @@ export default class Filters {
       switch (type) {
         case Filtering.TYPE.Image: 
           result = !filter.colorspace ? 
-            Filtering.apply2dKernel(this.grid.previewImage, matrix.matrix, matrix.divisor, matrix.offset) :
-            Filtering.applyColorSpace(this.grid.previewImage, matrix, filter.preMultiply);
+            Filtering.apply2dKernel(this.grid.previewImage, matrix.matrix, matrix.divisor, matrix.offset, preMult) :
+            Filtering.applyColorSpace(this.grid.previewImage, matrix, preMult);
           break;
         case Filtering.TYPE.Tool:
-          result = Filtering.applyColorSpace(this.grid.previewImage, matrix);
+          result = Filtering.applyColorSpace(this.grid.previewImage, matrix, preMult);
           break;
       }
       this.grid.loadContentsFromImage(result, false);

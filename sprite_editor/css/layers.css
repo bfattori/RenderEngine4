@@ -1,0 +1,58 @@
+/* ---------- Layers ------------ */
+
+.layer-picker {
+  background: #1e1e1e;
+  color: #f1f2f6;
+  border: 1px solid #3d3d3d;
+  border-radius: 6px;
+  padding: 6px 10px;
+  min-width: 220px;
+  cursor: pointer;
+  font-size: 12px;  
+  height: 335px;
+  overflow-y: auto;
+}
+
+.layer-picker div.layer-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+}
+
+.layer-picker div.layer-option:hover {
+  background: #37373d;
+}
+
+.layer-picker div.layer-option.selected {
+  background: #094771;
+}
+
+.show-layer {
+  display: inline-block;
+  content: url('/sprite_editor/img/icons/layer-visible.png');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  position: relative;
+  width: 16px;
+  height: 16px;
+}
+
+.show-layer.hidden {
+  content: url('/sprite_editor/img/icons/layer-hidden.png');
+}
+
+img.swatch {
+  width: 60px;
+  height: 35px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.layer-meta {
+  margin-left: auto;
+  font-size: 0.8em;
+  color: #a4b0be;
+}
+

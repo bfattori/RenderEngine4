@@ -1,12 +1,11 @@
 
-import Grid from '../../Grid.js';
+import Grid from './Grid.js';
 
 import DefaultToolbarButton from '../toolbar/DefaultToolbarButton.js';
 import { DefaultPaint, DefaultErase, DefaultUndo, DefaultRedo, DefaultFill, DefaultSelect,
   DefaultFlip, DefaultShift, DefaultRotate, DefaultSaveSprite, DefaultLoadSprite, DefaultZoomIn, 
-  DefaultZoomOut, DefaultClearGrid, DefaultOnionSkin, DefaultFreeRotate } from '../toolbar/MainButtons.js';
+  DefaultZoomOut, DefaultClearGrid, DefaultOnionSkin } from '../toolbar/MainButtons.js';
 import { DefaultAddFrame, DefaultDelete, DefaultCopy, DefaultGroupFrames } from '../toolbar/ScrubberButtons.js';
-
 
 export default class Plugins {
   #editor;
@@ -46,14 +45,14 @@ export default class Plugins {
     // add the default buttons
     const selectedButton = new DefaultPaint();
     this.addButtons(new DefaultLoadSprite(), new DefaultSaveSprite(), new DefaultClearGrid(), 
+      { spacer: 20 },
+      new DefaultSelect(), new DefaultUndo(), new DefaultRedo(), 
+      { spacer: 20 },
+      selectedButton, new DefaultErase(), new DefaultFill(), 
       { spacer: 15 },
-      new DefaultUndo(), new DefaultRedo(),
+      new DefaultShift(), new DefaultFlip(), new DefaultRotate(),
       { spacer: 15 },
-      new DefaultSelect(), selectedButton, new DefaultErase(), new DefaultFill(), 
-      { spacer: 10 },
       new DefaultZoomIn(), new DefaultZoomOut(),
-      { spacer: 5 },
-      new DefaultShift(), new DefaultFlip(), new DefaultRotate(), new DefaultFreeRotate(),
       { spacer: 15 },
       new DefaultOnionSkin()
     );

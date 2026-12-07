@@ -28,7 +28,7 @@ export default class Filtering {
    * @param {number} offset 
    * @returns {ImageData}
    */
-  static apply2dKernel(imageData, kernel, divisor = 1, offset = 0) {
+  static apply2dKernel(imageData, kernel, divisor = 1, offset = 0, preMult = false) {
     const { width, height, data } = imageData;
     const output = new ImageData(width, height);
     const dst = output.data;
@@ -39,7 +39,8 @@ export default class Filtering {
 
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
-        let r = 0, g = 0, b = 0;
+        let r = 0, g = 0, b = 0, a = 0;
+
 
         for (let ky = 0; ky < kSize; ky++) {
           // Clamp out-of-bounds coordinates to the edge pixel
@@ -50,9 +51,13 @@ export default class Filtering {
             const srcIdx = (sy * width + sx) * 4;
             const weight = kernel[ky * kSize + kx];
 
-            r += data[srcIdx] * weight;
-            g += data[srcIdx + 1] * weight;
-            b += data[srcIdx + 2] * weight;
+            const aP = preMult ? Math.max(0.1, data[srcIdx + 3]) : 1;
+
+            r += (data[srcIdx] * aP) * weight;
+            g += (data[srcIdx + 1] * aP) * weight;
+            b += (data[srcIdx + 2] * aP) * weight;
+            a += data[srcIdx + 3] * weight;
+
           }
         }
 
@@ -61,7 +66,8 @@ export default class Filtering {
         dst[dstIdx]     = (r / divisor) + offset;
         dst[dstIdx + 1] = (g / divisor) + offset;
         dst[dstIdx + 2] = (b / divisor) + offset;
-        dst[dstIdx + 3] = data[dstIdx + 3]; // Preserve original alpha
+        dst[dstIdx + 3] = (a / divisor) + offset;
+        //dst[dstIdx + 3] = data[dstIdx + 3]; // Preserve original alpha
       }
     }
 
@@ -77,13 +83,13 @@ export default class Filtering {
   static applyColorSpace(imageData, matrix, preMult = false) {
     const data = imageData.data;
 
-    const aP = preMult ? a : 1;
-
     for (let i = 0; i < data.length; i += 4) {
       const r = data[i];
       const g = data[i + 1];
       const b = data[i + 2];
       const a = data[i + 3];
+      const aP = preMult ? Math.max(0.1, a) : 1;
+
       const lum = r * 0.2126 + g * 0.7152 + b * 0.0722;
 
       // Uint8ClampedArray automatically clamps results to [0, 255]
@@ -364,7 +370,6 @@ const FilterTools = {
     inputs: [{
       type:Filtering.INPUTS.slider, val:1, min:0, max:2, decimal:true, name:"Saturation", var:"sat"
     }],
-    preMultiply: true,
     filter: ({sat}) => {
       const rC = 0.2126, gC = 0.7152, bC = 0.0722;
       const inv = 1.0 - sat;

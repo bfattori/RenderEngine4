@@ -73,12 +73,30 @@ class TrackItem {
 }
 
 class Frame extends TrackItem {
+  static #scratch;
+
   #group = null;
   #width;
   #height;
   #image;
   #frameFPS = 30;
   #frameNum;
+
+  static from(frame, index = 0) {
+    let copy = null;
+    if (frame.image) {
+      // copy the image
+      copy = new ImageData(new Uint8ClampedArray(frame.image.data), frame.width, frame.height, {
+        colorSpace: frame.image.colorSpace
+      });
+    }
+    
+    const newFrame = new Frame(frame.scrubber, index, frame.width, frame.height, copy);
+    newFrame.group = frame.group;
+    newFrame.fps = frame.fps;
+    newFrame.frameNum = frame.frameNum;
+    return newFrame;
+  }
 
   constructor(scrubber, idx, width, height, image) {
     super(scrubber, idx, TrackItem.Frame);
@@ -149,19 +167,22 @@ class Frame extends TrackItem {
   }
 
   setSelected(shiftHeld) {
+    if (!this.element) return;
     this.element.classList.add('selected');
 
     if (!shiftHeld) {
       if (!this.group)
         this.scrubber.counterElement.textContent = `${this.trackIndex + 1}/${this.scrubber.trackLength}`;
 
-      if (this.image) {
-        this.scrubber.frozen = true;
+      this.scrubber.frozen = true;
+      if (this.image) 
         this.scrubber.grid.loadContentsFromImage(this.image, false);
-        if (!this.group)
-          this.scrubber.trackIndex = this.trackIndex;
-        this.scrubber.frozen = false;
-      }
+      else
+        this.scrubber.grid.clear();
+      this.scrubber.frozen = false;
+
+      if (!this.group)
+        this.scrubber.trackIndex = this.trackIndex;
     }
   }
 
@@ -178,7 +199,7 @@ class Frame extends TrackItem {
     out.classList.add('bg-checkerboard-16');
     const ctx = out.getContext('2d', {
       alpha: true,
-      colorType: 'float16'
+      colorType: 'unorm8'
     });
     out.width = this.#width;
     out.height = this.#height;
@@ -205,6 +226,14 @@ class FrameGroup extends TrackItem {
     easeInOut: 'IO'
   }
 
+  static from(group, index = 0) {
+    const newFrames = group.frames.map(frame => FrameFrom(frame));
+    const newGroup = new FrameGroup(group.scrubber, group.name, index, newFrames);
+    newGroup.easing = group.easing;
+    newGroup.groupFPS = group.groupFPS;
+    return newGroup;
+  }
+
   #name = 'FrameGroup';
   #color;
   #frames;
@@ -219,7 +248,12 @@ class FrameGroup extends TrackItem {
     super(scrubber, idx, TrackItem.FrameGroup);
     this.#name = name;
     this.#frames = frames;
-    this.#frames.forEach(frame => { frame.dirty; frame.selected = null; frame.group = this; });
+
+    if (this.#frames.length === 0) {
+      this.#frames = [new Frame(this, 0, this.scrubber.grid.cellsX, this.scrubber.grid.cellsY, null)];
+    }
+
+    this.#frames.forEach((frame, idx) => { frame.dirty; frame.trackIndex = idx, frame.selected = null; frame.group = this; });
     this.#groupFPS = baseFPS;
     this.#color = color || FrameGroup.Colors[FrameGroup.#colorIdx++];
   }
@@ -289,13 +323,15 @@ class FrameGroup extends TrackItem {
     const target = this.selected.target;
     const frame = this.#frames.find(frame => frame.element.firstChild === target);
 
-    frame.selected = { shiftKey: shiftHeld, fromGroup: true };
-    this.frameIndex = frame.trackIndex;
+    if (frame) {
+      frame.selected = { shiftKey: shiftHeld, fromGroup: true };
+      this.frameIndex = frame.trackIndex;
+      frame.element.classList.add('selected');
+    }
+
     this.scrubber.trackIndex = this.trackIndex;
 
-    frame.element.classList.add('selected');
-
-    if (!shiftHeld)
+    if (!shiftHeld && frame)
       this.scrubber.counterElement.textContent = `${frame.trackIndex + 1}/${this.#frames.length} in ${this.name}`;
   }
 
@@ -385,6 +421,22 @@ export default class Scrubber {
     return count;
   }
 
+  get frames() {
+    const f = [];
+    this.#track.forEach(item => {
+      if (item.type === TrackItem.Frame)
+        f.push(item);
+      else
+        item.frames.forEach(e => f.push(e));
+    });
+    return f;
+  }
+
+  get currentFrame() {
+    if (this.selected.length !== 1) return -1;
+    return this.selected[0];
+  }
+
   get trackLength() {
     return this.#track.length;
   }
@@ -404,10 +456,6 @@ export default class Scrubber {
 
   get counterElement() {
     return this.#counterEl;
-  }
-
-  get currentFrame() {
-    return this.#selectedFrame;
   }
 
   get selected() {
@@ -471,53 +519,66 @@ export default class Scrubber {
    * @returns {TrackItem} Either a {@link Frame} or {@link FrameGroup}
    */
   getTrackItem(num) {
-    if (!num || num < 0 || num > this.#track.length - 1) { return null; }
+    if (isNaN(num) || num < 0 || num > this.trackLength - 1) { return null; }
     return this.#track[num || this.#itemIndex];
   }
 
   /**
    * Adds a new track item to the end of the scrubber's track
    * and moves the item pointer to it.
+   * @param {TrackItem.Frame|TrackItem.FrameGroup} type - The type to add (default: Frame)
+   * @param {TrackItem} item - The item to add
+   * @param {boolean} copy - `true` to make a copy of the item first (default: `true`)
    */
-  addTrackItem(type = TrackItem.Frame, item) {
+  addTrackItem(type = TrackItem.Frame, item, copy = true) {
     this.clearSelections();
-    if (type === TrackItem.Frame) {
-      this.spriteEditor.triggerHandler('addFrame');
-      this.#track.length++;
-      this.#itemIndex = this.#track.length - 1;
+    this.#itemIndex = this.#track.length;
 
-      item = item || new Frame(this, this.#itemIndex, this.grid.cellsX, this.grid.cellsY, null);
-      this.#track[this.#itemIndex] = item;
-      this.update();
-      this.grid.clear();
-      item.selected = { shiftKey: false };
-    }
+    if (copy)
+      if (type === TrackItem.Frame) {
+        item = item ? Frame.from(item, this.#itemIndex) : new Frame(this, this.#itemIndex, this.grid.cellsX, this.grid.cellsY, null);
+        item.group = null;
+        item.selected = { shiftKey: false };
+      } else if (type = TrackItem.FrameGroup) {
+        item = item ? FrameGroup.from(item, this.#itemIndex) : new FrameGroup(this, 'New Group', this.#itemIndex);
+      }
+
+    this.#track.push(item);
+    this.update();
+
+    this.spriteEditor.triggerHandler('trackAdd', type, item);
   }
 
   /**
    * Insert a track item at the given index, moving everything to the right.
    * @param {number} num - The index at which to insert
    * @param {TrackItem.Frame|TrackItem.FrameGroup} type - The type to add (default: Frame)
+   * @param {TrackItem} item - The item to insert
+   * @param {boolean} copy - `true` to make a copy of the item first (default: `true`)
    */
-  insertTrackItem(num, type = TrackItem.Frame, item) {
-    if (type === TrackItem.Frame) {
-      this.frozen = true;
-      this.spriteEditor.triggerHandler('insertTrackItem', num, type);
-      item = item || new Frame(num, this.grid.cellsX, this.grid.cellsY, null);
+  insertTrackItem(num, type = TrackItem.Frame, item, copy = true) {
+    if (isNaN(num) || num > this.trackLength || num < 0) return;
+    this.frozen = true;
 
-      this.#track.splice(num, 0, item);
-      this.saveFrame(num);
-      this.currentItem = num;
-      this.frozen = false;
-    }
-  }
+    if (copy)
+      if (type === TrackItem.Frame) {
+        item = item ? Frame.from(item, num) : new Frame(this, num, this.grid.cellsX, this.grid.cellsY, null);
+        item.group = null;
+      } else if (type === TrackItem.FrameGroup) {
+        item = item ? FrameGroup.from(item, num) : new FrameGroup(this, 'New Group', this.#itemIndex);
+      }
 
-  /**
-   * Copy the item at the index and add it to the end of the track
-   * @param {number} num - The track index (default: the current index)
-   */
-  copyTrackItem(num = this.#itemIndex) {
-    
+    this.#track.splice(num, 0, item);
+    //this.saveFrame(num);
+
+    this.#itemIndex = num;
+    this.update();
+
+    //this.update();
+
+
+    this.frozen = false;
+    this.spriteEditor.triggerHandler('trackInsert', num, type, item);
   }
 
   //------------------------------------------------------
@@ -534,27 +595,27 @@ export default class Scrubber {
   }
 
   #onMouseMove(e) {
-    this.spriteEditor.triggerHandler('scrubberMMove', e.clientX, e.clientY);
+    this.spriteEditor.triggerHandler('smMove', e.clientX, e.clientY);
   }
 
   #onMouseDown(e) {
     let button;
     if (e.button === 0) button = 'left';
     if (e.button === 2) button = 'right';
-    this.spriteEditor.triggerHandler('scrubberMDown', button, e.clientX, e.clientY);
+    this.spriteEditor.triggerHandler('smDown', button, e.clientX, e.clientY);
   }
 
   #onMouseLeave(e) {
-    this.spriteEditor.triggerHandler('scrubberMLeave');
+    this.spriteEditor.triggerHandler('smLeave');
   }
 
   #onContextMenu(e) {
     e.preventDefault();
-    this.spriteEditor.triggerHandler('scrubberContextMenu', e);
+    this.spriteEditor.triggerHandler('smContextMenu', e);
   }
 
   #onMouseUp(e) {
-    this.spriteEditor.triggerHandler('scrubberMUp', e.target, e.clientX, e.clientY);
+    this.spriteEditor.triggerHandler('smUp', e.target, e.clientX, e.clientY);
   }
 
   //------------------------------------------------------

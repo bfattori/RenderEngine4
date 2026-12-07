@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/editor.css">
   <link rel="stylesheet" href="css/scrubber.css">
+  <link rel="stylesheet" href="css/layers.css">
   <script type="module">
     import SpriteEditor from './js/SpriteEditor.js';
     const spriteEditor = SpriteEditor.getInstance(document.getElementById('editor'), document.getElementById('preview'));
@@ -48,48 +49,86 @@
         </div>
 
         <div class="panel">
-          <div class="section-title">Colors</div>
-          <div class="row">
-            <label>Foreground <input type="color" id="fg" value="#ffffff" alpha/>
-              <input type="range" id="fg-alpha" min="0" max="1" step="0.01" value="1.0" class="alpha-slider">
-            </label>
-            <label>Background <input type="color" id="bg" value="#000000" alpha/>
-              <input type="range" id="bg-alpha" min="0" max="1" step="0.01" value="0.0" class="alpha-slider">
-            </label>
-          </div>
-          <div class="section-title">Palette</div>
-          <div id="previous-colors" class="row"></div>
+          <div id="properties-tabs" class="tabs">
+            <div class="tab-headers">
+              <label for="layers-preview" class="selected">Layers &amp; Preview</label>
+              <label for="colors-palette">Colors &amp; Palette</label>
+              <label for="tools-filters">Tools &amp; Filters</label>
+            </div>
 
-          <div class="section-title">Tool Options</div>
-          <div id="toolOptsContainer" class="row">
-          </div>
+            <!-- Layers & Preview Tab -->
+            <div id="layers-preview" class="tab visible">
+              
+              <!-- Layers -->
+              <div class="layer-toolbar">
+                <button id="add-layer" class="icon-btn small">
+                  <img src="/sprite_editor/img/icons/add-layer.png" width="18" height="18" title="Add Layer">
+                </button>
+                <button id="remove-layer" class="icon-btn small">
+                  <img src="/sprite_editor/img/icons/delete-layer.png" width="18" height="18" title="Remove Layer">
+                </button>
+              </div>
+              <div id="layer-select" class="layer-picker">
 
-          <div class="section-title">Filters</div>
-          <div class="row filters">
-            <div id="editor-filters">
-              <div class="filter-selection">
-                <label for="filter-list">Filter: <select id="filter-list"></select>
-                <button id="apply-filter" class="primary visible">Apply</button></label>
               </div>
-              <div class="filter-premult">
-                <label for="filter-premult">Pre-multiply alpha: <input type="checkbox" id="filter-premult" checked/></select>
+            
+              <!-- Sprite Preview-->
+              <div class="row two-column">
+                <div id="preview-sizes">
+                  <button id="size-256">256</button>
+                  <button id="size-128">128</button>
+                  <button id="size-64">64</button>
+                  <button id="size-32">32</button>
+                </div>
+                <canvas id="preview" width="16" height="16" class="bg-checkerboard-32"></canvas>
               </div>
-              <div id="filter-inputs">
-                <div id="tool-inputs">
+            </div>
+
+            <!-- Colors & Palette Tab -->
+            <div id="colors-palette" class="tab">
+
+              <!-- Colors -->
+              <div class="section-title">Colors</div>
+              <div class="row colors">
+                <label>Foreground <input type="color" id="fg" value="#ffffff" alpha/>
+                  <input type="range" id="fg-alpha" min="0" max="1" step="0.01" value="1.0" class="alpha-slider">
+                </label>
+                <label>Background <input type="color" id="bg" value="#000000" alpha/>
+                  <input type="range" id="bg-alpha" min="0" max="1" step="0.01" value="0.0" class="alpha-slider">
+                </label>
+              </div>
+
+              <!-- Color Palette -->
+              <div class="section-title">Palette</div>
+              <div id="previous-colors" class="row"></div>
+            </div>
+
+            <!-- Filters & Tools Tab -->
+            <div id="tools-filters" class="tab">
+
+              <!-- Filter Options -->
+              <div class="section-title">Filters</div>
+              <div class="row filters">
+                <div id="editor-filters">
+                  <div class="filter-selection">
+                    <label for="filter-list">Filter: <select id="filter-list"></select>
+                    <button id="apply-filter" class="primary visible">Apply</button></label>
+                  </div>
+                  <div class="filter-premult">
+                    <label for="filter-premult">Pre-multiply alpha: <input type="checkbox" id="filter-premult" checked/></select>
+                  </div>
+                  <div id="filter-inputs">
+                    <div id="tool-inputs">
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
 
-          <div class="section-title">Preview (1px per cell)</div>
-          <div class="row two-column">
-            <div id="preview-sizes">
-              <button id="size-256">256</button>
-              <button id="size-128">128</button>
-              <button id="size-64">64</button>
-              <button id="size-32">32</button>
+              <!-- Tool Options -->
+              <div class="section-title">Tool Options</div>
+              <div id="toolOptsContainer" class="row tool-opts">
+              </div>
             </div>
-            <canvas id="preview" width="16" height="16" class="bg-checkerboard-32"></canvas>
           </div>
           <div id="color-callout">hover: &mdash;</div>
         </div>

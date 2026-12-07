@@ -29,7 +29,7 @@ canvas#editor {
   border: 1px solid #3c3c46;
   border-radius: 6px;
 }
-.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.row { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
 .row.two-column { display: grid; grid-template-columns: 100px 100px; gap: 10px; }
 
 label { font-size: 13px; color: #c9c9d4; display: flex; align-items: center; gap: 6px; }
@@ -113,9 +113,9 @@ button.primary:hover { background: #5a7cff; }
 .tabs div.tab {
   display: none;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
   min-width: 280px;
-  padding: 16px;
+  padding: 5px;
   background: #232329;
   border: 1px solid #3c3c46;
   border-radius: 6px;
@@ -137,10 +137,10 @@ button.primary:hover { background: #5a7cff; }
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 16px;
+  padding: 0 16px;
   cursor: pointer;
-  width: 48px;
-  height: 48px;
+  width: 30px;
+  height: 30px;
 }
 
 .icon-btn.anim {
@@ -149,15 +149,27 @@ button.primary:hover { background: #5a7cff; }
   padding: 8px 15px;
 }
 
+.icon-btn.small {
+  width: 24px;
+  height: 24px;
+  padding: 2px 4%;
+}
+
+.icon-btn.small img {
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+}
+
 .icon-btn.enabled {
   background-color: #95aaff;
 }
 
 .icon-btn img {
-  width: 32px;
-  height: 32px;
+  width: 24px;
+  height: 24px;
   padding: 0;
-  margin-left: -6px;
+  margin-left: -11px;
 }
 
 .icon-btn.anim img {

@@ -1,5 +1,3 @@
-import ColorUtil from '../../src/engine/core/util/ColorUtil.js';
-
 /**
  * Grid - a pixel-editor grid backed by the Canvas API.
  *
@@ -61,6 +59,7 @@ export default class Grid {
   #canvas = null;
   #ctx = null;
   #preview = null; // 2d context of the offscreen preview canvas
+  #scratch = null;
 
   // ---- mouse state ------------------------------------------------------
   #hoverX = null;
@@ -223,37 +222,25 @@ export default class Grid {
     return this.#skinFrame;
   }
 
-  set onionSkin(frameNum) {
-    this.#skinFrame = frameNum;
-    this.#genOnionSkins();
+  set onionSkin(frame) {
+    this.#skinFrame = frame;
+    this.draw();
+  }
+
+  async setPreviousOnionSkin(skin) {
+    this.#skinPrev = skin ? await createImageBitmap(skin) : null;
+  }  
+
+  async setNextOnionSkin(skin) {
+    this.#skinNext = skin ? await createImageBitmap(skin) : null;
   }
 
   get previousOnionSkin() {
     return this.#skinPrev;
-  }  
+  }
 
   get nextOnionSkin() {
     return this.#skinNext;
-  }
-
-  async #genOnionSkins() {
-    this.#skinPrev = null;
-    this.#skinNext = null;
-
-    let prevFrame = null, nextFrame = null;
-    if (this.#skinFrame > 0)
-      prevFrame = this.editor.scrubber.frames[this.#skinFrame - 1];
-
-    if (this.#skinFrame < this.editor.scrubber.frameCount - 1)
-      nextFrame = this.editor.scrubber.frames[this.#skinFrame + 1];
-
-    if (prevFrame && prevFrame.image)
-      this.#skinPrev = await createImageBitmap(prevFrame.image);
-
-    if (nextFrame && nextFrame.image)
-      this.#skinNext = await createImageBitmap(nextFrame.image);
-
-    this.draw();
   }
 
   /**
@@ -443,33 +430,46 @@ export default class Grid {
    */
   async draw() {
     if (!this.#ctx) return;
+
+    this.editor.triggerHandler('preDraw');
+
     const ctx = this.#ctx;
     const canvas = this.#canvas;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const sCtx = this.#scratch.getContext('2d');
 
-    if (this.#skinFrame !== null && (this.previousOnionSkin || this.nextOnionSkin)) {
-      if (this.previousOnionSkin) {
-        ctx.save();
-        ctx.globalAlpha = 0.40;
-        ctx.drawImage(this.previousOnionSkin, 0, 0, this.#gridWidth, this.#gridHeight);
-        ctx.restore();
-      }
-
+    if (this.#skinFrame !== null && this.previousOnionSkin) {
       ctx.save();
-      ctx.globalAlpha = 1.0;
-      this.drawContentsToGrid();
+      ctx.globalAlpha = 0.40;
+      ctx.drawImage(this.previousOnionSkin, 0, 0, this.#gridWidth, this.#gridHeight);
+      ctx.globalCompositeOperation = 'source-atop';
+      ctx.fillStyle = '#ff000088'
+      ctx.fillRect(0,0,canvas.width,canvas.height);
       ctx.restore();
+    }
 
-      if (this.nextOnionSkin) {
-        ctx.save();
-        ctx.globalAlpha = 0.65;
-        ctx.drawImage(this.nextOnionSkin, 0, 0, this.#gridWidth, this.#gridHeight);
-        ctx.restore();
-      }
-    } else
-      this.drawContentsToGrid();
+    ctx.save();
+    ctx.globalAlpha = 1.0;
+    ctx.globalCompositeOperation = 'source-over';
+    this.drawContentsToGrid();
+    ctx.restore();
 
+//       if (this.nextOnionSkin) {
+//         sCtx.clearRect(0,0,canvas.width,canvas.height);        
+//         sCtx.save();
+//         sCtx.globalCompsiteOperation = 'source-atop';
+// //        ctx.globalAlpha = 0.65;
+//         sCtx.drawImage(this.nextOnionSkin, 0, 0, this.#gridWidth, this.#gridHeight);
+//         sCtx.fillStyle = '#0000ff88'
+//         sCtx.fillRect(0,0,canvas.width,canvas.height);
+//         sCtx.restore();
+//       }
+    
+    
+    // if (this.nextOnionSkin) {
+    //   ctx.drawImage(this.#scratch, 0, 0);
+    // }
 
     // Grid lines.
     ctx.save();
@@ -593,10 +593,8 @@ export default class Grid {
     }
   }
 
-  pasteSelection(clipboard) {
+  pasteSelection(clipboard, offsX = this.hoveredX, offsY = this.hoveredY) {
     if (clipboard) {
-      let offsX = this.hoveredX;
-      let offsY = this.hoveredY;
       let posX = offsX;
       clipboard.copy.forEach(color => {
         this.fillCell(offsX, offsY, color);
@@ -668,7 +666,7 @@ export default class Grid {
   // =====================================================================
 
   // 90 degrees clockwise (returns a new grid; works on rectangular grids too)
-  rotate90C() {
+  rotate90CW() {
     const rows = this.cellsY;
     const cols = this.cellsX;
     const rotated = Array.from({ length: cols }, () => new Array(rows));
@@ -683,7 +681,7 @@ export default class Grid {
   }
 
   // 90 degrees counter-clockwise
-  rotate90CC() {
+  rotate90CCW() {
     const rows = this.cellsY;
     const cols = this.cellsX;
     const rotated = Array.from({ length: cols }, () => new Array(rows));
@@ -712,6 +710,8 @@ export default class Grid {
       colorType: 'float16',
       willReadFrequently: true
     });
+
+    this.#scratch = new OffscreenCanvas(this.cellsX, this.cellsY);
 
     canvas.addEventListener('mousemove', this.#onMouseMove);
     canvas.addEventListener('mousedown', this.#onMouseDown);
