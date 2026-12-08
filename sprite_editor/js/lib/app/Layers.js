@@ -5,6 +5,13 @@ class Layer {
   #preview;
   #transparency = 100;
   
+  static fromSaveState(layer) {
+    const l = new Layer(layer.name);
+    l.preview = layer.preview;
+    l.transparency = layer.transparency;
+    return l;
+  }
+
   constructor(name) {
     this.#name = name;
   }
@@ -31,6 +38,22 @@ class Layer {
 
   get transparency() {
     return this.#transparency;
+  }
+
+  set isEditingText(state) {
+    this.spriteEditor.isEditingText = state;
+  }
+
+  get isEditingText() {
+    return this.spriteEditor.isEditingText;
+  }
+
+  getSaveState() {
+    return {
+      image: this.preview,
+      name: this.name,
+      transparency: this.transparency
+    };
   }
 
   render(layerSelect) {

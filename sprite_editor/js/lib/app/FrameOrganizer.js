@@ -52,6 +52,21 @@ class TrackItem {
     return this.#element;
   }
 
+  set editing(state) {
+    this.scrubber.editing = state;
+  }
+
+  get editing() {
+    return this.scrubber.editing;
+  }
+
+  getSaveState() {
+    return {
+      type: this.type,
+      trackIndec: this.trackIndex
+    };
+  }
+
   render(scrubber) {
     if (!this.#element) {
       this.#element = document.createElement('div');
@@ -81,6 +96,7 @@ class Frame extends TrackItem {
   #image;
   #frameFPS = 30;
   #frameNum;
+  #layers = [];
 
   static from(frame, index = 0) {
     let copy = null;
@@ -96,6 +112,11 @@ class Frame extends TrackItem {
     newFrame.fps = frame.fps;
     newFrame.frameNum = frame.frameNum;
     return newFrame;
+  }
+
+  static fromSaveState(frame, scrubber) {
+    const imgData = frame.imageData !== null ? new ImageData(new Uint8ClampedArray(frame.imageData), frame.width, frame.height) : null;
+    return new Frame(scrubber, frame.trackIndex, frame.width, frame.height, imgData);
   }
 
   constructor(scrubber, idx, width, height, image) {
@@ -149,6 +170,22 @@ class Frame extends TrackItem {
     return this.#frameFPS;
   }
 
+  get layers() {
+    return this.#layers;
+  }
+
+  set layers(layers) {
+    this.#layers = layers;
+  }
+
+  getLayer(index) {
+    return this.#layers[index];
+  }
+
+  updateLayer(index, layer) {
+    this.#layers[index] = layer;
+  }
+
   get count() { return 1; }
 
   set selected(e) {
@@ -166,13 +203,24 @@ class Frame extends TrackItem {
     return super.selected;
   }
 
+  getSaveState() {
+    const obj = super.getSaveState();
+    return { ...obj,
+      imageData: this.image ? new Uint8ClampedArray(this.image.data) : null,
+      width: this.width,
+      height: this.height,
+      fps: this.fps,
+      layers: this.layers.map(layer => { return layer.getSaveState(); })
+    };
+  }
+
   setSelected(shiftHeld) {
     if (!this.element) return;
     this.element.classList.add('selected');
 
     if (!shiftHeld) {
       if (!this.group)
-        this.scrubber.counterElement.textContent = `${this.trackIndex + 1}/${this.scrubber.trackLength}`;
+        this.scrubber.counterElement.textContent = `Track index: ${this.trackIndex + 1}`;
 
       this.scrubber.frozen = true;
       if (this.image) 
@@ -231,6 +279,15 @@ class FrameGroup extends TrackItem {
     const newGroup = new FrameGroup(group.scrubber, group.name, index, newFrames);
     newGroup.easing = group.easing;
     newGroup.groupFPS = group.groupFPS;
+    return newGroup;
+  }
+
+  static fromSaveState(group, scrubber) {
+    const frames = group.frames.map(frame => Frame.fromSaveState(scrubber, frame));
+    const newGroup = new FrameGroup(scrubber, group.name, group.trackIndex, frames);
+    newGroup.fps = group.groupFPS;
+    newGroup.easing = group.easing;
+    newGroup.frameIndex = group.frameIndex;
     return newGroup;
   }
 
@@ -319,6 +376,30 @@ class FrameGroup extends TrackItem {
     return this.#frames.filter(f => f.selected);
   }
 
+  getSaveState() {
+    const obj = super.getSaveState();
+    const group = { 
+      name: this.name,
+      color: this.color,
+      frameIndex: this.frameIndex,
+      groupFps: this.fps,
+      easing: this.easing,
+      frames: this.frames.map(frame => frame.getSaveState())
+    };
+    return { ...obj, ...group };
+  }
+
+  loadSaveState(state) {
+    this.name = state.name;
+    this.color = state.color;
+    this.frameIndex = state.frameIndex;
+    this.fps = state.groupFps;
+    this.easing = state.easing;
+    this.frames = state.frames.map(frame => {
+      return Frame.fromSaveState(frame)
+    });
+  }
+
   setSelected(shiftHeld) {
     const target = this.selected.target;
     const frame = this.#frames.find(frame => frame.element.firstChild === target);
@@ -332,7 +413,7 @@ class FrameGroup extends TrackItem {
     this.scrubber.trackIndex = this.trackIndex;
 
     if (!shiftHeld && frame)
-      this.scrubber.counterElement.textContent = `${frame.trackIndex + 1}/${this.#frames.length} in ${this.name}`;
+      this.scrubber.counterElement.textContent = `"${this.name}" - Frame ${frame.trackIndex + 1} of ${this.#frames.length}`;
   }
 
   addFrame(idx, frame) {
@@ -363,8 +444,42 @@ class FrameGroup extends TrackItem {
     const textBg = this.#color.split(':');
     label.style.backgroundColor = textBg[1];
     label.style.color = textBg[0] === '1' ? 'black' : 'white';
-    label.textContent = this.#name;
+
+    const nameSpan = document.createElement('span');
+    nameSpan.textContent = this.#name;
+    label.appendChild(nameSpan);
+
+    const fpsSpan = document.createElement('span');
+    fpsSpan.textContent = ` (${this.#groupFPS} fps)`;
+    label.appendChild(fpsSpan);
+
     group.appendChild(label);
+
+    nameSpan.addEventListener('click', (e) => { this.scrubber.isEditingText = true; this.#editGroupName(e, this.#name); });
+  }
+
+  #editGroupName(e, name) {
+    e.target.classList.add('hidden');
+    const i = document.createElement('input');
+    i.classList.add('group-name-input');
+    i.value = name;
+    i.size = 20;
+    e.target.parentElement.appendChild(i);
+    i.select();
+
+    const span = e.target;
+    i.addEventListener('change', (e) => {
+      this.#name = i.value;
+      span.textContent = this.#name;
+      this.scrubber.isEditingText = false;
+      span.classList.remove('hidden');
+      if (e.target.parentElement) e.target.remove();
+    });
+    i.addEventListener('focusout', (e) => {
+      this.scrubber.isEditingText = false;
+      span.classList.remove('hidden');
+      if (e.target.parentElement) e.target.remove();
+    });
   }
 }
 
@@ -375,10 +490,16 @@ export default class Scrubber {
   #itemIndex = 0;
   #trackEl;
   #counterEl;
-  #selectedFrame = 0;
   #editor = null;
   #grid = null;
   #noUpdate = false;
+
+  #opts = {
+    showFrames: true,
+    showGroups: true,
+    groupByType: false,
+    groupsFirst: true
+  };
   
   constructor(editor) {
     this.#editor = editor;
@@ -409,8 +530,23 @@ export default class Scrubber {
     return this.#grid;
   }
 
+  set isEditingText(state) {
+    this.spriteEditor.isEditingText = state;
+  }
+
+  get isEditingText() {
+    return this.spriteEditor.isEditingText;
+  }
+
   get track() {
     return this.#track;
+  }
+
+  get counts() {
+    return {
+      frames: this.#track.filter(item => item.type === TrackItem.Frame).length,
+      groups: this.#track.filter(item => item.type === TrackItem.FrameGroup).length
+    };
   }
 
   get frameCount() {
@@ -458,6 +594,52 @@ export default class Scrubber {
     return this.#counterEl;
   }
 
+  get opts() {
+    return this.#opts;
+  }
+
+  set opts(opts) {
+    this.#opts = opts;
+    this.#configOptions(opts);
+  }
+
+  get showFrames() {
+    return this.#opts.showFrames;
+  }
+
+  set showFrames(state) {
+    this.#opts.showFrames = state;
+    this.update();
+  }
+
+  get showGroups() {
+    return this.#opts.showGroups;
+  }
+
+  set showGroups(state) {
+    this.#opts.showGroups = state;
+    this.update();
+  }
+
+  get groupByType() {
+    return this.#opts.groupByType;
+  }
+
+  set groupByType(state) {
+    this.#opts.groupByType = state;
+    document.getElementById('org-options').querySelector('input[name=orgGFirst]').disabled = !state;
+    this.update();
+  }
+
+  get groupsFirst() {
+    return this.#opts.groupsFirst;
+  }
+
+  set groupsFirst(state) {
+    this.#opts.groupsFirst = state;
+    this.update();
+  }
+
   get selected() {
     let items = [];
     this.track.forEach(item => {
@@ -467,6 +649,18 @@ export default class Scrubber {
         item.selection.forEach(f => items.push(f));
     })
     return items;
+  }
+
+  fromWorkspace(org) {
+    this.opts = org.options;
+    this.#track.length = 0;
+    org.track.forEach(item => {
+      if (item.type === TrackItem.Frame) {
+        this.addTrackItem(item.type, Frame.fromSaveState(item, this), false);
+      } else {
+        this.addTrackItem(item.type, FrameGroup.fromSaveState(item, this), false);
+      }
+    });
   }
 
   clearSelections() {
@@ -584,14 +778,19 @@ export default class Scrubber {
   //------------------------------------------------------
 
   attachScrubber() {
-    const scrubber = document.getElementById('scrubber');
+    const frames = document.getElementById('frames');
 
-    scrubber.addEventListener('mousemove', (e) => { this.#onMouseMove(e) });
-    scrubber.addEventListener('mousedown', (e) => { this.#onMouseDown(e) });
-    scrubber.addEventListener('mouseleave', (e) => { this.#onMouseLeave(e) });
-    scrubber.addEventListener('contextmenu', (e) => { this.#onContextMenu(e) });
-    scrubber.addEventListener('mouseup', (e) => { this.#onMouseUp(e) });
+    frames.addEventListener('mousemove', (e) => { this.#onMouseMove(e); });
+    frames.addEventListener('mousedown', (e) => { this.#onMouseDown(e); });
+    frames.addEventListener('mouseleave', (e) => { this.#onMouseLeave(e); });
+    //frames.addEventListener('contextmenu', (e) => { this.#onContextMenu(e); });
+    frames.addEventListener('mouseup', (e) => { this.#onMouseUp(e); });
 
+    const opts = document.getElementById('org-options');
+    opts.querySelector('input[name=orgFrames]').addEventListener('click', (e) => { this.showFrames = e.target.checked });
+    opts.querySelector('input[name=orgGroups]').addEventListener('click', (e) => { this.showGroups = e.target.checked; });
+    opts.querySelector('input[name=orgGroupBy]').addEventListener('click', (e) => { this.groupByType = e.target.checked; });
+    opts.querySelector('input[name=orgGFirst]').addEventListener('click', (e) => { this.groupsFirst = e.target.checked; });
   }
 
   #onMouseMove(e) {
@@ -631,7 +830,6 @@ export default class Scrubber {
     }
 
     this.#itemIndex = num;
-    this.setSelected(shiftHeld);
 
     if (!shiftHeld) {
       // skinning? keep skinning
@@ -644,9 +842,47 @@ export default class Scrubber {
   }
 
   update() {
+    if (this.isEditingText) return;
+
     this.#trackEl.innerHTML = '';
+
+    if (this.groupByType) {
+      // rearrange items
+      const tFirst = [], tLast = [];
+      this.#track.forEach(item => {
+        if (this.groupsFirst && item.type === TrackItem.FrameGroup) {
+          tFirst.push(item);
+        } else if (this.groupsFirst && item.type === TrackItem.Frame) {
+          tLast.push(item);
+        } else if (!this.groupsFirst && item.type === TrackItem.FrameGroup) {
+          tLast.push(item);
+        } else {
+          tFirst.push(item);
+        }
+      });
+      this.#track = [].concat(tFirst, tLast);
+    }
+
     this.#track.forEach((item, idx) => {
-      this.#trackEl.appendChild(item.render(this));
+      let render = true;
+      if (item.type === TrackItem.Frame && !this.showFrames) render = false;
+      if (item.type === TrackItem.FrameGroup && !this.showGroups) render = false;
+      
+      if (render) 
+        this.#trackEl.appendChild(item.render(this));
     }); 
+
+    // assign track indexes
+    this.#track.forEach((item, idx) => {
+      item.trackIndex = idx;
+    });
+  }
+
+  #configOptions(options) {
+    const opts = document.getElementById('org-options');
+    opts.querySelector('input[name=orgFrames]').checked = options.showFrames;
+    opts.querySelector('input[name=orgGroups]').checked = options.showGroups;
+    opts.querySelector('input[name=orgGroupBy]').checked = options.groupByType;
+    opts.querySelector('input[name=orgGFirst]').checked = options.groupsFirst;
   }
 }

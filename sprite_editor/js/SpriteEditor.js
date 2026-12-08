@@ -4,8 +4,10 @@ import ColorUtil from './lib/app/ColorUtil.js';
 import DefaultToolbarButton from './lib/toolbar/DefaultToolbarButton.js';
 import Filters from './lib/filters/Filters.js';
 import Plugins from './lib/app/Plugins.js';
-import Scrubber from './lib/app/Scrubber.js';
+import Scrubber from './lib/app/FrameOrganizer.js';
 import Layers from './lib/app/Layers.js';
+
+import EditorFiles from './lib/app/EditorFiles.js';
 
 export default class SpriteEditor {
   static #instance = null;
@@ -18,8 +20,11 @@ export default class SpriteEditor {
   #filters;
   #plugins;
   #layers;
-
+  #editingText = false;
   #actionHandlers = new Map();
+
+  #settings = {};
+  #fileSystem;
 
   #previousColors = [];
   #init = false;
@@ -67,6 +72,8 @@ export default class SpriteEditor {
     this.#layers = new Layers(this);
     this.#layers.addLayer();
 
+    this.#fileSystem = new EditorFiles(this);
+
     // get everything ready
     this.#bindUI();
     this.refreshPreview();
@@ -78,6 +85,40 @@ export default class SpriteEditor {
 
   get initialized() {
     return this.#init;
+  }
+
+  get settings() {
+    this.triggerHandler('saveSettings');
+    return this.#settings;
+  }
+
+  set settings(settings) {
+    this.#settings = settings;
+    this.triggerHandler('loadSettings', settings);
+  }
+
+  getSetting(setting) {
+    return this.#settings[setting];
+  }
+
+  saveSetting(setting, value) {
+    this.#settings[setting] = value;
+  }
+
+  async restoreWorkspace() {
+    try {
+      const workspace = await this.#fileSystem.loadWorkspace();
+
+      //if (workspace.settings.restoreWorkspace) {
+        this.settings = workspace.settings;
+        this.#grid.contentArray = workspace.gridContent;
+        this.#scrubber.fromWorkspace(workspace.frameOrganizer);
+        this.settings = workspace.settings;
+      //}
+    } catch (ex) {
+      console.info('No workspace saved');
+    }
+
   }
 
   /**
@@ -115,6 +156,18 @@ export default class SpriteEditor {
     return this.#currentSelection;
   }
 
+  get isEditingText() {
+    return this.#editingText;
+  }
+
+  set isEditingText(state) {
+    this.#editingText = state;
+  }
+
+  getSaveState() {
+    return this.settings;
+  }
+
   /**
    * Refresh the preview display
    */
@@ -148,6 +201,7 @@ export default class SpriteEditor {
       'cut', 'copy', 'paste', 'undo', 'redo', 'captureUndo', 'frame',
       'mouseDown', 'mouseUp', 'mouseLeave', 'mouseMove', 'contextMenu', 
       'keyDown', 'keyUp', 'keyPress', 'preDraw', 'selection',
+      'loadSettings', 'saveSettings',
 
       /* editor actions */
       'zoomIn', 'zoomOut', 'zoomReset', 'clearGrid', 'updatePreview',
@@ -365,15 +419,24 @@ export default class SpriteEditor {
     //=======================
     // Keyboard handlers
 
-    window.addEventListener('keydown', (e) => { 
-      if (!this.plugins.triggerHotkeys(e))
-        e.preventDefault(this.triggerHandler('keyDown', e.key, e.code, { ctrl: e.ctrlKey, shift: e.shiftKey, alt: e.altKey }));
+    window.addEventListener('keydown', (e) => {
+      if (this.isEditingText) return;
+
+      this.plugins.triggerHotkeys(e);
+      if (this.triggerHandler('keyDown', e.key, e.code, { ctrl: e.ctrlKey, shift: e.shiftKey, alt: e.altKey }))
+        e.preventDefault();
     });
     window.addEventListener('keyup', (e) => { 
-      e.preventDefault(this.triggerHandler('keyUp', e.key, e.code)); 
+      if (this.isEditingText) return;
+
+      if (this.triggerHandler('keyUp', e.key, e.code))
+        e.preventDefault();
     });
     window.addEventListener('keypress', (e) => { 
-      e.preventDefault(this.triggerHandler('keyPress', e.key, e.code)); 
+      if (this.isEditingText) return;
+
+      if (this.triggerHandler('keyPress', e.key, e.code))
+        e.preventDefault();
     });
   }
 };

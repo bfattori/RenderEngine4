@@ -12,6 +12,7 @@
   <script type="module">
     import SpriteEditor from './js/SpriteEditor.js';
     const spriteEditor = SpriteEditor.getInstance(document.getElementById('editor'), document.getElementById('preview'));
+    setTimeout(async () => { await spriteEditor.restoreWorkspace(); }, 100);
   </script>
 </head>
 <body>
@@ -34,15 +35,23 @@
           </div>
           
           <div id="editor-tabs">
-            <div id="editor-animation" class="panel">
-              <div id="animation-toolbar"></div>
+            <div id="frame-organizer" class="panel">
+              <div id="organizer-toolbar"></div>
               <div id="scrubber">
-                <label id="frame-number">Frame: 1/1</label>
                 <div id="frames">
                   <div class="scroller">
                     <div class="frame"></div>
                   </div>
                 </div>
+              </div>
+              <div class="organizer-status-bar">
+                <div id="org-options">
+                  <input type="checkbox" name="orgFrames" checked value="frames">&nbsp;Show Frames
+                  <input type="checkbox" name="orgGroups" checked value="groups">&nbsp;Show States
+                  <input type="checkbox" name="orgGroupBy" value="groupBy">&nbsp;Group by Type
+                  <input type="checkbox" name="orgGFirst" checked value="gFirst" disabled>&nbsp;States First
+                </div>
+                <label id="frame-number">Track index: 1</label>
               </div>
             </div>
           </div>
@@ -153,5 +162,6 @@
       </div>
     </div>
   </div>
+  <script 
 </body>
 </html>

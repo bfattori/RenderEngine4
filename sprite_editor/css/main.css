@@ -21,6 +21,7 @@ canvas#editor {
 }
 .panel {
   display: flex;
+  position: relative;
   flex-direction: column;
   gap: 14px;
   min-width: 280px;

@@ -29,8 +29,8 @@ export default class Plugins {
     return document.getElementById('editor-toolbar');
   }
 
-  get animationToolbar() {
-    return document.getElementById('animation-toolbar');
+  get organizerToolbar() {
+    return document.getElementById('organizer-toolbar');
   }
 
   get currentButtonEnabled() {
@@ -120,11 +120,11 @@ export default class Plugins {
   addAnimationButton(button) {
     if (button && !button.spacer) {
       this.#animationButtons.set(button.name, button);
-      button.activate(this.spriteEditor, this.animationToolbar);
+      button.activate(this.spriteEditor, this.organizerToolbar);
     } else {
       const spc = document.createElement('div');
       spc.classList.add('spacer', 'short', `width-${button.spacer}`);
-      this.animationToolbar.appendChild(spc);
+      this.organizerToolbar.appendChild(spc);
     }
   }
 
@@ -158,6 +158,7 @@ export default class Plugins {
   /**
    * Enables a button when selected or the hotkey is pressed
    * @param {DefaultToolbarButton} button - The toolbar button
+   * @returns {boolean} `true` to prevent a default event handler from firing
    */
   enableButton(button) {
     if (!button.options.momentary) {
@@ -170,13 +171,15 @@ export default class Plugins {
     if (button.action !== Grid.ACTIONS.none)
       this.grid.action = button.action;
 
-    button.enabled();
+    const preventDefault = button.enabled();
     const toolOpts = button.toolOptions;
     if (toolOpts && !button.options.momentary) {
       const toc = document.getElementById('toolOptsContainer');
       toc.innerHTML = '';
       toc.appendChild(toolOpts);
     }
+
+    return !!preventDefault;
   }
 
   /**
@@ -192,14 +195,15 @@ export default class Plugins {
    * @param {Event} e - The event that triggered the hotkey
    */
   triggerHotkeys(e) {
-    let activated = false;
+    if (this.spriteEditor.isEditingText) return;
+
+    let preventDefaultEvents = false;
     
     this.#hotkeys.forEach(hkHandler => {
-      if (hkHandler(e))
-        activated |= true;
+      preventDefaultEvents |= hkHandler(e);
     });
 
-    if (activated)
+    if (preventDefaultEvents)
       e.preventDefault();
   }
 }

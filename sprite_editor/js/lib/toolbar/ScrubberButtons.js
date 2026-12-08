@@ -1,6 +1,6 @@
 
 import DefaultToolbarButton from './DefaultToolbarButton.js';
-import { TrackItem, Frame, FrameGroup } from '../app/Scrubber.js';
+import { TrackItem, Frame, FrameGroup } from '../app/FrameOrganizer.js';
 
 class DefaultAnimationButton extends DefaultToolbarButton {
   #scrubber;
@@ -164,9 +164,8 @@ class DefaultGroupFrames extends DefaultAnimationButton {
       }
     }
 
-    // ask for a name to give the group
-    // ...
-    let name = window.prompt('Enter a name for your group: ', 'New Group');
+    // they can edit in the frame organizer
+    let name = 'New Animation State';
 
     // find the lowest track index
     let sorted = selection.map(item => item.trackIndex);

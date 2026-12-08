@@ -10,6 +10,8 @@ export default class DefaultToolbarButton {
   #button;
 
   #selection = null;
+
+  #settings = {};
   
   constructor(name = 'Default Button', description = 'This is the default toolbar button') {
     this.#name = name;
@@ -35,6 +37,10 @@ export default class DefaultToolbarButton {
     
     this.#setHotkey();
     bar.appendChild(this.#button);
+  }
+
+  get settings() {
+    return this.#settings;
   }
 
   /**
@@ -170,7 +176,7 @@ export default class DefaultToolbarButton {
 
       const $name = this.name;
       this.spriteEditor.plugins.addHotkey((e) => {
-        let activate = key && key === e.key.toLowerCase(), mod = 0;
+        let activate = key && key === e.key.toLowerCase(), mod = 0, prevent = false;
         if (e.ctrlKey) mod += CONTROL;
         if (e.altKey) mod += ALT;
         if (e.shiftKey) mod += SHIFT;
@@ -179,10 +185,10 @@ export default class DefaultToolbarButton {
           let btn = this.spriteEditor.plugins.getButton($name)
           if (!btn)
             btn = this.spriteEditor.plugins.getAnimationButton($name);
-          this.spriteEditor.plugins.enableButton(btn);
+          prevent = this.spriteEditor.plugins.enableButton(btn);
         }
         
-        return activate;
+        return prevent;
       });
     }
   }
@@ -206,13 +212,19 @@ export default class DefaultToolbarButton {
         copy: selection,
         cells: cells
       };
-    })
+    });
+
+    editor.addHandler(this, 'loadSettings', settings => this.#loadSettings(settings));
+    editor.addHandler(this, 'saveSettings', () => { this.#saveSettings(); })
 
     this.#addToToolbar(bar);
   }
 
   /**
-   * Called when the plugin is enabled (selected in the toolbar)
+   * Called when the plugin is enabled (selected in the toolbar). For momentary keys, it is
+   * sometimes necessary to prevent default event handling in the browser. Return `true` from
+   * the method to prevent default browser event handlers.
+   * @returns {boolean} `true` if a default event handler tied to the hotkey should be prevented
    */
   enabled() {
     this.#button.classList.add('enabled');
@@ -247,5 +259,13 @@ export default class DefaultToolbarButton {
       }
     }
     return selection;
+  }
+
+  #loadSettings(settings) {
+    this.#settings = settings;
+  }
+
+  #saveSettings() {
+    // about to save settings, get them updated...
   }
 }

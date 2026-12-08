@@ -1,15 +1,22 @@
-#animation-toolbar {
+
+#frame-organizer { 
+  display: block;
+  width: 650px;
+  height: 215px;
+}
+
+#organizer-toolbar {
   display: block; 
   width: 400px;
   height: 40px;
 }
 
-#animation-toolbar button {
+#organizer-toolbar button {
   margin: 1px;
 }
 
-#animation-toolbar button { background: #c7c7c7; }
-#animation-toolbar button:hover { background: #a0a0a0; }
+#organizer-toolbar button { background: #c7c7c7; }
+#organizer-toolbar button:hover { background: #a0a0a0; }
 
 #scrubber {
   display: block;
@@ -18,22 +25,36 @@
   height: 110px;
 }
 
-#frame-number {
+div.organizer-status-bar {
   display: block;
   position: absolute;
-  border: 1px solid #383b58;
+  border-top: 1px solid #383b58;
   background-color: #0e0e13;
-  border-radius: 4px;
-  padding: 2px;
-  top: -36px;
-  right: 1px;
+  bottom: 0;
+  left: 0;
+  right: 0;
   color: white;
+  height: 25px;
+}
+
+
+#frame-number {
+  display: block;
+  padding: 4px 8px;
+  position: absolute;
+  right: 0;
+  color: white;
+  width: 240px;
+  font-size: 70%;
+  text-align: right;
+  padding-right: 5px;
+  border-left: 1px solid #3c3c46;
 }
 
 #frames {
   display: block;
   position: absolute;
-  width: 540px;
+  width: 600px;
   height: 115px;
   border: 1px solid #383b58;
   top: 5px;
@@ -91,10 +112,6 @@
   border: 1px solid #19173938;
 }
 
-#editor-animation.visible { 
-  display: block;
-}
-
 div.frame-group {
   display: inline-block;
   height: 80px;
@@ -111,4 +128,18 @@ div.group-label {
   background-color: #a10d0d;
   text-align: center;
   width: 100%;
+}
+
+div.group-label input {
+  font-size: 90%;
+}
+
+#org-options {
+  display: block;
+  position: absolute;
+  left: 5px;
+  width: 400px;
+  height: 25px;
+  font-size: 70%;
+  padding: 2px 0;
 }
