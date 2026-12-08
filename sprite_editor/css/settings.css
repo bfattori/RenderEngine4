@@ -1,0 +1,28 @@
+.row.settings { 
+  position: relative;
+}
+
+.row.settings .option {
+  display: flex;
+  position: relative;
+  gap: 14px;
+  padding: 16px;
+  background: #232329;
+  border: 1px solid #3c3c46;
+  border-radius: 6px;
+}
+
+.row.settings .option.workspace {
+  margin-left: 20px;
+  background: #1f1f23;
+  border: 1px solid #4f4f5c;
+  border-radius: 6px;
+}
+
+.row.settings label {
+  font-size: 11px;
+}
+
+.row.settings button {
+  font-size: 12px;
+}

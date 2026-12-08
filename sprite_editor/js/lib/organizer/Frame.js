@@ -19,20 +19,20 @@ export default class Frame extends TrackItem {
       });
     }
     
-    const newFrame = new Frame(frame.scrubber, index, frame.width, frame.height, copy);
+    const newFrame = new Frame(frame.organizer, index, frame.width, frame.height, copy);
     newFrame.group = frame.group;
     newFrame.fps = frame.fps;
     newFrame.frameNum = frame.frameNum;
     return newFrame;
   }
 
-  static fromSaveState(frame, scrubber) {
+  static fromSaveState(frame, organizer) {
     const imgData = frame.imageData ? new ImageData(new Uint8ClampedArray(frame.imageData), frame.width, frame.height) : null;
-    return new Frame(scrubber, frame.trackIndex, frame.width, frame.height, imgData);
+    return new Frame(organizer, frame.trackIndex, frame.width, frame.height, imgData);
   }
 
-  constructor(scrubber, idx, width, height, image) {
-    super(scrubber, idx, TrackItem.Frame);
+  constructor(organizer, idx, width, height, image) {
+    super(organizer, idx, TrackItem.Frame);
     this.#width = width;
     this.#height = height;
     this.#image = image;
@@ -132,17 +132,17 @@ export default class Frame extends TrackItem {
 
     if (!shiftHeld) {
       if (!this.group)
-        this.scrubber.counterElement.textContent = `Track index: ${this.trackIndex + 1}`;
+        this.organizer.counterElement.textContent = `Track index: ${this.trackIndex + 1}`;
 
-      this.scrubber.frozen = true;
+      this.organizer.frozen = true;
       if (this.image) 
-        this.scrubber.grid.loadContentsFromImage(this.image, false);
+        this.organizer.grid.loadContentsFromImage(this.image, false);
       else
-        this.scrubber.grid.clear();
-      this.scrubber.frozen = false;
+        this.organizer.grid.clear();
+      this.organizer.frozen = false;
 
       if (!this.group)
-        this.scrubber.trackIndex = this.trackIndex;
+        this.organizer.trackIndex = this.trackIndex;
     }
   }
 

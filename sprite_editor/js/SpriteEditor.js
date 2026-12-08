@@ -71,15 +71,14 @@ export default class SpriteEditor {
     // initialize the storage in IndexedDB
     this.#fileSystem = new EditorConfig(this);
 
-    // load plugins
+    // load plugin manager - most of the app functionality is plugins you'll find
     this.#plugins = new Plugins(this);
-    this.#plugins.loadDefaults();
 
     // get everything ready
     this.#bindUI();
     this.refreshPreview();
 
-    // force an initial palette entry of the foregroup color
+    // force an initial palette entry of the foreground color
     this.#setForegroundColor(document.getElementById('fg').value, document.getElementById('fg-alpha').value);
     this.#init = true;
   }
@@ -99,6 +98,11 @@ export default class SpriteEditor {
     return this.#settings;
   }
 
+  /**
+   * Is this called when the workspace is loaded from IndexedDB so
+   * the application has time to prepare.
+   * @param {Object} settings - The workspace settings
+   */
   set settings(settings) {
     this.#settings = settings;
     this.triggerHandler('loadSettings', settings);

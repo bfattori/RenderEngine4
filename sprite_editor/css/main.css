@@ -7,6 +7,25 @@ body {
   margin: 0;
   padding: 24px;
 }
+#sprite-editor,
+#sprite-sheet,
+#settings {
+   max-width: 1120px;
+}
+div.notice {   
+  position: fixed;
+  font-size: 11px; 
+  text-transform: uppercase; 
+  letter-spacing: 0.08em; 
+  bottom: 5px;
+  background: #232329;
+  border: 1px solid #3c3c46;
+  border-radius: 6px;
+  color: #bdb08d;
+  max-width: 1120px;
+  text-align: center;
+  width: 100%;
+}
 h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
 p.hint { margin: 0 0 20px; color: #9a9aa5; font-size: 13px; }
 .layout { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
@@ -48,6 +67,10 @@ button {
 button:hover { background: #3e3e4a; }
 button.primary { background: #4a6cf7; border-color: #4a6cf7; color: #fff; }
 button.primary:hover { background: #5a7cff; }
+button.secondary { background: #3e33a1; border-color: #4a6cf7; color: #ddd;}
+button.secondary:hover { background: #554ba7;}
+button.warning { background: #ff0000; border-color: #ffff00; color: #fff; font-weight: bold; }
+button.warning:hover { background: #a30000;}
 
 .hidden { 
   display: none

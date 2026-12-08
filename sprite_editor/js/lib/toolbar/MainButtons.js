@@ -2,6 +2,8 @@ import DefaultToolbarButton from './DefaultToolbarButton.js';
 import Grid from '../app/Grid.js';
 import ColorUtil from '../app/ColorUtil.js';
 
+import Plugins from '../app/Plugins.js';
+
 class DefaultPaint extends DefaultToolbarButton {
   #painting = null;
   #brushSize = 1;
@@ -1251,21 +1253,25 @@ class DefaultRotate extends DefaultToolbarButton {
   }
 }
 
-// export default plugins
-export {
-  DefaultPaint,
-  DefaultErase,
-  DefaultFill,
-  DefaultUndo,
-  DefaultRedo,
-  DefaultShift,
-  DefaultFlip,
-  DefaultRotate,
-  DefaultSaveSprite,
-  DefaultLoadSprite,
-  DefaultSelect,
-  DefaultZoomIn,
-  DefaultZoomOut,
-  DefaultClearGrid,
-  DefaultOnionSkin
+const mainButtons = () => {
+  // Load the buttons into the editor toolbar
+  const selectedButton = new DefaultPaint();
+  Plugins.getInstance().addButtons(
+    new DefaultLoadSprite(), new DefaultSaveSprite(), new DefaultClearGrid(), 
+        { spacer: 20 },
+        new DefaultSelect(), new DefaultUndo(), new DefaultRedo(), 
+        { spacer: 20 },
+        selectedButton, new DefaultErase(), new DefaultFill(), 
+        { spacer: 15 },
+        new DefaultShift(), new DefaultFlip(), new DefaultRotate(),
+        { spacer: 15 },
+        new DefaultZoomIn(), new DefaultZoomOut(),
+        { spacer: 15 },
+        new DefaultOnionSkin()
+  );
+
+  // enable painting
+  Plugins.getInstance().enableButton(selectedButton);
 };
+
+export default mainButtons;

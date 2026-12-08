@@ -7,20 +7,20 @@ export default class TrackItem {
   #selected = null;
   #element = null;
   #changed = true;
-  #scrubber = null;
+  #organizer = null;
 
-  constructor(scrubber, idx, type) {
+  constructor(organizer, idx, type) {
     this.#idx = idx;
     this.#type = type;
-    this.#scrubber = scrubber;
+    this.#organizer = organizer;
   }
 
   get dirty() {
     this.#changed = true;
   }
 
-  get scrubber() {
-    return this.#scrubber;
+  get organizer() {
+    return this.#organizer;
   }
 
   get trackIndex() {
@@ -52,11 +52,11 @@ export default class TrackItem {
   }
 
   set editing(state) {
-    this.scrubber.editing = state;
+    this.organizer.editing = state;
   }
 
   get editing() {
-    return this.scrubber.editing;
+    return this.organizer.editing;
   }
 
   getSaveState() {
@@ -66,11 +66,11 @@ export default class TrackItem {
     };
   }
 
-  render(scrubber) {
+  render(organizer) {
     if (!this.#element) {
       this.#element = document.createElement('div');
       this.#element.addEventListener('click', (e) => {
-        if (!e.shiftKey) scrubber.clearSelections();
+        if (!e.shiftKey) organizer.clearSelections();
         this.selected = e;
       });
     }
@@ -78,7 +78,7 @@ export default class TrackItem {
     if (this.#changed) {
       this.#element.innerHTML = '';
       this.#element.classList.forEach(c => this.#element.classList.remove(c));
-      this.draw(this.#element, scrubber);
+      this.draw(this.#element, organizer);
       this.#changed = false;
     }
 

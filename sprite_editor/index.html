@@ -3,15 +3,25 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Sprite Editor</title>
+  <title>RenderEngine4 Sprite Editor</title>
 
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/editor.css">
   <link rel="stylesheet" href="css/organizer.css">
   <link rel="stylesheet" href="css/layers.css">
+  <link rel="stylesheet" href="css/settings.css">
   <script type="module">
+    // create the Sprite Editor
     import SpriteEditor from './js/SpriteEditor.js';
     const spriteEditor = SpriteEditor.getInstance(document.getElementById('editor'), document.getElementById('preview'));
+
+    // Load toolbars
+    import mainButtons from './js/lib/toolbar/MainButtons.js';
+    import organizerButtons from './js/lib/toolbar/OrganizerButtons.js';
+    mainButtons();
+    organizerButtons();
+
+    // prepare to load the workspace
     setTimeout(async () => { await spriteEditor.restoreWorkspace(); }, 100);
   </script>
 </head>
@@ -20,7 +30,7 @@
     <div class="tab-headers">
       <label for="sprite-editor" class="selected">Sprite Editor</label>
       <label for="sprite-sheet">Sprite Sheet</label>
-      <label for="sprite-library">Sprite Library</label>
+      <label for="settings">Settings</label>
     </div>
     <div id="sprite-editor" class="tab visible">
       <div class="hidden">
@@ -153,16 +163,28 @@
         <div id="sheet-preview" class="row"></div>
       </div>
     </div>
-    <div id="sprite-library" class="tab">
+    <div id="settings" class="tab">
+      <div class="hidden">
+        <input type="file" id="load-workspace" accept="application/*" />
+      </div>
       <div class="layout">
-        <div class="row">
-          <button id="new-sprite">New Sprite</button>
-          <button id="import-sprite">Import Sprite</button>
-          <button id="export-sprite">Export Sprite</button>
+        <div class="row settings">
+          <div class="option">
+            <div class="section-title">Workspace</div>
+            <label for="s-autosave"><input id="s-autosave" name="s-autosave" type="checkbox" checked>Auto-save Workspace</label>
+            <label for="s-autosaveInterval">Interval <input id="s-autosaveInterval" name="s-autosaveInterval" type="input" value="5000" size="10"> (seconds)</label>
+            <div class="option workspace">
+              <button id="s-exportWorkspace" name="s-exportWorkspace">Export Workspace</button>
+              <button id="s-importWorkspace" name="s-importWorkspace">Import Workspace</button>
+              <div class="spacer width-20"></div>
+              <button id="s-resetWorkspace" name="s-resetWorkspace" class="warning">Reset Workspace (cannot undo)</button>
+            </div>
+          </div>
         </div>
         <div id="sprite-list" class="row"></div>
       </div>
     </div>
   </div>
+  <div class="notice">&copy;2026 - Brett Fattori, All rights reserved. Licensed with the GNU General Public License v3.0 or Later (GPL-3.0)</div>       
 </body>
 </html>

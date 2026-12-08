@@ -43,7 +43,7 @@ div.color-swatch div.fg {
 }
 
 input[type=range].alpha-slider {
-  width: 90px;
+  width: 60px;
 }
 
 /* ------- filter panel --------- */

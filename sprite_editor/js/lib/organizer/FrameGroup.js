@@ -11,16 +11,16 @@ export default class FrameGroup extends TrackItem {
 
   static from(group, index = 0) {
     const newFrames = group.frames.map(frame => Frame.from(frame));
-    const newGroup = new FrameGroup(group.scrubber, group.name, index, newFrames);
+    const newGroup = new FrameGroup(group.organizer, group.name, index, newFrames);
     newGroup.easing = group.easing;
     newGroup.groupFPS = group.groupFPS;
     return newGroup;
   }
 
-  static fromSaveState(group, scrubber) {
-    const frames = group.frames.map(frame => Frame.fromSaveState(frame, scrubber));
-    const newGroup = new FrameGroup(scrubber, group.name, group.trackIndex, frames);
-    newGroup.fps = group.groupFps;
+  static fromSaveState(group, organizer) {
+    const frames = group.frames.map(frame => Frame.fromSaveState(frame, organizer));
+    const newGroup = new FrameGroup(organizer, group.name, group.trackIndex, frames);
+    newGroup.fps = group.fps;
     newGroup.easing = group.easing;
     newGroup.frameIndex = group.frameIndex;
     return newGroup;
@@ -36,13 +36,13 @@ export default class FrameGroup extends TrackItem {
   static Colors = ['0:blue', '0:green', '0:red', '0:purple', '1:orange', '1:yellow', '1:pink', '0:brown', '0:gray', '1:cyan'];
   static #colorIdx = 0;
 
-  constructor(scrubber, name, idx, frames = [], color, baseFPS = 30) {
-    super(scrubber, idx, TrackItem.FrameGroup);
+  constructor(organizer, name, idx, frames = [], color, baseFPS = 30) {
+    super(organizer, idx, TrackItem.FrameGroup);
     this.#name = name;
     this.#frames = frames;
 
     if (this.#frames.length === 0) {
-      this.#frames = [new Frame(this, 0, this.scrubber.grid.cellsX, this.scrubber.grid.cellsY, null)];
+      this.#frames = [new Frame(this, 0, this.organizer.grid.cellsX, this.organizer.grid.cellsY, null)];
     }
 
     this.#frames.forEach((frame, idx) => { frame.dirty; frame.trackIndex = idx, frame.selected = null; frame.group = this; });
@@ -117,23 +117,23 @@ export default class FrameGroup extends TrackItem {
       name: this.name,
       color: this.color,
       frameIndex: this.frameIndex,
-      groupFps: this.fps,
+      fps: this.fps,
       easing: this.easing,
       frames: this.frames.map(frame => frame.getSaveState())
     };
     return { ...obj, ...group };
   }
 
-  loadSaveState(state) {
-    this.name = state.name;
-    this.color = state.color;
-    this.frameIndex = state.frameIndex;
-    this.fps = state.groupFps;
-    this.easing = state.easing;
-    this.frames = state.frames.map(frame => {
-      return Frame.fromSaveState(frame)
-    });
-  }
+  // loadSaveState(state) {
+  //   this.name = state.name;
+  //   this.color = state.color;
+  //   this.frameIndex = state.frameIndex;
+  //   this.fps = state.fps;
+  //   this.easing = state.easing;
+  //   this.frames = state.frames.map(frame => {
+  //     return Frame.fromSaveState(frame)
+  //   });
+  // }
 
   setSelected(shiftHeld) {
     const target = this.selected.target;
@@ -145,10 +145,10 @@ export default class FrameGroup extends TrackItem {
       frame.element.classList.add('selected');
     }
 
-    this.scrubber.trackIndex = this.trackIndex;
+    this.organizer.trackIndex = this.trackIndex;
 
     if (!shiftHeld && frame)
-      this.scrubber.counterElement.textContent = `"${this.name}" - Frame ${frame.trackIndex + 1} of ${this.#frames.length}`;
+      this.organizer.counterElement.textContent = `"${this.name}" - Frame ${frame.trackIndex + 1} of ${this.#frames.length}`;
   }
 
   addFrame(idx, frame) {
@@ -165,13 +165,13 @@ export default class FrameGroup extends TrackItem {
     this.#frames.splice(toIdx, 0, temp);
   }
 
-  draw(group, scrubber) {
+  draw(group, organizer) {
     group.classList.add('frame-group');
 
     const frames = document.createElement('div');
     frames.classList.add('frames');
     
-    this.#frames.forEach(frame => { frames.appendChild(frame.render(scrubber))});
+    this.#frames.forEach(frame => { frames.appendChild(frame.render(organizer))});
     group.appendChild(frames);
 
     const label = document.createElement('div');
@@ -190,7 +190,7 @@ export default class FrameGroup extends TrackItem {
 
     group.appendChild(label);
 
-    nameSpan.addEventListener('click', (e) => { this.scrubber.isEditingText = true; this.#editGroupName(e, this.#name); });
+    nameSpan.addEventListener('click', (e) => { this.organizer.isEditingText = true; this.#editGroupName(e, this.#name); });
   }
 
   #editGroupName(e, name) {
@@ -206,12 +206,12 @@ export default class FrameGroup extends TrackItem {
     i.addEventListener('change', (e) => {
       this.#name = i.value;
       span.textContent = this.#name;
-      this.scrubber.isEditingText = false;
+      this.organizer.isEditingText = false;
       span.classList.remove('hidden');
       if (e.target.parentElement) e.target.remove();
     });
     i.addEventListener('focusout', (e) => {
-      this.scrubber.isEditingText = false;
+      this.organizer.isEditingText = false;
       span.classList.remove('hidden');
       if (e.target.parentElement) e.target.remove();
     });

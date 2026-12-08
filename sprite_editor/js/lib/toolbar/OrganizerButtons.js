@@ -4,6 +4,8 @@ import TrackItem from '../organizer/Item.js';
 import Frame from '../organizer/Frame.js';
 import FrameGroup from '../organizer/FrameGroup.js';
 
+import Plugins from '../app/Plugins.js';
+
 class DefaultOrganizerButton extends DefaultToolbarButton {
   #organizer;
 
@@ -122,7 +124,8 @@ class DefaultDelete extends DefaultOrganizerButton {
   }  
 
   #okayToDelete() {
-    return window.confirm(`Confirm the deletion of ${this.organizer.selected} items from the workspace organizer`);
+    const l = this.organizer.selected.length;
+    return window.confirm(`Confirm the removal of ${l} item${l === 1 ? '' : 's'} from the Workspace organizer`);
   }
 }
 
@@ -132,7 +135,7 @@ class DefaultGroupFrames extends DefaultOrganizerButton {
   }
   
   get icon() {
-    return super.icon + 'filmstrip.png';
+    return super.icon + 'group.png';
   }
 
   get options() {
@@ -185,9 +188,73 @@ class DefaultGroupFrames extends DefaultOrganizerButton {
   }
 }
 
-export {
-  DefaultAddFrame,
-  DefaultCopy,
-  DefaultDelete,
-  DefaultGroupFrames
+class DefaultUngroup extends DefaultOrganizerButton {
+  constructor() {
+    super('Ungroup', 'Break group into frames');
+  }
+  
+  get icon() {
+    return super.icon + 'ungroup.png';
+  }
+
+  get options() {
+    return {
+      hotkey: 'Shift+G',
+      momentary: true
+    };
+  }
+
+  enabled() {
+    super.enabled();
+    this.#ungroupFrames(this.organizer.selected);
+    this.disabled();
+  }
+
+  //--------------------------------
+
+  #ungroupFrames(selection) {
+    // TODO: This didn't seem to work?
+    if (selection.find(item => item.type === TrackItem.FrameGroup)) {
+        alert('Cannot add a group to another group - Only frames');
+        return;
+    }
+
+    // frames must be sequential
+    if (selection.length > 1) {
+      const seq = selection.every((item, i) => i === 0 || item.trackIndex === selection[i - 1].trackIndex + 1);
+      if (!seq) {
+        alert(`The selected frames must be sequential - Please select them again`);
+        return;
+      }
+    }
+
+    // they can edit in the frame organizer
+    let name = 'New Animation State';
+
+    // find the lowest track index
+    let sorted = selection.map(item => item.trackIndex);
+    sorted = sorted.sort();
+    const lowest = sorted[0], len = sorted.length;
+
+    const frameGroup = new FrameGroup(this.organizer, name, lowest, selection);
+
+    // splice out the selected frames from the organizer's track
+    this.organizer.track.splice(lowest, len);
+
+    // splice in the frame group
+    this.organizer.insertTrackItem(lowest, TrackItem.FrameGroup, frameGroup, false);
+    this.spriteEditor.triggerHandler('group', selection, lowest, frameGroup);
+  }
+}
+
+
+// add organizer buttons
+const organizerButtons = () => {
+  Plugins.getInstance().addOrganizerButtons(
+    new DefaultAddFrame(), new DefaultCopy(), new DefaultDelete(),
+    { spacer: 10 },
+    new DefaultGroupFrames(), new DefaultUngroup()
+  );
 };
+
+export default organizerButtons;

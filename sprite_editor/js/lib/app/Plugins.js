@@ -4,15 +4,9 @@ import Grid from './Grid.js';
 /* --- Default Buttons Added to the toolbar --- */
 import DefaultToolbarButton from '../toolbar/DefaultToolbarButton.js';
 
-// Main buttons over the editor grid
-import { DefaultPaint, DefaultErase, DefaultUndo, DefaultRedo, DefaultFill, DefaultSelect,
-  DefaultFlip, DefaultShift, DefaultRotate, DefaultSaveSprite, DefaultLoadSprite, DefaultZoomIn, 
-  DefaultZoomOut, DefaultClearGrid, DefaultOnionSkin } from '../toolbar/MainButtons.js';
-
-// Buttons used by the workspace organizer
-import { DefaultAddFrame, DefaultDelete, DefaultCopy, DefaultGroupFrames } from '../toolbar/OrganizerButtons.js';
-
 export default class Plugins {
+  static #instance;
+
   #editor;
 
   #enabledButton;
@@ -22,8 +16,13 @@ export default class Plugins {
   #organizerButtons = new Map();
   #hotkeys = [];
 
+  static getInstance() {
+    return Plugins.#instance;
+  }
+
   constructor(spriteEditor) {
     this.#editor = spriteEditor;
+    Plugins.#instance = this;
   }
 
   get spriteEditor() {
@@ -45,30 +44,6 @@ export default class Plugins {
   //-----------------------------------------------------------
   // Sprite Editor Plugin System
   //-----------------------------------------------------------
-
-  loadDefaults() {
-    // add the default buttons
-    const selectedButton = new DefaultPaint();
-    this.addButtons(new DefaultLoadSprite(), new DefaultSaveSprite(), new DefaultClearGrid(), 
-      { spacer: 20 },
-      new DefaultSelect(), new DefaultUndo(), new DefaultRedo(), 
-      { spacer: 20 },
-      selectedButton, new DefaultErase(), new DefaultFill(), 
-      { spacer: 15 },
-      new DefaultShift(), new DefaultFlip(), new DefaultRotate(),
-      { spacer: 15 },
-      new DefaultZoomIn(), new DefaultZoomOut(),
-      { spacer: 15 },
-      new DefaultOnionSkin()
-    );
-
-    // add organizer buttons
-    this.addOrganizerButtons(new DefaultAddFrame(), new DefaultCopy(), new DefaultDelete(),
-      { spacer: 10 },
-      new DefaultGroupFrames());
-
-    this.enableButton(selectedButton);
-  }
 
   /**
    * Add a set of plugins to the SpriteEditor
