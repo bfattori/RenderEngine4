@@ -186,7 +186,8 @@ export default class Organizer {
         this.addTrackItem(item.type, FrameGroup.fromSaveState(item, this), false);
       }
     });
-    this.#track[0].selected = true;
+    if (this.trackLength > 0)
+      this.#track[0].selected = true;
   }
 
   /**

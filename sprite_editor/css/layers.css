@@ -9,7 +9,7 @@
   min-width: 220px;
   cursor: pointer;
   font-size: 12px;  
-  height: 335px;
+  height: 535px;
   overflow-y: auto;
 }
 
@@ -56,3 +56,6 @@ img.swatch {
   color: #a4b0be;
 }
 
+input[type=range].layer-slider {
+  width: 120px;
+}

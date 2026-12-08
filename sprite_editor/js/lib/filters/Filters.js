@@ -162,6 +162,27 @@ export default class Filters {
               el.step = input.stepSize || 0.01;
             else
               el.step = input.stepSize || 1;
+            
+            if (input.low || input.high) {
+              const temp = document.createElement('div');
+              temp.classList.add('labeled-slider');
+              temp.appendChild(el);
+              el = temp;
+
+              if (input.low) {
+                const prefix = document.createElement('div');
+                prefix.classList.add('slider-prefix');
+                prefix.textContent = input.low;
+                el.appendChild(prefix);
+              }
+
+              if (input.high) {
+                const suffix = document.createElement('div');
+                suffix.classList.add('slider-suffix');
+                suffix.textContent = input.high;
+                el.appendChild(suffix);
+              }
+            }
             break;
           case Filtering.INPUTS.text:
             el.maxLength = input.len || 10;

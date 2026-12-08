@@ -9,10 +9,11 @@
 
 #colors-palette {
   height: 657px;
+  width: 382px;
 }
 
 div.row.colors {
-  height: 200px;  
+  height: 100px;  
 }
 
 #previous-colors {
@@ -53,7 +54,7 @@ input[type=range].alpha-slider {
 }
 
 .row.filters {
-  height: 300px;
+  height: 195px;
 }
 
 #editor-filters.visible {
@@ -63,19 +64,17 @@ input[type=range].alpha-slider {
 }
 
 #editor-filters label {
-  display: flex;
+  display: inline-block;
   padding-top: 5px;
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: #c5c5cc;
   margin: 0 0 -6px;
-  font-weight: bold;  
 }
 
 #editor-filters label span {
   color: #b1b1f8;
-  font-weight: normal;
 }
 
 #editor-filters label input[type=range] {
@@ -103,7 +102,7 @@ input[type=range].alpha-slider {
 #filter-inputs {
   display: block;
   width: 370px;
-  height: 130px;
+  height: 150px;
   border: 1px solid #3c3c46;
   margin: 10px 0;
   padding: 5px;
@@ -115,7 +114,7 @@ input[type=range].alpha-slider {
 }
 
 #apply-filter.visible {
-  display: block;
+  display: inline-block;
 }
 
 #tool-inputs {
@@ -125,6 +124,66 @@ input[type=range].alpha-slider {
 #tool-inputs.visible {
   display: block;
   margin-bottom: 10px;
+}
+
+#tool-inputs div {
+  margin-top: 5px;
+}
+
+#tool-inputs div.labeled-slider {
+  position: relative;
+  display: inline-block;
+}
+
+#tool-inputs div.labeled-slider div.slider-prefix {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  font-size: 8px;
+  margin-left: 4px;
+}
+
+#tool-inputs div.labeled-slider div.slider-suffix {
+  position: absolute;
+  top: 12px;
+  right: 0;
+  font-size: 8px;
+  margin-right: 4px;
+}
+
+#tool-inputs span.slider-val {
+  display: inline-block;
+  border: 1px solid #b1b1f8;
+  font-size: 10px;
+  background: #000;
+  color: #fff;
+  padding: 3px 3px 3px 0;
+  margin-left: 5px;
+  min-width: 40px;
+  text-align: center;
+}
+
+
+/* ------- grid options ---------- */
+.row.grid-opts {
+  height: 125px;
+  display: block;
+}
+
+.row.grid-opts div {
+  margin-bottom: 8px;
+}
+
+.row.grid-opts label {
+  padding-top: 4px;
+}
+
+.row.grid-opts button {
+  display: inline-block;
+}
+
+#grid-apply-size {
+  margin-left: 10px;  
 }
 
 /* ------- tool options ---------- */

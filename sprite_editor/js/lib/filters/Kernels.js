@@ -334,7 +334,7 @@ const FilterKernels = {
 const FilterTools = {
   "Brightness": {
     inputs: [
-      {type:Filtering.INPUTS.slider, val:1, min:0, max:2, decimal:true, name:"Brightness", var:"amt"}
+      {type:Filtering.INPUTS.slider, val:1, min:0, max:2, decimal:true, name:"Brightness", var:"amt", low: "Darker", high: "Brighter"}
     ],
     filter: ({amt}) => {
       if (amt === 0) {
@@ -348,7 +348,7 @@ const FilterTools = {
   },
   "Contrast": {
     inputs: [{
-      type:Filtering.INPUTS.slider, val:1, min:0, max:2, decimal:true, name:"Contrast", var:"amt"
+      type:Filtering.INPUTS.slider, val:1, min:0, max:2, decimal:true, name:"Contrast", var:"amt", low: "Less", high: "More"
     }],
     filter: ({amt}) => { 
       return [amt, 0, 0, (1 - amt) * 0.5, 0, 
@@ -359,7 +359,7 @@ const FilterTools = {
   },
   "Tint": {
     inputs: [{
-      type:Filtering.INPUTS.slider, val:0, min:-50, max:50, name:"Tint", var:"tint"
+      type:Filtering.INPUTS.slider, val:0, min:-50, max:50, name:"Tint", var:"tint", low: "Green", high: "Red"
     }],
     filter: ({tint}) => {
       const shift = tint * 0.005;
@@ -368,7 +368,7 @@ const FilterTools = {
   },
   "Saturation": {
     inputs: [{
-      type:Filtering.INPUTS.slider, val:1, min:0, max:2, decimal:true, name:"Saturation", var:"sat"
+      type:Filtering.INPUTS.slider, val:1, min:0, max:2, decimal:true, name:"Saturation", var:"sat", low: "Grayscale", high: "Vibrant"
     }],
     filter: ({sat}) => {
       const rC = 0.2126, gC = 0.7152, bC = 0.0722;
@@ -381,7 +381,7 @@ const FilterTools = {
   },
   "Darken & Lighten": {
     inputs: [{
-      type:Filtering.INPUTS.slider, val:0, min:-1, max:1, decimal:true, name:"Amount", var:"amt"
+      type:Filtering.INPUTS.slider, val:0, min:-1, max:1, decimal:true, name:"Amount", var:"amt", low: "Darken", high: "Lighten"
     }],
     filter: ({amt}) => {
       if (amt < 0)
@@ -427,7 +427,7 @@ const FilterTools = {
   },
   "Color Temperature": {
     inputs: [{
-      type:Filtering.INPUTS.slider, val:0, min:-50, max:50, name:"Warmth", var:"temp"
+      type:Filtering.INPUTS.slider, val:0, min:-50, max:50, name:"Warmth", var:"temp", low: "Cooler", high: "Warmer"
     }],
     filter: ({temp}) => {
       temp = Math.max(-50, Math.min(50, temp));

@@ -470,21 +470,24 @@ export default class Grid {
     // }
 
     // Grid lines.
-    ctx.save();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let x = 0; x <= this.#cellsX; x++) {
-      const px = Math.round(x * this.#cellSizeX) + 0.5;
-      ctx.moveTo(px, 0);
-      ctx.lineTo(px, this.#gridHeight);
+    if (this.editor.getSetting('showGridLines')) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = 0; x <= this.#cellsX; x++) {
+        const px = Math.round(x * this.#cellSizeX) + 0.5;
+        ctx.moveTo(px, 0);
+        ctx.lineTo(px, this.#gridHeight);
+      }
+      for (let y = 0; y <= this.#cellsY; y++) {
+        const py = Math.round(y * this.#cellSizeY) + 0.5;
+        ctx.moveTo(0, py);
+        ctx.lineTo(this.#gridWidth, py);
+      }
+      ctx.stroke();
     }
-    for (let y = 0; y <= this.#cellsY; y++) {
-      const py = Math.round(y * this.#cellSizeY) + 0.5;
-      ctx.moveTo(0, py);
-      ctx.lineTo(this.#gridWidth, py);
-    }
-    ctx.stroke();
+
 
     // Hover highlight: a high-contrast double outline.
     if (this.#hoverX !== null) {

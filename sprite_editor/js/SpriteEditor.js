@@ -23,7 +23,11 @@ export default class SpriteEditor {
   #editingText = false;
   #actionHandlers = new Map();
 
-  #settings = {};
+  #settings = {
+    showGridLines: true,
+    gridX: 32,
+    gridY: 32
+  };
   #fileSystem;
 
   #previousColors = [];
@@ -133,17 +137,22 @@ export default class SpriteEditor {
   async restoreWorkspace() {
     try {
       const workspace = await this.#fileSystem.loadWorkspace();
+      this.settings = {...this.#settings, ...workspace.settings};
+      this.#initSettings();
 
-      //if (workspace.settings.restoreWorkspace) {
-        this.settings = workspace.settings;
-        this.#grid.contentArray = workspace.gridContent;
-        this.#organizer.fromWorkspace(workspace.frameOrganizer);
-        this.paletteColors = workspace.palette || [];
-      //}
+      this.#grid.contentArray = workspace.gridContent;
+      this.#organizer.fromWorkspace(workspace.frameOrganizer);
+      this.paletteColors = workspace.palette || [];
     } catch (ex) {
       console.info('No workspace saved', ex);
     }
 
+  }
+
+  #initSettings() {
+    document.getElementById('grid-lines').checked = this.getSetting('showGridLines');
+    document.getElementById('grid-size-x').value = this.getSetting('gridX');
+    document.getElementById('grid-size-y').value = this.getSetting('gridY');
   }
 
   /**
@@ -199,7 +208,7 @@ export default class SpriteEditor {
   }
 
   getSaveState() {
-    return this.settings;
+    return this.#settings;
   }
 
   /**
@@ -379,13 +388,13 @@ export default class SpriteEditor {
     const tabHeaders = label.parentElement;
     const tabs = tabHeaders.parentElement;
     
-    const visTabs = tabs.querySelectorAll('div.tab.visible');
+    const visTabs = tabs.querySelectorAll(':scope > div.tab.visible');
     visTabs.forEach(visTab => {
-      if (tabs === tab) {
+      if (visTab.parentElement === tabs) {
         visTab.classList.remove('visible');
       }
     });
-    const selectedLabel = tabHeaders.querySelector('label.selected');
+    const selectedLabel = tabs.querySelector('.tab-headers > label.selected');
     selectedLabel.classList.remove('selected');
 
     label.classList.add('selected');
@@ -409,14 +418,24 @@ export default class SpriteEditor {
     bgInput.addEventListener('change', () => { this.#setBackgroundColor(bgInput.value, bgAlpha.value); bgInput.title = bgInput.value; });
 
     // ---- grid size ----
-    // const cellsInput = document.getElementById('cells');
-    // document.getElementById('applyCells').addEventListener('click', () => {
-    //   const n = parseInt(cellsInput.value, 10);
-    //   if (n >= 1) {
-    //     this.#grid.setCells(n, n);
-    //     this.refreshPreview();
-    //   }
-    // });
+    const cellsXInput = document.getElementById('grid-size-x');
+    const cellsYInput = document.getElementById('grid-size-y');
+    document.getElementById('grid-apply-size').addEventListener('click', () => {
+      if (window.confirm('Apply grid size?  This will clear the current Workspace!')) {
+        const x = parseInt(cellsXInput.value, 10);
+        const y = parseInt(cellsYInput.value, 10);
+        if (x >= 1 && y >= 1) {
+          this.#grid.setCells(x, y);
+          this.refreshPreview();
+        }
+      }
+    });
+
+    // ---- grid lines ----
+    document.getElementById('grid-lines').addEventListener('click', (e) => {
+      this.saveSetting('showGridLines', e.target.checked);
+      this.grid.draw();
+    });
 
     // ---- load sprite ----
     document.getElementById('load').addEventListener('change', (e) => { this.#loadSprite(e); });

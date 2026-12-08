@@ -172,7 +172,7 @@ export default class Frame extends TrackItem {
     if (this.group) {
       const fNum = document.createElement("div");
       fNum.classList.add('frame-number');
-      fNum.textContent = this.trackIndex;
+      fNum.textContent = this.trackIndex + 1;
       container.appendChild(fNum);
     }
   }

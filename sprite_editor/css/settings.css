@@ -21,8 +21,13 @@
 
 .row.settings label {
   font-size: 11px;
+  display: flex;
 }
 
 .row.settings button {
   font-size: 12px;
+}
+
+#s-autosaveInterval {
+  width: 30px;
 }

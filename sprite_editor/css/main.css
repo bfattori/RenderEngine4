@@ -10,7 +10,7 @@ body {
 #sprite-editor,
 #sprite-sheet,
 #settings {
-   max-width: 1120px;
+   width: 1120px;
 }
 div.notice {   
   position: fixed;
@@ -52,7 +52,7 @@ canvas#editor {
 .row { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
 .row.two-column { display: grid; grid-template-columns: 100px 100px; gap: 10px; }
 
-label { font-size: 13px; color: #c9c9d4; display: flex; align-items: center; gap: 6px; }
+label { font-size: 13px; color: #c9c9d4; align-items: center; gap: 6px; }
 input[type="color"] { width: 34px; height: 26px; border: none; padding: 0; background: none; cursor: pointer; }
 input[type="number"] { width: 64px; }
 button {
@@ -81,11 +81,24 @@ button.warning:hover { background: #a30000;}
 }
 
 .section-title { 
-  font-size: 11px; 
+  font-size: 13px; 
   text-transform: uppercase; 
   letter-spacing: 0.08em; 
   color: #77778a; 
   margin: 6px 0 -6px; 
+}
+
+.section-title.sub {
+  font-size: 11px;
+  margin-left: 10px;
+  margin-bottom: 4px;
+  margin-top: 6px;
+}
+
+#primary-view {
+  display: grid;
+  place-items: center;
+  margin: 0; /* Removes default body margin to prevent scrollbars */
 }
 
 #grid-view {
@@ -235,18 +248,17 @@ div.spacer {
   display: inline-flex;
 }
 
-div.spacer.width-5 {
-  width: 5px;
-}
+div.spacer.width-5 { width: 5px; }
+div.spacer.width-10 { width: 10px; }
+div.spacer.width-15 { width: 15px; }
+div.spacer.width-20 { width: 20px; }
 
-div.spacer.width-10 {
-  width: 10px;
-}
+.m-left-5 { margin-left: 5px; }
+.m-left-10 { margin-left: 10px; }
+.m-left-15 { margin-left: 15px; }
+.m-left-20 { margin-left: 20px; }
 
-div.spacer.width-15 {
-  width: 15px;
-}
-
-div.spacer.width-20 {
-  width: 20px;
-}
+.m-right-5 { margin-right: 5px; }
+.m-right-10 { margin-right: 10px; }
+.m-right-15 { margin-right: 15px; }
+.m-right-20 { margin-right: 20px; }

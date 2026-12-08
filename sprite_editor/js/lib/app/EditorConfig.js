@@ -1,6 +1,6 @@
 
 export default class EditorConfig {
-  static AUTOSAVE_INTERVAL = 5000;
+  static AUTOSAVE_INTERVAL = 5; // seconds
   
   #settingsEl = null;
   #editor = null;
@@ -61,7 +61,7 @@ export default class EditorConfig {
         }
 
         if (this.#doAutosave)
-          setTimeout(async () => await this.saveWorkspace(), this.#autoSaveInterval);
+          setTimeout(async () => await this.saveWorkspace(), (this.#autoSaveInterval * 1000));
 
         res(main.result); 
         this.#init = false;
@@ -95,7 +95,7 @@ export default class EditorConfig {
   async saveWorkspace() {
     const data = this.#getWorkspace();
     if (this.#doAutosave)
-      setTimeout(async () => await this.saveWorkspace(), this.#autoSaveInterval);
+      setTimeout(async () => await this.saveWorkspace(), (this.#autoSaveInterval * 1000));
 
     return new Promise((res, rej) => {
       const transaction = this.#getTransaction('readwrite');
@@ -128,19 +128,16 @@ export default class EditorConfig {
             $this.doSettings(name)();
         });
       else {
-        // const evtName = 'change';
-        // if (['checkbox'].includes(input.type))
-        //   evtName = 'click';
-        // }
-
         // inputs can either trigger a method or save the value by name to the workspace settings
         input.addEventListener('change', (e) => {
           if (!$this.isInitializing) {
             const fn = $this.doSettings(name);
             if (fn)
-              fn();
-            else
+              fn(e.target);
+            else {
               $this.spriteEditor.saveSetting(name, ['checkbox'].includes(e.target.type) ? e.target.checked : e.target.value);
+              $this.saveWorkspace();
+            }
           }
         });
       }
@@ -167,7 +164,11 @@ export default class EditorConfig {
           const e = new MouseEvent('click', { bubbles: true });
           document.getElementById("load-workspace").dispatchEvent(e);
         };
-      case 'resetWorkspace': return () => {};
+      case 'resetWorkspace': return () => {
+        if (window.confirm('Do you want to reset the Workspace? This action cannot be undone.'))
+          if (window.confirm('One last time - are you absolutely sure?'))
+            this.resetWorkspace();
+      };
     }
     return false;
   }
@@ -198,5 +199,15 @@ export default class EditorConfig {
           input.value = settings[key];
       }
     });
+  }
+
+  resetWorkspace() {
+    const grid = this.spriteEditor.grid;
+    const org = this.spriteEditor.organizer;
+
+    org.track.length = 0;
+    org.update();
+    grid.clear();
+    this.saveWorkspace();
   }
 }

@@ -26,165 +26,181 @@
   </script>
 </head>
 <body>
-  <div id="main-tabs" class="tabs">
-    <div class="tab-headers">
-      <label for="sprite-editor" class="selected">Sprite Editor</label>
-      <label for="sprite-sheet">Sprite Sheet</label>
-      <label for="settings">Settings</label>
-    </div>
-    <div id="sprite-editor" class="tab visible">
-      <div class="hidden">
-        <input type="file" id="load" accept="image/*" />
+  <div id="primary-view">
+    <div id="main-tabs" class="tabs">
+      <div class="tab-headers">
+        <label for="sprite-editor" class="selected">Sprite Editor</label>
+        <label for="sprite-sheet">Sprite Sheet</label>
+        <label for="settings">Settings</label>
       </div>
-      <div class="layout">
-        <div id="editor-area">
-          <div id="editor-toolbar"></div>
-          <div id="grid-view">
-            <canvas id="editor" width="512" height="512"></canvas>
-            <canvas id="scratch" class="hidden" width="32" height="32"></canvas>
-          </div>
-          
-          <div id="editor-tabs">
-            <div id="frame-organizer" class="panel">
-              <div id="organizer-toolbar"></div>
-              
-              <div id="workspace-organizer">
-                <div id="frames">
-                  <div class="scroller">
-                    <div class="frame"></div>
-                  </div>
-                </div>
-              </div>
-              
-              <div class="organizer-status-bar">
-                <div id="org-options">
-                  <input type="checkbox" name="orgFrames" checked value="frames">&nbsp;Show Frames
-                  <input type="checkbox" name="orgGroups" checked value="groups">&nbsp;Show States
-                  <input type="checkbox" name="orgGroupBy" value="groupBy">&nbsp;Group by Type
-                  <input type="checkbox" name="orgGFirst" checked value="gFirst" disabled>&nbsp;States First
-                </div>
-                <label id="frame-number">Track index: 1</label>
-              </div>
-            </div>
-          </div>
+      <div id="sprite-editor" class="tab visible">
+        <div class="hidden">
+          <input type="file" id="load" accept="image/*" />
         </div>
-
-        <div class="panel">
-          <div id="properties-tabs" class="tabs">
-            <div class="tab-headers">
-              <label for="layers-preview" class="selected">Layers &amp; Preview</label>
-              <label for="colors-palette">Colors &amp; Palette</label>
-              <label for="tools-filters">Tools &amp; Filters</label>
+        <div class="layout">
+          <div id="editor-area">
+            <div id="editor-toolbar"></div>
+            <div id="grid-view">
+              <canvas id="editor" width="512" height="512"></canvas>
+              <canvas id="scratch" class="hidden" width="32" height="32"></canvas>
             </div>
-
-            <!-- Layers & Preview Tab -->
-            <div id="layers-preview" class="tab visible">
-              
-              <!-- Layers -->
-              <div class="layer-toolbar">
-                <button id="add-layer" class="icon-btn small">
-                  <img src="/sprite_editor/img/icons/add-layer.png" width="18" height="18" title="Add Layer">
-                </button>
-                <button id="remove-layer" class="icon-btn small">
-                  <img src="/sprite_editor/img/icons/delete-layer.png" width="18" height="18" title="Remove Layer">
-                </button>
-              </div>
-              <div id="layer-select" class="layer-picker">
-
-              </div>
             
-              <!-- Sprite Preview-->
-              <div class="row two-column">
-                <div id="preview-sizes">
-                  <button id="size-256">256</button>
-                  <button id="size-128">128</button>
-                  <button id="size-64">64</button>
-                  <button id="size-32">32</button>
-                </div>
-                <canvas id="preview" width="16" height="16" class="bg-checkerboard-32"></canvas>
-              </div>
-            </div>
-
-            <!-- Colors & Palette Tab -->
-            <div id="colors-palette" class="tab">
-
-              <!-- Colors -->
-              <div class="section-title">Colors</div>
-              <div class="row colors">
-                <label>Foreground <input type="color" id="fg" value="#ffffff" alpha/>
-                  <input type="range" id="fg-alpha" min="0" max="1" step="0.01" value="1.0" class="alpha-slider">
-                </label>
-                <label>Background <input type="color" id="bg" value="#000000" alpha/>
-                  <input type="range" id="bg-alpha" min="0" max="1" step="0.01" value="0.0" class="alpha-slider">
-                </label>
-              </div>
-
-              <!-- Color Palette -->
-              <div class="section-title">Palette</div>
-              <div id="previous-colors" class="row"></div>
-            </div>
-
-            <!-- Filters & Tools Tab -->
-            <div id="tools-filters" class="tab">
-
-              <!-- Filter Options -->
-              <div class="section-title">Filters</div>
-              <div class="row filters">
-                <div id="editor-filters">
-                  <div class="filter-selection">
-                    <label for="filter-list">Filter: <select id="filter-list"></select>
-                    <button id="apply-filter" class="primary visible">Apply</button></label>
-                  </div>
-                  <div class="filter-premult">
-                    <label for="filter-premult">Pre-multiply alpha: <input type="checkbox" id="filter-premult" checked/></select>
-                  </div>
-                  <div id="filter-inputs">
-                    <div id="tool-inputs">
+            <div id="editor-tabs">
+              <div id="frame-organizer" class="panel">
+                <div id="organizer-toolbar"></div>
+                
+                <div id="workspace-organizer">
+                  <div id="frames">
+                    <div class="scroller">
+                      <div class="frame"></div>
                     </div>
                   </div>
                 </div>
+                
+                <div class="organizer-status-bar">
+                  <div id="org-options">
+                    <input type="checkbox" name="orgFrames" checked value="frames">&nbsp;Show Frames
+                    <input type="checkbox" name="orgGroups" checked value="groups">&nbsp;Show States
+                    <input type="checkbox" name="orgGroupBy" value="groupBy">&nbsp;Group by Type
+                    <input type="checkbox" name="orgGFirst" checked value="gFirst" disabled>&nbsp;States First
+                  </div>
+                  <label id="frame-number">Track index: 1</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div id="properties-tabs" class="tabs">
+              <div class="tab-headers">
+                <label for="layers-preview" class="selected">Colors &amp; Preview</label>
+                <label for="colors-palette">Layers</label>
+                <label for="tools-filters">Tools &amp; Filters</label>
               </div>
 
-              <!-- Tool Options -->
-              <div class="section-title">Tool Options</div>
-              <div id="toolOptsContainer" class="row tool-opts">
+              <!-- Layers & Preview Tab -->
+              <div id="layers-preview" class="tab visible">
+
+                <!-- Colors -->
+                <div class="section-title">Colors</div>
+                <div class="row colors">
+                  <label>Foreground <input type="color" id="fg" value="#ffffff" alpha/>
+                    <input type="range" id="fg-alpha" min="0" max="1" step="0.01" value="1.0" class="alpha-slider">
+                  </label>
+                  <label>Background <input type="color" id="bg" value="#000000" alpha/>
+                    <input type="range" id="bg-alpha" min="0" max="1" step="0.01" value="0.0" class="alpha-slider">
+                  </label>
+                </div>
+              
+                <!-- Sprite Preview-->
+                <div class="section-title">Preview</div>
+                <div class="row two-column">
+                  <div id="preview-sizes">
+                    <button id="size-32">32</button>
+                    <button id="size-64">64</button>
+                    <button id="size-128">128</button>
+                    <button id="size-256">256</button>
+                  </div>
+                  <canvas id="preview" width="16" height="16" class="bg-checkerboard-32"></canvas>
+                </div>
+
+                <!-- Color Palette -->
+                <div class="section-title">Palette</div>
+                <div id="previous-colors" class="row"></div>
+
+              </div>
+
+              <!-- Colors & Palette Tab -->
+              <div id="colors-palette" class="tab">
+
+                <!-- Layers -->
+                <div class="layer-toolbar">
+                  <button id="add-layer" class="icon-btn small">
+                    <img src="/sprite_editor/img/icons/add-layer.png" width="18" height="18" title="Add Layer">
+                  </button>
+                  <button id="remove-layer" class="icon-btn small">
+                    <img src="/sprite_editor/img/icons/delete-layer.png" width="18" height="18" title="Remove Layer">
+                  </button>
+                  <label for="layer-trans-amt" class="m-left-20">Transparency: <input type="range" id="layer-trans-amt" min="0" max="100" step="1" value="100" class="layer-slider">
+                </div>
+                <div id="layer-select" class="layer-picker">
+
+                </div>
+              </div>
+
+              <!-- Filters & Tools Tab -->
+              <div id="tools-filters" class="tab">
+
+                <!-- Filter Options -->
+                <div class="section-title">Filters</div>
+                <div class="row filters">
+                  <div id="editor-filters">
+                    <div class="filter-selection">
+                      <label for="filter-list">Filter: <select id="filter-list"></select>
+                      <button id="apply-filter" class="secondary visible m-left-5">Apply</button> 
+                      <label for="filter-premult"><input type="checkbox" id="filter-premult"/> Pre-multiply </select>
+                    </div>
+                    <div id="filter-inputs">
+                      <div id="tool-inputs">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Tool Options -->
+                <div class="section-title">Tool Options</div>
+                <div id="toolOptsContainer" class="row tool-opts">
+                </div>
+
+                <!-- Grid Options -->
+                <div class="section-title">Grid Options</div>
+                <div class="row grid-opts">
+                  <div>
+                    <label for="grid-size-x">Width: <input type="number" id="grid-size-x" value="32"/></label>
+                    <label for="grid-size-y">Height: <input type="number" id="grid-size-y" value="32"/></label>
+                    <button id="grid-apply-size" class="warning visible">Reset Grid</button>
+                  </div>
+                  <div>
+                    <label for="grid-lines">Show grid lines <input type="checkbox" id="grid-lines" checked/></label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div id="color-callout">hover: &mdash;</div>
+          </div>
+        </div>
+      </div>
+      <div id="sprite-sheet" class="tab">
+        <div class="layout">
+          <div class="row">
+            <button id="export-sheet">Export Sprite Sheet</button>
+          </div>
+          <div id="sheet-preview" class="row"></div>
+        </div>
+      </div>
+      <div id="settings" class="tab">
+        <div class="hidden">
+          <input type="file" id="load-workspace" accept="application/*" />
+        </div>
+        <div class="layout">
+          <div class="row settings">
+            <div class="option">
+              <div class="section-title">Workspace</div>
+              <label for="s-autosave"><input id="s-autosave" name="s-autosave" type="checkbox" checked>Auto-save Workspace</label>
+              <label for="s-autosaveInterval">Interval <input id="s-autosaveInterval" name="s-autosaveInterval" type="input" value="5"> (seconds)</label>
+              <div class="option workspace">
+                <button id="s-exportWorkspace" name="s-exportWorkspace">Export Workspace</button>
+                <button id="s-importWorkspace" name="s-importWorkspace">Import Workspace</button>
+                <div class="spacer width-20"></div>
+                <button id="s-resetWorkspace" name="s-resetWorkspace" class="warning">Reset Workspace</button>
               </div>
             </div>
           </div>
-          <div id="color-callout">hover: &mdash;</div>
+          <div id="sprite-list" class="row"></div>
         </div>
       </div>
     </div>
-    <div id="sprite-sheet" class="tab">
-      <div class="layout">
-        <div class="row">
-          <button id="export-sheet">Export Sprite Sheet</button>
-        </div>
-        <div id="sheet-preview" class="row"></div>
-      </div>
-    </div>
-    <div id="settings" class="tab">
-      <div class="hidden">
-        <input type="file" id="load-workspace" accept="application/*" />
-      </div>
-      <div class="layout">
-        <div class="row settings">
-          <div class="option">
-            <div class="section-title">Workspace</div>
-            <label for="s-autosave"><input id="s-autosave" name="s-autosave" type="checkbox" checked>Auto-save Workspace</label>
-            <label for="s-autosaveInterval">Interval <input id="s-autosaveInterval" name="s-autosaveInterval" type="input" value="5000" size="10"> (seconds)</label>
-            <div class="option workspace">
-              <button id="s-exportWorkspace" name="s-exportWorkspace">Export Workspace</button>
-              <button id="s-importWorkspace" name="s-importWorkspace">Import Workspace</button>
-              <div class="spacer width-20"></div>
-              <button id="s-resetWorkspace" name="s-resetWorkspace" class="warning">Reset Workspace (cannot undo)</button>
-            </div>
-          </div>
-        </div>
-        <div id="sprite-list" class="row"></div>
-      </div>
-    </div>
+    <div class="notice">&copy;2026 - Brett Fattori, All rights reserved. Licensed with the GNU General Public License v3.0 or Later (GPL-3.0)</div>
   </div>
-  <div class="notice">&copy;2026 - Brett Fattori, All rights reserved. Licensed with the GNU General Public License v3.0 or Later (GPL-3.0)</div>       
 </body>
 </html>

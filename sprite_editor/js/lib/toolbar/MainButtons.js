@@ -25,6 +25,12 @@ class DefaultPaint extends DefaultToolbarButton {
   get toolOptions() {
     const toolOpts = super.toolOptions;
     
+    // brush size
+    const dirEl = document.createElement('div');
+    dirEl.classList.add('section-title','sub');
+    dirEl.textContent = 'Brush Size';
+    toolOpts.appendChild(dirEl);
+
     // add paintbrush types and sizes
     ['1','2','3','4'].forEach(n => {
       const d = document.createElement('img');
@@ -139,6 +145,12 @@ class DefaultErase extends DefaultToolbarButton {
   get toolOptions() {
     const toolOpts = super.toolOptions;
     
+    // brush size
+    const dirEl = document.createElement('div');
+    dirEl.classList.add('section-title','sub');
+    dirEl.textContent = 'Eraser Size';
+    toolOpts.appendChild(dirEl);
+
     // add paintbrush types and sizes
     ['1','2','3','4'].forEach(n => {
       const d = document.createElement('img');
@@ -455,11 +467,11 @@ class DefaultShift extends DefaultToolbarButton {
   get toolOptions() {
     const toolOpts = super.toolOptions;
 
-    const b = document.createElement('button');
-    b.classList.add('primary');
-    b.textContent = 'Shift';
-    b.addEventListener('click', () => { this.#doShift(); });
-    toolOpts.appendChild(b);
+    // shift directions
+    const dirEl = document.createElement('div');
+    dirEl.classList.add('section-title','sub');
+    dirEl.textContent = 'Direction';
+    toolOpts.appendChild(dirEl);
 
     // add shift directions
     ['Left','Right','Up','Down'].forEach(n => {
@@ -483,6 +495,12 @@ class DefaultShift extends DefaultToolbarButton {
       });
 
     });
+
+    const b = document.createElement('button');
+    b.classList.add('secondary','m-left-15');
+    b.textContent = 'Shift';
+    b.addEventListener('click', () => { this.#doShift(); });
+    toolOpts.appendChild(b);
 
     return toolOpts;
   }
@@ -594,11 +612,11 @@ class DefaultFlip extends DefaultToolbarButton {
   get toolOptions() {
     const toolOpts = super.toolOptions;
 
-    const b = document.createElement('button');
-    b.classList.add('primary');
-    b.textContent = 'Mirror';
-    b.addEventListener('click', () => { this.#doFlip(); });
-    toolOpts.appendChild(b);
+    // flip axis
+    const dirEl = document.createElement('div');
+    dirEl.classList.add('section-title','sub');
+    dirEl.textContent = 'Around Axis';
+    toolOpts.appendChild(dirEl);
 
     // add shift directions
     ['Horizontal','Vertical'].forEach(n => {
@@ -620,12 +638,15 @@ class DefaultFlip extends DefaultToolbarButton {
       d.addEventListener('click', () => {
         this.setDirection(n);
       });
-
-
     });
 
-    return toolOpts;
-  }  
+    const b = document.createElement('button');
+    b.classList.add('secondary', 'm-left-15');
+    b.textContent = 'Mirror';
+    b.addEventListener('click', () => { this.#doFlip(); });
+      toolOpts.appendChild(b);
+      return toolOpts;
+    }  
 
   activate(editor, bar) {
     super.activate(editor, bar);
@@ -695,7 +716,7 @@ class DefaultFlip extends DefaultToolbarButton {
 
 class DefaultSaveSprite extends DefaultToolbarButton {
   constructor() {
-    super('SaveSprite', 'Save the frame');
+    super('SaveSprite', 'Save the frame to a file');
   }
   
   get icon() {
@@ -727,7 +748,7 @@ class DefaultSaveSprite extends DefaultToolbarButton {
 
 class DefaultLoadSprite extends DefaultToolbarButton {
   constructor() {
-    super('LoadSprite', 'Load a frame');
+    super('LoadSprite', 'Load frame from a file');
   }
   
   get icon() {
@@ -1107,7 +1128,7 @@ class DefaultRotate extends DefaultToolbarButton {
   #scratchCtx = null;
 
   constructor() {
-    super('FreeRotate', 'Free rotate pixels in the frame');
+    super('RotatePixels', 'Rotate pixels in the frame');
   }
   
   get icon() {
@@ -1125,7 +1146,7 @@ class DefaultRotate extends DefaultToolbarButton {
     
     // fixed rotation directions
     const fixedDirEl = document.createElement('div');
-    fixedDirEl.classList.add('section-title');
+    fixedDirEl.classList.add('section-title','sub');
     fixedDirEl.textContent = 'Fixed Rotation';
     toolOpts.appendChild(fixedDirEl);
 
@@ -1152,13 +1173,13 @@ class DefaultRotate extends DefaultToolbarButton {
     });
 
     const b = document.createElement('button');
-    b.classList.add('primary');
+    b.classList.add('secondary', 'm-left-15');
     b.textContent = 'Rotate';
     b.addEventListener('click', () => { this.#doFixedRotatation(); });
     toolOpts.appendChild(b);
 
     const freeOptsEl = document.createElement('div');
-    freeOptsEl.classList.add('section-title');
+    freeOptsEl.classList.add('section-title','sub');
     freeOptsEl.textContent = 'Free Rotation';
     toolOpts.appendChild(freeOptsEl);
 
