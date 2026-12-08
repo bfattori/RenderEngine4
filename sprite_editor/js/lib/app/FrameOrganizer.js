@@ -63,7 +63,7 @@ class TrackItem {
   getSaveState() {
     return {
       type: this.type,
-      trackIndec: this.trackIndex
+      trackIndex: this.trackIndex
     };
   }
 
@@ -115,7 +115,7 @@ class Frame extends TrackItem {
   }
 
   static fromSaveState(frame, scrubber) {
-    const imgData = frame.imageData !== null ? new ImageData(new Uint8ClampedArray(frame.imageData), frame.width, frame.height) : null;
+    const imgData = frame.imageData ? new ImageData(new Uint8ClampedArray(frame.imageData), frame.width, frame.height) : null;
     return new Frame(scrubber, frame.trackIndex, frame.width, frame.height, imgData);
   }
 
@@ -195,7 +195,7 @@ class Frame extends TrackItem {
         this.group.selected = e;
       else
         this.setSelected(e.shiftKey);
-    else
+    else if (this.element)
       this.element.classList.remove('selected');
   }
 
@@ -275,7 +275,7 @@ class FrameGroup extends TrackItem {
   }
 
   static from(group, index = 0) {
-    const newFrames = group.frames.map(frame => FrameFrom(frame));
+    const newFrames = group.frames.map(frame => Frame.from(frame));
     const newGroup = new FrameGroup(group.scrubber, group.name, index, newFrames);
     newGroup.easing = group.easing;
     newGroup.groupFPS = group.groupFPS;
@@ -283,7 +283,7 @@ class FrameGroup extends TrackItem {
   }
 
   static fromSaveState(group, scrubber) {
-    const frames = group.frames.map(frame => Frame.fromSaveState(scrubber, frame));
+    const frames = group.frames.map(frame => Frame.fromSaveState(frame, scrubber));
     const newGroup = new FrameGroup(scrubber, group.name, group.trackIndex, frames);
     newGroup.fps = group.groupFPS;
     newGroup.easing = group.easing;

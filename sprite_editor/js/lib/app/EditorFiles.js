@@ -43,7 +43,10 @@ export default class EditorFiles {
   async loadWorkspace() {
     return new Promise((res, rej) => {
       const main = this.#getTransaction('readonly').get('main');
-      main.onsuccess = () => res(main.result);
+      main.onsuccess = () => { 
+        console.log('Workspace restored from storage'); 
+        res(main.result); 
+      }
       main.onerror = (e) => rej(e);
     });
   }
@@ -71,8 +74,14 @@ export default class EditorFiles {
     return new Promise((res, rej) => {
       const transaction = this.#getTransaction('readwrite');
       const result = transaction.put(data);
-      result.onsuccess = (e) => { console.info('workspace saved!'); res(e); };
-      result.onerror = (e) => { console.error('error saving workspace!'); rej(e); };
+      result.onsuccess = (e) => { 
+        //console.info('workspace saved!'); 
+        res(e); 
+      };
+      result.onerror = (e) => { 
+        //console.error('error saving workspace!'); 
+        rej(e); 
+      };
     });
   }
 }

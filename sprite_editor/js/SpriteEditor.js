@@ -116,7 +116,7 @@ export default class SpriteEditor {
         this.settings = workspace.settings;
       //}
     } catch (ex) {
-      console.info('No workspace saved');
+      console.info('No workspace saved', ex);
     }
 
   }
