@@ -214,8 +214,8 @@ export default class DefaultToolbarButton {
       };
     });
 
-    editor.addHandler(this, 'loadSettings', settings => this.#loadSettings(settings));
-    editor.addHandler(this, 'saveSettings', () => { this.#saveSettings(); })
+    editor.addHandler(this, 'loadSettings', settings => this.loadSettings(settings));
+    editor.addHandler(this, 'saveSettings', () => { this.saveSettings(); })
 
     this.#addToToolbar(bar);
   }
@@ -261,11 +261,11 @@ export default class DefaultToolbarButton {
     return selection;
   }
 
-  #loadSettings(settings) {
+  loadSettings(settings) {
     this.#settings = settings;
   }
 
-  #saveSettings() {
+  saveSettings() {
     // about to save settings, get them updated...
   }
 }

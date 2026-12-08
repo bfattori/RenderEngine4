@@ -18,7 +18,7 @@
 #organizer-toolbar button { background: #c7c7c7; }
 #organizer-toolbar button:hover { background: #a0a0a0; }
 
-#scrubber {
+#workspace-organizer {
   display: block;
   position: relative;
   width: 550px;

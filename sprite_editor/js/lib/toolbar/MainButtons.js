@@ -35,17 +35,22 @@ class DefaultPaint extends DefaultToolbarButton {
       d.title = `${n} x ${n}`;
 
       d.addEventListener('click', () => {
-        toolOpts.querySelector('img.selected').classList.remove('selected');
         this.setBrushSize(n);
-        d.classList.add('selected');
-
-        this.spriteEditor.grid.brushSize = n;
       });
 
       toolOpts.appendChild(d);
     });
 
     return toolOpts;
+  }
+
+  loadSettings(settings) {
+    super.loadSettings(settings);
+    this.setBrushSize(settings.brushSize);
+  }
+
+  saveSettings() {
+    this.spriteEditor.saveSetting('brushSize', this.#brushSize);
   }
 
   activate(editor, bar) {
@@ -58,10 +63,24 @@ class DefaultPaint extends DefaultToolbarButton {
     editor.addHandler(this, 'mouseLeave', () => this.stop());
   }
 
+  enabled() {
+    super.enabled();
+    if (this.settings.brushSize)
+      this.setBrushSize(this.settings.brushSize);
+  }
+
   //--------------------------------
 
   setBrushSize(size) {
     this.#brushSize = size;
+    this.spriteEditor.grid.brushSize = size;
+    const toolOpts = document.getElementById('toolOptsContainer');
+    let sel = toolOpts.querySelectorAll('img.selected');
+    if (sel.length > 0) 
+      sel.forEach(e => e.classList.remove('selected'));
+    sel = toolOpts.querySelector(`img.paint-size.size-${size}`);
+    if (sel) 
+      sel.classList.add('selected');
   }
 
   start(button, x, y) {
@@ -121,7 +140,7 @@ class DefaultErase extends DefaultToolbarButton {
     // add paintbrush types and sizes
     ['1','2','3','4'].forEach(n => {
       const d = document.createElement('img');
-      d.classList.add('paint-size',`size-${n}`);
+      d.classList.add('erase-size',`size-${n}`);
       if (n === '1')
         d.classList.add('selected');
       d.src = `/sprite_editor/img/tools/p_${n}.png`;
@@ -130,16 +149,22 @@ class DefaultErase extends DefaultToolbarButton {
       d.title = `${n} x ${n}`;
 
       d.addEventListener('click', () => {
-        toolOpts.querySelector('img.selected').classList.remove('selected');
         this.setEraseSize(n);
-        d.classList.add('selected');
-        this.spriteEditor.grid.brushSize = n;
       });
 
       toolOpts.appendChild(d);
     });
 
     return toolOpts;
+  }
+
+  loadSettings(settings) {
+    super.loadSettings(settings);
+    this.setEraseSize(settings.eraseSize);
+  }
+
+  saveSettings() {
+    this.spriteEditor.saveSetting('eraseSize', this.#eraseSize);
   }
 
   activate(editor, bar) {
@@ -152,10 +177,24 @@ class DefaultErase extends DefaultToolbarButton {
     editor.addHandler(this, 'mouseLeave', () => this.stop());
   }
 
+  enabled() {
+    super.enabled();
+    if (this.settings.eraseSize)
+      this.setEraseSize(this.settings.eraseSize);
+  }
+
   //--------------------------------
 
   setEraseSize(size) {
     this.#eraseSize = size;
+    this.spriteEditor.grid.brushSize = size;
+    const toolOpts = document.getElementById('toolOptsContainer');
+    let sel = toolOpts.querySelectorAll('img.selected');
+    if (sel.length > 0) 
+      sel.forEach(e => e.classList.remove('selected'));
+    sel = toolOpts.querySelector(`img.erase-size.size-${size}`);
+    if (sel)
+      sel.classList.add('selected');
   }
 
   start(button, x, y) {

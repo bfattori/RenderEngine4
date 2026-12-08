@@ -1,11 +1,16 @@
-
+// The editor grid
 import Grid from './Grid.js';
 
+/* --- Default Buttons Added to the toolbar --- */
 import DefaultToolbarButton from '../toolbar/DefaultToolbarButton.js';
+
+// Main buttons over the editor grid
 import { DefaultPaint, DefaultErase, DefaultUndo, DefaultRedo, DefaultFill, DefaultSelect,
   DefaultFlip, DefaultShift, DefaultRotate, DefaultSaveSprite, DefaultLoadSprite, DefaultZoomIn, 
   DefaultZoomOut, DefaultClearGrid, DefaultOnionSkin } from '../toolbar/MainButtons.js';
-import { DefaultAddFrame, DefaultDelete, DefaultCopy, DefaultGroupFrames } from '../toolbar/ScrubberButtons.js';
+
+// Buttons used by the workspace organizer
+import { DefaultAddFrame, DefaultDelete, DefaultCopy, DefaultGroupFrames } from '../toolbar/OrganizerButtons.js';
 
 export default class Plugins {
   #editor;
@@ -14,7 +19,7 @@ export default class Plugins {
 
   #appPlugins = new Map();
   #toolbarButtons = new Map();
-  #animationButtons = new Map();
+  #organizerButtons = new Map();
   #hotkeys = [];
 
   constructor(spriteEditor) {
@@ -57,8 +62,8 @@ export default class Plugins {
       new DefaultOnionSkin()
     );
 
-    // add animation buttons
-    this.addAnimationButtons(new DefaultAddFrame(), new DefaultCopy(), new DefaultDelete(),
+    // add organizer buttons
+    this.addOrganizerButtons(new DefaultAddFrame(), new DefaultCopy(), new DefaultDelete(),
       { spacer: 10 },
       new DefaultGroupFrames());
 
@@ -91,11 +96,11 @@ export default class Plugins {
   }
 
   /**
-   * Add a set of button plugins to the Scrubber
+   * Add a set of button plugins to the Organizer
    * @param  {...any} buttons - The buttons to add
    */
-  addAnimationButtons(...buttons) {
-    buttons.forEach(button => this.addAnimationButton(button));
+  addOrganizerButtons(...buttons) {
+    buttons.forEach(button => this.addOrganizerButton(button));
   }
 
   /**
@@ -114,12 +119,12 @@ export default class Plugins {
   }
 
   /**
-   * Add a single button to the Scrubber
+   * Add a single button to the Organizer
    * @param  {any} plugin - The button to add
    */
-  addAnimationButton(button) {
+  addOrganizerButton(button) {
     if (button && !button.spacer) {
-      this.#animationButtons.set(button.name, button);
+      this.#organizerButtons.set(button.name, button);
       button.activate(this.spriteEditor, this.organizerToolbar);
     } else {
       const spc = document.createElement('div');
@@ -147,12 +152,12 @@ export default class Plugins {
   }
 
   /**
-   * Get a scrubber toolbar button by name
+   * Get an organizer toolbar button by name
    * @param {String} buttonName - The button name
    * @returns 
    */
-  getAnimationButton(buttonName) {
-    return this.#animationButtons.get(buttonName);
+  getOrganizerButton(buttonName) {
+    return this.#organizerButtons.get(buttonName);
   }
 
   /**
@@ -171,7 +176,6 @@ export default class Plugins {
     if (button.action !== Grid.ACTIONS.none)
       this.grid.action = button.action;
 
-    const preventDefault = button.enabled();
     const toolOpts = button.toolOptions;
     if (toolOpts && !button.options.momentary) {
       const toc = document.getElementById('toolOptsContainer');
@@ -179,7 +183,7 @@ export default class Plugins {
       toc.appendChild(toolOpts);
     }
 
-    return !!preventDefault;
+    return !!button.enabled();
   }
 
   /**

@@ -1,13 +1,13 @@
-import Grid from './lib/app/Grid.js';
-import ColorUtil from './lib/app/ColorUtil.js';
+import EditorConfig from './lib/app/EditorConfig.js';
 
+import ColorUtil from './lib/app/ColorUtil.js';
 import DefaultToolbarButton from './lib/toolbar/DefaultToolbarButton.js';
+
+import Grid from './lib/app/Grid.js';
 import Filters from './lib/filters/Filters.js';
 import Plugins from './lib/app/Plugins.js';
-import Scrubber from './lib/app/FrameOrganizer.js';
+import Organizer from './lib/app/Organizer.js';
 import Layers from './lib/app/Layers.js';
-
-import EditorFiles from './lib/app/EditorFiles.js';
 
 export default class SpriteEditor {
   static #instance = null;
@@ -16,7 +16,7 @@ export default class SpriteEditor {
   #previewEl;
   #editorEl;
   #grid;
-  #scrubber;
+  #organizer;
   #filters;
   #plugins;
   #layers;
@@ -57,28 +57,29 @@ export default class SpriteEditor {
     
     this.#setupEvents();
 
+    // workspace organizer
+    this.#organizer = new Organizer(this);
+
     // load filters
     this.#filters = new Filters(this);
     this.#filters.loadFilters();
-
-    // animation scrubber
-    this.#scrubber = new Scrubber(this);
-
-    // load plugins
-    this.#plugins = new Plugins(this);
-    this.#plugins.loadDefaults();
 
     // initialize the layers
     this.#layers = new Layers(this);
     this.#layers.addLayer();
 
-    this.#fileSystem = new EditorFiles(this);
+    // initialize the storage in IndexedDB
+    this.#fileSystem = new EditorConfig(this);
+
+    // load plugins
+    this.#plugins = new Plugins(this);
+    this.#plugins.loadDefaults();
 
     // get everything ready
     this.#bindUI();
     this.refreshPreview();
 
-    // force a new swatch
+    // force an initial palette entry of the foregroup color
     this.#setForegroundColor(document.getElementById('fg').value, document.getElementById('fg-alpha').value);
     this.#init = true;
   }
@@ -87,6 +88,12 @@ export default class SpriteEditor {
     return this.#init;
   }
 
+  /**
+   * This is called by `EditorFiles` when the workspace is being autosaved.
+   * It triggers the 'saveSettings' event, causing listeners to update the settings object,
+   * then returns the settings object.
+   * @returns {Object} The updated settings object
+   */
   get settings() {
     this.triggerHandler('saveSettings');
     return this.#settings;
@@ -97,14 +104,28 @@ export default class SpriteEditor {
     this.triggerHandler('loadSettings', settings);
   }
 
+  /**
+   * Retrieve a single setting by name.
+   * @param {String} setting - The name of the setting
+   * @returns {any} The value of the setting
+   */
   getSetting(setting) {
     return this.#settings[setting];
   }
 
+  /**
+   * Store a setting in the settings object. A setting must be serializable to IndexedDB.
+   * @param {String} setting - Setting name
+   * @param {any} value - The value to store with the setting
+   */
   saveSetting(setting, value) {
     this.#settings[setting] = value;
   }
 
+  /**
+   * Called after the SpriteEditor has been constructed, to load the workspace
+   * from IndexedDB. If no workspace is found, it will start empty.
+   */
   async restoreWorkspace() {
     try {
       const workspace = await this.#fileSystem.loadWorkspace();
@@ -112,8 +133,8 @@ export default class SpriteEditor {
       //if (workspace.settings.restoreWorkspace) {
         this.settings = workspace.settings;
         this.#grid.contentArray = workspace.gridContent;
-        this.#scrubber.fromWorkspace(workspace.frameOrganizer);
-        this.settings = workspace.settings;
+        this.#organizer.fromWorkspace(workspace.frameOrganizer);
+        this.paletteColors = workspace.palette || [];
       //}
     } catch (ex) {
       console.info('No workspace saved', ex);
@@ -135,8 +156,8 @@ export default class SpriteEditor {
     return this.#grid;
   }
 
-  get scrubber() {
-    return this.#scrubber;
+  get organizer() {
+    return this.#organizer;
   }
 
   get plugins() {
@@ -162,6 +183,15 @@ export default class SpriteEditor {
 
   set isEditingText(state) {
     this.#editingText = state;
+  }
+
+  get paletteColors() {
+    return this.#previousColors;
+  }
+
+  set paletteColors(colors) {
+    if (colors)
+      colors.forEach(color => this.#makePreviousColorBox(color));
   }
 
   getSaveState() {
@@ -210,7 +240,7 @@ export default class SpriteEditor {
       /* filters */
       'beforeFilter', 'filtered', 
       
-      /* scrubber */
+      /* organizer */
       'trackAdd', 'trackCopy', 'trackDelete', 'trackInsert', 'group', 'ungroup',
       'smMove', 'smLeave', 'smContextMenu', 'smUp', 'smDown'
 
@@ -254,7 +284,7 @@ export default class SpriteEditor {
     if (handlers) {
       handlers.forEach(h => {
         if ((h.t === 'a') ||
-          (handlerName === 'selection' || h.p.isEnabled || (h.p.options.always && h.p.options.always.includes(handlerName)))) 
+          (['selection', 'loadSettings', 'saveSettings'].includes(handlerName) || h.p.isEnabled || (h.p.options.always && h.p.options.always.includes(handlerName)))) 
             prevent = prevent || !!h.f(...args); 
       });
 

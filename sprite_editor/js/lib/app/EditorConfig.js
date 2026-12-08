@@ -1,29 +1,34 @@
 
-import { TrackItem } from './FrameOrganizer.js';
-
-export default class EditorFiles {
+export default class EditorConfig {
+  static AUTOSAVE_INTERVAL = 5000;
+  
   #editor = null;
   #db = null;
+  #autoSaveIntvl = EditorConfig.AUTOSAVE_INTERVAL;
   
   constructor(editor) {
     this.#editor = editor;
     const dbOpen = window.indexedDB.open('re4SpriteEditor', 6);
     dbOpen.onsuccess = (e) => {
-      console.info('opened DB successfully');
+      //console.info('opened DB successfully');
       this.#db = dbOpen.result;
     }
 
     dbOpen.onupgradeneeded = (e) => this.#createStorage(e);
 
     dbOpen.onerror = (e) => console.error(`[DB-ERROR] ${e.target.error}`, e.target);
-
-    setInterval(async () => {
-       await this.saveWorkspace();
-    }, 10000);
   }
 
   get spriteEditor() {
     return this.#editor;
+  }
+
+  set autosaveInterval(ms) {
+    this.#autoSaveIntvl = ms;
+  }
+
+  get autosaveInterval() {
+    return this.#autoSaveIntvl;
   }
 
   #createStorage(e) {
@@ -44,7 +49,12 @@ export default class EditorFiles {
     return new Promise((res, rej) => {
       const main = this.#getTransaction('readonly').get('main');
       main.onsuccess = () => { 
-        console.log('Workspace restored from storage'); 
+        //console.log('Workspace restored from storage');
+        const settings = main.result.settings;
+        
+        if (settings.autosave)
+          setTimeout(async () => await this.saveWorkspace(), settings.autosaveInterval);
+
         res(main.result); 
       }
       main.onerror = (e) => rej(e);
@@ -53,7 +63,7 @@ export default class EditorFiles {
 
   async saveWorkspace() {
     const grid = this.spriteEditor.grid;
-    const org = this.spriteEditor.scrubber;
+    const org = this.spriteEditor.organizer;
 
     const organizer = {
       options: org.opts,
@@ -68,8 +78,12 @@ export default class EditorFiles {
       type: 'main',
       gridContent: grid.contentArray,
       frameOrganizer: organizer,
-      settings: this.spriteEditor.getSaveState()
+      settings: this.spriteEditor.getSaveState(),
+      palette: this.spriteEditor.paletteColors
     };
+
+    if (this.spriteEditor.getSetting('autosave'))
+      setTimeout(async () => await this.saveWorkspace(), this.autosaveInterval);
 
     return new Promise((res, rej) => {
       const transaction = this.#getTransaction('readwrite');

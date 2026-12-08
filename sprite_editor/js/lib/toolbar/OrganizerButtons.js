@@ -1,25 +1,26 @@
 
 import DefaultToolbarButton from './DefaultToolbarButton.js';
-import { TrackItem, Frame, FrameGroup } from '../app/FrameOrganizer.js';
+import TrackItem from '../organizer/Item.js';
+import Frame from '../organizer/Frame.js';
+import FrameGroup from '../organizer/FrameGroup.js';
 
-class DefaultAnimationButton extends DefaultToolbarButton {
-  #scrubber;
+class DefaultOrganizerButton extends DefaultToolbarButton {
+  #organizer;
 
-  get scrubber() {
-    return this.#scrubber;
+  get organizer() {
+    return this.#organizer;
   }
 
   activate(editor, bar) {
     super.activate(editor, bar);
-    this.#scrubber = editor.scrubber;
-
-    this.toolbarButton.classList.add('anim');
+    this.#organizer = editor.organizer;
+    this.toolbarButton.classList.add('organizer-button');
   }
 }
 
-class DefaultAddFrame extends DefaultAnimationButton {
+class DefaultAddFrame extends DefaultOrganizerButton {
   constructor() {
-    super('AddFrame', 'Add a new, empty frame');
+    super('AddFrame', 'Add an empty frame');
   }
   
   get icon() {
@@ -35,15 +36,15 @@ class DefaultAddFrame extends DefaultAnimationButton {
 
   enabled() {
     super.enabled();
-    this.spriteEditor.scrubber.addTrackItem();
+    this.spriteEditor.organizer.addTrackItem();
     this.spriteEditor.grid.clear();
     this.disabled();
   }
 }
 
-class DefaultCopy extends DefaultAnimationButton {
+class DefaultCopy extends DefaultOrganizerButton {
   constructor() {
-    super('CopyItems', 'Copy selected items into new items at the end of the track');
+    super('CopyItems', 'Copy selection to\nthe end of the organizer');
   }
   
   get icon() {
@@ -66,19 +67,19 @@ class DefaultCopy extends DefaultAnimationButton {
   //--------------------------------
 
   #copyItems() {
-    this.spriteEditor.triggerHandler('trackCopy', this.scrubber.selected, this.scrubber.trackLength);
+    this.spriteEditor.triggerHandler('trackCopy', this.organizer.selected, this.organizer.trackLength);
 
-    this.scrubber.selected.forEach(item => {
-      this.scrubber.addTrackItem(item.type, item);
+    this.organizer.selected.forEach(item => {
+      this.organizer.addTrackItem(item.type, item);
     });
 
-    this.scrubber.grid.updatePreview();
+    this.organizer.grid.updatePreview();
   }
 }
 
-class DefaultDelete extends DefaultAnimationButton {
+class DefaultDelete extends DefaultOrganizerButton {
   constructor() {
-    super('DeleteItem', 'Delete selection from the scrubber');
+    super('DeleteItem', 'Delete selection from\nthe workspace organizer');
   }
   
   get icon() {
@@ -104,30 +105,30 @@ class DefaultDelete extends DefaultAnimationButton {
    * Delete the selected track items
    */
   #deleteTrackItems() {
-    if (this.scrubber.selected.length === 0) return;
+    if (this.organizer.selected.length === 0) return;
     if (this.#okayToDelete()) {
-      this.spriteEditor.triggerHandler('trackDelete', this.scrubber.selected);
-      let items = this.scrubber.selected.toReversed();
+      this.spriteEditor.triggerHandler('trackDelete', this.organizer.selected);
+      let items = this.organizer.selected.toReversed();
       items.forEach(item => {
-        this.scrubber.track.splice(item.trackIndex, 1);
+        this.organizer.track.splice(item.trackIndex, 1);
       });
 
       const lowest = items[0].trackIndex;
-      if (lowest > this.scrubber.trackLength - 1)
-        this.scrubber.trackIndex = this.scrubber.trackLength - 1;
+      if (lowest > this.organizer.trackLength - 1)
+        this.organizer.trackIndex = this.organizer.trackLength - 1;
       else 
-        this.scrubber.update(); // prevent double update
+        this.organizer.update(); // prevent double update
     }
   }  
 
   #okayToDelete() {
-    return window.confirm('Are you sure you want to the selected items?');
+    return window.confirm(`Confirm the deletion of ${this.organizer.selected} items from the workspace organizer`);
   }
 }
 
-class DefaultGroupFrames extends DefaultAnimationButton {
+class DefaultGroupFrames extends DefaultOrganizerButton {
   constructor() {
-    super('GroupFrames', 'Group frames into an animation state');
+    super('GroupFrames', 'Group individual frames\ninto an animation state');
   }
   
   get icon() {
@@ -143,13 +144,14 @@ class DefaultGroupFrames extends DefaultAnimationButton {
 
   enabled() {
     super.enabled();
-    this.#groupFrames(this.scrubber.selected);
+    this.#groupFrames(this.organizer.selected);
     this.disabled();
   }
 
   //--------------------------------
 
   #groupFrames(selection) {
+    // TODO: This didn't seem to work?
     if (selection.find(item => item.type === TrackItem.FrameGroup)) {
         alert('Cannot add a group to another group - Only frames');
         return;
@@ -159,7 +161,7 @@ class DefaultGroupFrames extends DefaultAnimationButton {
     if (selection.length > 1) {
       const seq = selection.every((item, i) => i === 0 || item.trackIndex === selection[i - 1].trackIndex + 1);
       if (!seq) {
-        alert(`The selected frames aren't sequential!`);
+        alert(`The selected frames must be sequential - Please select them again`);
         return;
       }
     }
@@ -172,13 +174,13 @@ class DefaultGroupFrames extends DefaultAnimationButton {
     sorted = sorted.sort();
     const lowest = sorted[0], len = sorted.length;
 
-    const frameGroup = new FrameGroup(this.scrubber, name, lowest, selection);
+    const frameGroup = new FrameGroup(this.organizer, name, lowest, selection);
 
-    // splice out the selected frames from the scrubber's frame array
-    this.scrubber.track.splice(lowest, len);
+    // splice out the selected frames from the organizer's track
+    this.organizer.track.splice(lowest, len);
 
     // splice in the frame group
-    this.scrubber.insertTrackItem(lowest, TrackItem.FrameGroup, frameGroup, false);
+    this.organizer.insertTrackItem(lowest, TrackItem.FrameGroup, frameGroup, false);
     this.spriteEditor.triggerHandler('group', selection, lowest, frameGroup);
   }
 }

@@ -180,11 +180,13 @@ input[type=range].alpha-slider {
   top: -2px; 
 }
 
-img.paint-size {
+img.paint-size,
+img.erase-size {
   width: 32px;
   height: 32px;
 }
 
-img.paint-size.selected {
+img.paint-size.selected,
+img.erase-size.selected {
   outline: 1px solid #007bff;
 }

@@ -51,10 +51,8 @@ export default class Grid {
   // ---- contents & colors ---------------------------------------------
   #cellContents = [];
   #foregroundColor = 'rgba(255,255,255,1)';
-  #foregroundAlpha = 1.0;
   #backgroundColor = 'rgba(0,0,0,0)';
-  #backgroundAlpha = 0.0;
-
+  
   // ---- canvas & preview -----------------------------------------------
   #canvas = null;
   #ctx = null;
