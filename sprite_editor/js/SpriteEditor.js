@@ -24,15 +24,10 @@ export default class SpriteEditor {
   #layers;
   #editingText = false;
   #actionHandlers = new Map();
-
-  #settings;
   #fileSystem;
 
   #previousColors = [];
-  #init = false;
-
   #currentSelection = null;
-
   #readyPromise;
 
   static getInstance(editorEl, previewEl) {
@@ -48,7 +43,6 @@ export default class SpriteEditor {
    * @param {HTMLCanvasElement} previewEl - The preview canvas
    */
   constructor(editorEl, previewEl) {
-    this.#init = false;
     this.#editorEl = editorEl;
     this.#previewEl = previewEl;
     this.#previewCtx = previewEl.getContext('2d', {
@@ -87,7 +81,7 @@ export default class SpriteEditor {
   }
 
   get initialized() {
-    return this.#init;
+    return this.#fileSystem.isInitializing;
   }
 
 /**
@@ -220,6 +214,7 @@ export default class SpriteEditor {
       setTimeout(async () => await this.saveWorkspace(), (settings.autoSaveInterval * 1000));
 
     this.refreshPreview();
+    this.#fileSystem.initialized = true;
   }
 
   async saveWorkspace() {

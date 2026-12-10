@@ -54,7 +54,7 @@ export default class EditorConfig {
   }
 
   set initialized(state) {
-    this.#init = state;
+    this.#init = !state;
   }
 
   get isInitializing() {
