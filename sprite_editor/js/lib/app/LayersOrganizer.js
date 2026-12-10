@@ -64,8 +64,7 @@ export default class LayersOrganizer {
   }
 
   clear() {
-    if (this.frame)
-      this.frame.clearLayers();
+    this.#layersEl.innerHTML = '';    
   }
 
   newLayer(idx = 0) {

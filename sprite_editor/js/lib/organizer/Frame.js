@@ -220,6 +220,10 @@ export default class Frame extends TrackItem {
         this.organizer.counterElement.textContent = `Track index: ${this.trackIndex + 1}`;
 
       this.organizer.frozen = true;
+
+      this.#layersMgr.frame = this;
+      this.#layersMgr.selectedLayer = this.#layers[0];
+
       if (this.activeLayer.rawImageData) 
         this.organizer.grid.loadContentsFromImage(this.activeLayer.rawImageData, false);
       else
@@ -229,7 +233,6 @@ export default class Frame extends TrackItem {
       if (!this.group)
         this.organizer.trackIndex = this.trackIndex;
 
-      this.#layersMgr.selectedLayer = this.#layersMgr.firstLayer;
       this.#layersMgr.update();
     }
   }
