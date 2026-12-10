@@ -1,25 +1,32 @@
 import TrackItem from './Item.js';
-
+import FrameLayer from './FrameLayer.js';
 
 export default class Frame extends TrackItem {
   #group = null;
   #width;
   #height;
-  #image;
   #frameFPS = 30;
   #frameNum;
   #layers = [];
+  #activeLayer = 0;
+  #combinedImage = null;
+  #layersMgr = null;
+
+  #scratch = null;
 
   static from(frame, index = 0) {
-    let copy = null;
-    if (frame.image) {
-      // copy the image
-      copy = new ImageData(new Uint8ClampedArray(frame.image.data), frame.width, frame.height, {
-        colorSpace: frame.image.colorSpace
+    let layers = [];
+    if (frame.layers.length > 0) {
+      // copy the layers
+      layers = frame.layers.map(layer => {
+        const newLayer = new FrameLayer(layer.name);
+        newLayer.rawImageData = new ImageData(layer.rawImageData);
+        return newLayer;
       });
     }
     
-    const newFrame = new Frame(frame.organizer, index, frame.width, frame.height, copy);
+    const newFrame = new Frame(frame.organizer, index, frame.width, frame.height);
+    newFrame.layers = layers;
     newFrame.group = frame.group;
     newFrame.fps = frame.fps;
     newFrame.frameNum = frame.frameNum;
@@ -27,15 +34,39 @@ export default class Frame extends TrackItem {
   }
 
   static fromSaveState(frame, organizer) {
-    const imgData = frame.imageData ? new ImageData(new Uint8ClampedArray(frame.imageData), frame.width, frame.height) : null;
-    return new Frame(organizer, frame.trackIndex, frame.width, frame.height, imgData);
+    let layers = [];
+    if (frame.layers.length > 0) {
+      // copy the layers
+      layers = frame.layers.map(layer => {
+        const newLayer = FrameLayer.fromSaveState(layer);
+        // if (layer.imageData)
+        //   newLayer.rawImageData = new ImageData(layer.imageData.data, layer.imageData.width, layer.imageData.height);
+        return newLayer;
+      });
+    }
+
+    const newFrame = new Frame(organizer, frame.trackIndex, frame.width, frame.height);
+    if (layers.length !== 0)
+      newFrame.layers = layers;
+
+    return newFrame;
   }
 
-  constructor(organizer, idx, width, height, image) {
+  constructor(organizer, idx, width, height) {
     super(organizer, idx, TrackItem.Frame);
+    this.#layersMgr = organizer.layersOrganizer;
     this.#width = width;
     this.#height = height;
-    this.#image = image;
+    this.#scratch = new OffscreenCanvas(width, height);
+    this.addLayer();
+  }
+
+  get layersMgr() {
+    return this.#layersMgr;
+  }
+
+  set layersMgr(mgr) {
+    this.#layersMgr = mgr;
   }
 
   set group(group) {
@@ -62,16 +93,19 @@ export default class Frame extends TrackItem {
     return this.#height;
   }
 
-  get image() {
-    return this.#image;
+  get activeLayerImage() {
+    return this.#layers[this.#activeLayer].rawImageData;
   }
 
-  set image(image) {
-    this.#image = image;
-    if (image && this.element) {
-      const canvas = this.element.firstChild;
-      canvas.getContext('2d').putImageData(image, 0, 0);
-    }
+  set activeLayerImage(image) {
+    this.#combinedImage = null;
+    if (this.#layers.length > 0)
+      this.#layers[this.#activeLayer].setThumbnail(image);
+    setTimeout(async() => await this.redrawImage(), 0);
+  }
+
+  get workspaceImage() {
+    return this.#combinedImage;
   }
 
   set fps(framesPerSecond) {
@@ -82,21 +116,73 @@ export default class Frame extends TrackItem {
     return this.#frameFPS;
   }
 
+  get activeLayer() {
+    return this.#layers[this.#activeLayer];
+  }
+
+  set activeLayer(layer) {
+    this.#activeLayer = this.#layers.indexOf(layer);
+    if (this.organizer.grid && this.activeLayerImage) {
+      this.organizer.grid.setContentArray(this.organizer.grid.getContentArrayFrom(this.activeLayerImage));
+    } else if (!this.activeLayerImage) {
+      this.organizer.grid.clear(false);
+      this.organizer.grid.draw();
+    }
+  }
+
+  set activeLayerNum(idx) {
+    this.#activeLayer = idx;
+  }
+
+  get activeLayerNum() {
+    return this.#activeLayer;
+  }
+
   get layers() {
     return this.#layers;
   }
 
   set layers(layers) {
     this.#layers = layers;
+    layers.forEach(layer => { 
+      layer.frame = this;
+      layer.layersOrganizer = this.layersMgr;
+    });
   }
 
-  getLayer(index) {
-    return this.#layers[index];
+  clearLayers() {
+    this.#layers = [];
   }
 
-  updateLayer(index, layer) {
-    this.#layers[index] = layer;
+  addLayer() {
+    this.#layersMgr.frame = this;
+    const layer = this.#layersMgr.newLayer(this.#layers.length);
+    layer.frame = this;
+    this.#layers.push(layer);
+
+    this.#layersMgr.update();
+    this.#layersMgr.selectedLayer = layer;
   }
+
+  insertLayer(layer, at) {
+    this.#layers.splice(at, 0, layer);
+    layer.frame = this;
+    this.#layersMgr.update();
+  }
+
+  deleteLayer(layer = this.activeLayer) {
+    const idx = this.#layers.indexOf(layer);
+    this.#layers.splice(idx, 1);
+    this.#layersMgr.update();
+  }
+
+  copyLayer(layer = this.activeLayer) {
+    const newLayer = FrameLayer.from(layer);
+    newLayer.layersOrganizer = this;
+    newLayer.frame = this;
+    this.#layers.push(newLayer)
+    this.#layersMgr.update();
+  }  
 
   get count() { return 1; }
 
@@ -118,7 +204,6 @@ export default class Frame extends TrackItem {
   getSaveState() {
     const obj = super.getSaveState();
     return { ...obj,
-      imageData: this.image ? new Uint8ClampedArray(this.image.data) : null,
       width: this.width,
       height: this.height,
       fps: this.fps,
@@ -135,15 +220,43 @@ export default class Frame extends TrackItem {
         this.organizer.counterElement.textContent = `Track index: ${this.trackIndex + 1}`;
 
       this.organizer.frozen = true;
-      if (this.image) 
-        this.organizer.grid.loadContentsFromImage(this.image, false);
+      if (this.activeLayer.rawImageData) 
+        this.organizer.grid.loadContentsFromImage(this.activeLayer.rawImageData, false);
       else
         this.organizer.grid.clear();
       this.organizer.frozen = false;
 
       if (!this.group)
         this.organizer.trackIndex = this.trackIndex;
+
+      this.#layersMgr.selectedLayer = this.#layersMgr.firstLayer;
+      this.#layersMgr.update();
     }
+  }
+
+  clearWorkspaceImage() {
+    this.#combinedImage = null;
+  }
+
+  async redrawImage() {
+    if (!this.element) return;
+
+    if (!this.#combinedImage) {
+      const ctx = this.#scratch.getContext('2d', {alpha: true, willReadFrequently: true});
+      ctx.clearRect(0, 0, this.width, this.height);
+      for (let i = 0; i < this.#layers.length; i++) {
+        const layer = this.#layers[i];
+        if (layer.isVisible && layer.rawImageData) {
+          const bitmap = await createImageBitmap(layer.rawImageData, 0, 0, layer.frame.width, layer.frame.height);
+          ctx.drawImage(bitmap, 0, 0);
+          bitmap.close();
+        }
+      }
+      
+      this.#combinedImage = ctx.getImageData(0, 0, this.width, this.height);
+    }
+
+    this.element.firstChild.getContext('2d', {alpha: true}).putImageData(this.#combinedImage, 0, 0);
   }
 
   draw(container) {
@@ -164,8 +277,8 @@ export default class Frame extends TrackItem {
     out.width = this.#width;
     out.height = this.#height;
     ctx.imageSmoothingEnabled = false;
-    if (this.#image)
-      ctx.putImageData(this.#image, 0, 0);
+    if (this.image)
+      ctx.putImageData(this.image, 0, 0);
 
     container.appendChild(out);
 

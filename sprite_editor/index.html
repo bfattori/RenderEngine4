@@ -20,9 +20,6 @@
     import organizerButtons from './js/lib/toolbar/OrganizerButtons.js';
     mainButtons();
     organizerButtons();
-
-    // prepare to load the workspace
-    setTimeout(async () => { await spriteEditor.restoreWorkspace(); }, 100);
   </script>
 </head>
 <body>
@@ -73,13 +70,13 @@
           <div class="panel">
             <div id="properties-tabs" class="tabs">
               <div class="tab-headers">
-                <label for="layers-preview" class="selected">Colors &amp; Preview</label>
-                <label for="colors-palette">Layers</label>
+                <label for="colors-palette" class="selected">Colors</label>
+                <label for="layers-preview">Layers &amp; Preview</label>
                 <label for="tools-filters">Tools &amp; Filters</label>
               </div>
 
-              <!-- Layers & Preview Tab -->
-              <div id="layers-preview" class="tab visible">
+              <!-- Colors & Palette Tab -->
+              <div id="colors-palette" class="tab visible">
 
                 <!-- Colors -->
                 <div class="section-title">Colors</div>
@@ -92,6 +89,32 @@
                   </label>
                 </div>
               
+                <!-- Color Palette -->
+                <div class="section-title">Palette</div>
+                <div id="previous-colors" class="row"></div>
+
+              </div>
+
+              <!-- Colors & Palette Tab -->
+              <div id="layers-preview" class="tab">
+
+                <!-- Layers -->
+                <div class="layer-toolbar">
+                  <button id="add-layer" class="icon-btn small">
+                    <img src="/sprite_editor/img/icons/add-layer.png" width="18" height="18" title="Add Layer">
+                  </button>
+                  <button id="remove-layer" class="icon-btn small">
+                    <img src="/sprite_editor/img/icons/delete-layer.png" width="18" height="18" title="Delete Layer">
+                  </button>
+                  <button id="copy-layer" class="icon-btn small">
+                    <img src="/sprite_editor/img/icons/copy-layer.png" width="18" height="18" title="Copy Layer">
+                  </button>
+                  <label for="layer-transparency-amt" class="m-left-20">Transparency: <input type="range" id="layer-transparency-amt" min="0" max="100" step="1" value="100" class="layer-slider">
+                </div>
+                <div id="layer-select" class="layer-picker">
+
+                </div>
+
                 <!-- Sprite Preview-->
                 <div class="section-title">Preview</div>
                 <div class="row two-column">
@@ -104,28 +127,6 @@
                   <canvas id="preview" width="16" height="16" class="bg-checkerboard-32"></canvas>
                 </div>
 
-                <!-- Color Palette -->
-                <div class="section-title">Palette</div>
-                <div id="previous-colors" class="row"></div>
-
-              </div>
-
-              <!-- Colors & Palette Tab -->
-              <div id="colors-palette" class="tab">
-
-                <!-- Layers -->
-                <div class="layer-toolbar">
-                  <button id="add-layer" class="icon-btn small">
-                    <img src="/sprite_editor/img/icons/add-layer.png" width="18" height="18" title="Add Layer">
-                  </button>
-                  <button id="remove-layer" class="icon-btn small">
-                    <img src="/sprite_editor/img/icons/delete-layer.png" width="18" height="18" title="Remove Layer">
-                  </button>
-                  <label for="layer-trans-amt" class="m-left-20">Transparency: <input type="range" id="layer-trans-amt" min="0" max="100" step="1" value="100" class="layer-slider">
-                </div>
-                <div id="layer-select" class="layer-picker">
-
-                </div>
               </div>
 
               <!-- Filters & Tools Tab -->

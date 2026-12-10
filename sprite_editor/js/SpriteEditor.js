@@ -2,12 +2,14 @@ import EditorConfig from './lib/app/EditorConfig.js';
 
 import ColorUtil from './lib/app/ColorUtil.js';
 import DefaultToolbarButton from './lib/toolbar/DefaultToolbarButton.js';
+import TrackItem from './lib/organizer/Item.js';
+import Frame from './lib/organizer/Frame.js';
 
 import Grid from './lib/app/Grid.js';
 import Filters from './lib/filters/Filters.js';
 import Plugins from './lib/app/Plugins.js';
-import Organizer from './lib/app/Organizer.js';
-import Layers from './lib/app/Layers.js';
+import WorkspaceOrganizer from './lib/app/Organizer.js';
+import LayersOrganizer from './lib/app/LayersOrganizer.js';
 
 export default class SpriteEditor {
   static #instance = null;
@@ -23,17 +25,15 @@ export default class SpriteEditor {
   #editingText = false;
   #actionHandlers = new Map();
 
-  #settings = {
-    showGridLines: true,
-    gridX: 32,
-    gridY: 32
-  };
+  #settings;
   #fileSystem;
 
   #previousColors = [];
   #init = false;
 
   #currentSelection = null;
+
+  #readyPromise;
 
   static getInstance(editorEl, previewEl) {
     if (SpriteEditor.#instance === null)
@@ -56,106 +56,41 @@ export default class SpriteEditor {
       colorType: 'float16'     
     });
 
+    new Promise((res) => {
+      this.#readyPromise = res;
+    }).then(() => {
+       setTimeout(async () => { await this.initialize(); }, 50);
+    });
+
     this.#previewCtx.imageSmoothingEnabled = false;
-    this.#grid = new Grid(this, editorEl.width, editorEl.height, 32, 32, editorEl);
     
     this.#setupEvents();
 
+    // initialize the layers organizer
+    this.#layers = new LayersOrganizer(this);
+
     // workspace organizer
-    this.#organizer = new Organizer(this);
+    this.#organizer = new WorkspaceOrganizer(this, this.#layers);
 
-    // load filters
+    // filters
     this.#filters = new Filters(this);
-    this.#filters.loadFilters();
-
-    // initialize the layers
-    this.#layers = new Layers(this);
-    this.#layers.addLayer();
-
+    
     // initialize the storage in IndexedDB
     this.#fileSystem = new EditorConfig(this);
 
     // load plugin manager - most of the app functionality is plugins you'll find
     this.#plugins = new Plugins(this);
+  }
 
-    // get everything ready
-    this.#bindUI();
-    this.refreshPreview();
-
-    // force an initial palette entry of the foreground color
-    this.#setForegroundColor(document.getElementById('fg').value, document.getElementById('fg-alpha').value);
-    this.#init = true;
+  get dbReady() {
+    return this.#readyPromise;
   }
 
   get initialized() {
     return this.#init;
   }
 
-  /**
-   * This is called by `EditorFiles` when the workspace is being autosaved.
-   * It triggers the 'saveSettings' event, causing listeners to update the settings object,
-   * then returns the settings object.
-   * @returns {Object} The updated settings object
-   */
-  get settings() {
-    this.triggerHandler('saveSettings');
-    return this.#settings;
-  }
-
-  /**
-   * Is this called when the workspace is loaded from IndexedDB so
-   * the application has time to prepare.
-   * @param {Object} settings - The workspace settings
-   */
-  set settings(settings) {
-    this.#settings = settings;
-    this.triggerHandler('loadSettings', settings);
-  }
-
-  /**
-   * Retrieve a single setting by name.
-   * @param {String} setting - The name of the setting
-   * @returns {any} The value of the setting
-   */
-  getSetting(setting) {
-    return this.#settings[setting];
-  }
-
-  /**
-   * Store a setting in the settings object. A setting must be serializable to IndexedDB.
-   * @param {String} setting - Setting name
-   * @param {any} value - The value to store with the setting
-   */
-  saveSetting(setting, value) {
-    this.#settings[setting] = value;
-  }
-
-  /**
-   * Called after the SpriteEditor has been constructed, to load the workspace
-   * from IndexedDB. If no workspace is found, it will start empty.
-   */
-  async restoreWorkspace() {
-    try {
-      const workspace = await this.#fileSystem.loadWorkspace();
-      this.settings = {...this.#settings, ...workspace.settings};
-      this.#initSettings();
-
-      this.#grid.contentArray = workspace.gridContent;
-      this.#organizer.fromWorkspace(workspace.frameOrganizer);
-      this.paletteColors = workspace.palette || [];
-    } catch (ex) {
-      console.info('No workspace saved', ex);
-    }
-
-  }
-
-  #initSettings() {
-    document.getElementById('grid-lines').checked = this.getSetting('showGridLines');
-    document.getElementById('grid-size-x').value = this.getSetting('gridX');
-    document.getElementById('grid-size-y').value = this.getSetting('gridY');
-  }
-
-  /**
+/**
    * Static method to get the grid associated with the SpriteEditor instance
    */
   static get grid() {
@@ -179,6 +114,19 @@ export default class SpriteEditor {
 
   get filters() {
     return this.#filters;
+  }
+
+  get layersOrganizer() {
+    return this.#layers;
+  }  
+
+  /**
+   * Called to tell every listener that the settings were updated,
+   * allowing for automation configuration updates.
+   * @param {Object} settings - The workspace settings
+   */
+  set settings(settings) {
+     this.triggerHandler('loadSettings', settings);
   }
 
   set selection(value) {
@@ -207,19 +155,112 @@ export default class SpriteEditor {
       colors.forEach(color => this.#makePreviousColorBox(color));
   }
 
-  getSaveState() {
-    return this.#settings;
+  //-------------------------------------------
+
+  /**
+   * Retrieve a single setting by name.
+   * @param {String} setting - The name of the setting
+   * @returns {any} The value of the setting
+   */
+  getSetting(setting) {
+    return this.#fileSystem.getSettings()[setting];
+  }
+
+  /**
+   * Store a setting in the settings object. A setting must be serializable to IndexedDB.
+   * @param {String} setting - Setting name
+   * @param {any} value - The value to store with the setting
+   */
+  saveSetting(setting, value) {
+    this.#fileSystem.getSettings()[setting] = value;
+    this.#fileSystem.saveSettings();
+  }
+
+  async initialize() {
+    const settings = await this.#fileSystem.loadSettings();
+    this.#grid = new Grid(this, this.#editorEl.width, this.#editorEl.height, 32, 32, this.#editorEl);
+    this.#organizer.grid = this.#grid;
+
+    // interface elements
+    document.getElementById('grid-lines').checked = settings.showGridLines;
+    document.getElementById('grid-size-x').value = settings.gridX;
+    document.getElementById('grid-size-y').value = settings.gridY;
+    this.#bindUI();
+
+    // load filters
+    this.#filters.loadFilters();
+
+    // restore selected tabs
+    if (settings.tabs) {
+      Object.keys(settings.tabs).forEach(key => {
+        const tabName = settings.tabs[key],
+          tabContainer = document.getElementById(key),
+          tabs = Array.from(tabContainer.querySelector(':scope > .tab-headers').querySelectorAll('label').values()),
+          tab = tabs.find(tab => tab.textContent === tabName);
+
+        this.#switchTab(tab, tabContainer, false);
+      });
+    }
+
+    if (settings.loadWorkspaceOnStartup) {
+      await this.restoreWorkspace();
+    } else {
+      // force an initial palette entry of the foreground color
+      this.#setForegroundColor(document.getElementById('fg').value, document.getElementById('fg-alpha').value);
+      
+      // add an empty frame
+      this.#organizer.addTrackItem();
+
+      // init workspace restore on first run for next time around
+      this.saveSetting('loadWorkspaceOnStartup', true);
+    }
+
+    // start the autosave timer
+    if (settings.autoSave)
+      setTimeout(async () => await this.saveWorkspace(), (settings.autoSaveInterval * 1000));
+
+    this.refreshPreview();
+  }
+
+  async saveWorkspace() {
+    await this.#fileSystem.saveWorkspace();
+  }
+
+ /**
+   * Called after the SpriteEditor has been constructed, to load the workspace
+   * from IndexedDB. If no workspace is found, it will start empty.
+   */
+  async restoreWorkspace() {
+    try {
+      const workspace = await this.#fileSystem.loadWorkspace();
+      if (workspace) {
+        this.#organizer.fromWorkspace(workspace.frameOrganizer);
+        this.paletteColors = workspace.palette || [];
+      }
+      return workspace;
+    } catch (ex) {
+      console.info('No workspace saved', ex);
+    }
   }
 
   /**
    * Refresh the preview display
    */
   refreshPreview() {
-    this.#previewEl.width = this.#grid.cellsX;
-    this.#previewEl.height = this.#grid.cellsY;
-    this.#previewCtx.imageSmoothingEnabled = false;
-    this.#previewCtx.clearRect(0, 0, this.#previewEl.width, this.#previewEl.height);
-    this.#previewCtx.drawImage(this.#grid.previewCanvas, 0, 0, this.#previewEl.width, this.#previewEl.height);
+    setTimeout(async() => {
+      const wsImage = this.#organizer.currentFrame ? this.#organizer.currentFrame.workspaceImage : null;
+      if (!wsImage && this.#organizer.currentFrame)
+        await this.#organizer.currentFrame.redrawImage();
+
+      if (this.#organizer.currentFrame) {
+        const image = await createImageBitmap(this.#organizer.currentFrame.workspaceImage);
+        this.#previewEl.width = this.#grid.cellsX;
+        this.#previewEl.height = this.#grid.cellsY;
+        this.#previewCtx.imageSmoothingEnabled = false;
+        this.#previewCtx.clearRect(0, 0, this.#previewEl.width, this.#previewEl.height);
+        this.#previewCtx.drawImage(image, 0, 0, this.#previewEl.width, this.#previewEl.height);
+      }
+    }, 0);
   }
 
   resizePreview(width, height) {
@@ -292,6 +333,10 @@ export default class SpriteEditor {
    * @param  {...any} args - The arguments to pass to the event handler
    */
   triggerHandler(handlerName, ... args) {
+
+    if (handlerName === 'updatePreview')
+      this.refreshPreview();
+
     const handlers = this.#actionHandlers.get(handlerName);
     let prevent = false;
     if (handlers) {
@@ -384,13 +429,13 @@ export default class SpriteEditor {
     this.#previousColors.push(color);
   }
 
-  #switchTab(label, tab) {
+  #switchTab(label, tab, saveSetting = true) {
     const tabHeaders = label.parentElement;
     const tabs = tabHeaders.parentElement;
     
     const visTabs = tabs.querySelectorAll(':scope > div.tab.visible');
     visTabs.forEach(visTab => {
-      if (visTab.parentElement === tabs) {
+      if (visTab.parentElement === tab) {
         visTab.classList.remove('visible');
       }
     });
@@ -399,6 +444,15 @@ export default class SpriteEditor {
 
     label.classList.add('selected');
     document.getElementById(label.htmlFor).classList.add('visible');
+
+    // remember which tab was selected
+    if (saveSetting) {
+      let selectedTabs = this.getSetting('tabs');
+      if (!selectedTabs) selectedTabs = {};
+
+      selectedTabs[tab.id] = label.textContent;
+      this.saveSetting('tabs', selectedTabs);
+    }
   }
 
   /**
@@ -464,7 +518,7 @@ export default class SpriteEditor {
 
     //-------- tabs -------------
     document.querySelectorAll('.tabs').forEach(tab => {
-      tab.querySelectorAll('div.tab-headers label').forEach(label => {
+      tab.querySelectorAll(':scope > div.tab-headers label').forEach(label => {
         label.addEventListener('click', () => this.#switchTab(label, tab));
       });
     });

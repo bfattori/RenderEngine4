@@ -2,20 +2,44 @@
 export default class EditorConfig {
   static AUTOSAVE_INTERVAL = 5; // seconds
   
+  static DEFAULT_SETTINGS = {
+    loadWorkspaceOnStartup: false,
+    showGridLines: true,
+    loadOnStartup: true,
+    gridX: 32,
+    gridY: 32,
+    brushSize: 1,
+    autoSave: true,
+    autosaveInterval: EditorConfig.AUTOSAVE_INTERVAL
+  };
+
+  static DB_NAME = 're4SpriteEditor';
+  static DB_VERSION = 6;
+
+  static STORAGE_OBJ = 'workspace';
+  static PRIMARY_KEY = 'type';
+  static OBJ_INDEX = 'typeIdx';
+
+  static TYPE_SETTINGS = 'settings';
+  static TYPE_CONFIG = 'config';
+  
   #settingsEl = null;
   #editor = null;
   #db = null;
-  #autoSaveInterval = EditorConfig.AUTOSAVE_INTERVAL;
-  #doAutosave = true;
+  #autoSaveInterval;
+  #doAutosave;
+
+  #settings;
 
   #init = true;
   
   constructor(editor) {
     this.#editor = editor;
-    const dbOpen = window.indexedDB.open('re4SpriteEditor', 6);
+    const dbOpen = window.indexedDB.open(EditorConfig.DB_NAME, EditorConfig.DB_VERSION);
     dbOpen.onsuccess = (e) => {
       //console.info('opened DB successfully');
       this.#db = dbOpen.result;
+      this.#editor.dbReady();
     }
 
     dbOpen.onupgradeneeded = (e) => this.#createStorage(e);
@@ -37,40 +61,138 @@ export default class EditorConfig {
     return this.#init;
   }
 
-  #createStorage(e) {
-    try {
-      const db = e.target.result;
-      const workspace = db.createObjectStore('workspace', { keyPath: "type" });
-      workspace.createIndex("type", "type", { unique: true });
-    } catch (e) {
-    }
+  set settings(settings) {
+    this.#settings = {... this.#settings, ...settings };
   }
 
-  #getTransaction(type = 'readwrite', store = 'workspace') {
-    const transaction = this.#db.transaction([store], type);
-    return transaction.objectStore(store);
+  //----------------------------------------
+
+  getSettings() {
+    return this.#settings;
+  }
+
+  doSettings(name) {
+    switch (name) {
+      case 'exportWorkspace': return () => {
+          const d = new Date();
+          const fileName = `workspace-${d.getMonth()}${d.getDate()}${d.getFullYear()}.bak`;
+          const file = window.prompt('Enter file name to export workspace to', fileName);
+          if (file) {
+            const blob = new Blob([JSON.stringify(this.#collectWorkspace(), null, 2)], { type: 'application/json' });
+            const data = URL.createObjectURL(blob, { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = data;
+            a.download = file;
+            a.click();
+            setTimeout(() => { URL.revokeObjectURL(data); }, 100);
+          }
+        };
+      case 'importWorkspace': return () => {
+          const e = new MouseEvent('click', { bubbles: true });
+          document.getElementById("load-workspace").dispatchEvent(e);
+        };
+      case 'resetWorkspace': return () => {
+        if (window.confirm('Do you want to reset the Workspace? This action cannot be undone.'))
+          if (window.confirm('One last time - are you absolutely sure?'))
+            this.#resetWorkspace();
+      };
+    }
+    return false;
+  }
+
+  //------------------------------------------
+  // DBO methods
+
+  async loadSettings() {
+    return new Promise((res) => {
+      const storage = this.#getTransaction('readonly').get(EditorConfig.TYPE_SETTINGS);
+      storage.onsuccess = () => {
+        if (storage.result) {
+          let settings = structuredClone(storage.result);
+          delete settings[EditorConfig.PRIMARY_KEY];
+          this.#settings = settings;
+        } else {
+          // first run, or settings didn't exist
+          this.#settings = structuredClone(EditorConfig.DEFAULT_SETTINGS);
+        }
+        res(this.#settings); 
+      }
+      storage.onerror = (e) => {
+        this.#settings = structuredClone(EditorConfig.DEFAULT_SETTINGS);
+        res(this.#settings);
+      }
+    });
+  }
+
+  async saveSettings() {
+    return new Promise((res, rej) => {
+      const transaction = this.#getTransaction('readwrite');
+      const data = {
+        type: EditorConfig.TYPE_SETTINGS,
+        ... this.#settings
+      };
+      const result = transaction.put(data);
+      result.onsuccess = (e) => { 
+        res(e); 
+      };
+      result.onerror = (e) => { 
+        rej(e); 
+      };
+    })
   }
 
   async loadWorkspace() {
     return new Promise((res, rej) => {
-      const main = this.#getTransaction('readonly').get('main');
-      main.onsuccess = () => { 
-        //console.log('Workspace restored from storage');
-        if (main.result && main.result.settings) {
-          this.#restoreFromWorkspace(main.result.settings);
-        }
+      const workspace = this.#getTransaction('readonly').get(EditorConfig.TYPE_CONFIG);
+      workspace.onsuccess = () => {
+        let workspaceConfig = structuredClone(workspace.result);
+        delete workspaceConfig[EditorConfig.PRIMARY_KEY];
 
-        if (this.#doAutosave)
-          setTimeout(async () => await this.saveWorkspace(), (this.#autoSaveInterval * 1000));
-
-        res(main.result); 
-        this.#init = false;
+        this.#restoreFromWorkspace(workspaceConfig);
+        res(workspaceConfig); 
       }
-      main.onerror = (e) => rej(e);
+      workspace.onerror = (e) => rej(e);
     });
   }
 
-  #getWorkspace() {
+  async saveWorkspace() {
+    const data = {
+      type: EditorConfig.TYPE_CONFIG,
+      ... this.#collectWorkspace()
+    };
+
+    if (this.#settings.autoSave)
+      setTimeout(async () => await this.saveWorkspace(), (this.#settings.autosaveInterval * 1000));
+
+    return new Promise((res, rej) => {
+      const transaction = this.#getTransaction('readwrite');
+      const result = transaction.put(data);
+      result.onsuccess = (e) => { 
+        res(e); 
+      };
+      result.onerror = (e) => { 
+        rej(e); 
+      };
+    });
+  }
+
+  //-----------------------------------------------
+
+  #createStorage(e) {
+    try {
+      const db = e.target.result;
+      const workspace = db.createObjectStore(EditorConfig.STORAGE_OBJ, { keyPath: EditorConfig.PRIMARY_KEY });
+      workspace.createIndex(EditorConfig.OBJ_INDEX, EditorConfig.PRIMARY_KEY, { unique: true });
+    } catch (e) {
+    }
+  }
+
+  #getTransaction(type = 'readwrite', store = EditorConfig.STORAGE_OBJ) {
+    const transaction = this.#db.transaction([store], type);
+    return transaction.objectStore(store);
+  }
+
+  #collectWorkspace() {
     const grid = this.spriteEditor.grid;
     const org = this.spriteEditor.organizer;
 
@@ -84,31 +206,10 @@ export default class EditorConfig {
     });
 
     return {
-      type: 'main',
       gridContent: grid.contentArray,
       frameOrganizer: organizer,
-      settings: this.spriteEditor.getSaveState(),
       palette: this.spriteEditor.paletteColors
     };
-  }
-
-  async saveWorkspace() {
-    const data = this.#getWorkspace();
-    if (this.#doAutosave)
-      setTimeout(async () => await this.saveWorkspace(), (this.#autoSaveInterval * 1000));
-
-    return new Promise((res, rej) => {
-      const transaction = this.#getTransaction('readwrite');
-      const result = transaction.put(data);
-      result.onsuccess = (e) => { 
-        //console.info('workspace saved!'); 
-        res(e); 
-      };
-      result.onerror = (e) => { 
-        //console.error('error saving workspace!'); 
-        rej(e); 
-      };
-    });
   }
 
   #wireUI() {
@@ -144,35 +245,6 @@ export default class EditorConfig {
     });
   }
 
-  doSettings(name) {
-    switch (name) {
-      case 'exportWorkspace': return () => {
-          const d = new Date();
-          const fileName = `workspace-${d.getMonth()}${d.getDate()}${d.getFullYear()}.bak`;
-          const file = window.prompt('Enter file name to export workspace to', fileName);
-          if (file) {
-            const blob = new Blob([JSON.stringify(this.#getWorkspace(), null, 2)], { type: 'application/json' });
-            const data = URL.createObjectURL(blob, { type: 'application/json' });
-            const a = document.createElement('a');
-            a.href = data;
-            a.download = file;
-            a.click();
-            setTimeout(() => { URL.revokeObjectURL(data); }, 100);
-          }
-        };
-      case 'importWorkspace': return () => {
-          const e = new MouseEvent('click', { bubbles: true });
-          document.getElementById("load-workspace").dispatchEvent(e);
-        };
-      case 'resetWorkspace': return () => {
-        if (window.confirm('Do you want to reset the Workspace? This action cannot be undone.'))
-          if (window.confirm('One last time - are you absolutely sure?'))
-            this.resetWorkspace();
-      };
-    }
-    return false;
-  }
-
   async #importWorkspace(e) {
     const file = e.target.files[0];
     if (!file) return;
@@ -186,7 +258,7 @@ export default class EditorConfig {
     }
   }
 
-  #restoreFromWorkspace(settings) {
+  #restoreFromWorkspace() {
     this.#autoSaveInterval = settings.autosaveInterval || this.#autoSaveInterval;
     this.#doAutosave = settings.autosave || this.#doAutosave;
 
@@ -201,7 +273,7 @@ export default class EditorConfig {
     });
   }
 
-  resetWorkspace() {
+  #resetWorkspace() {
     const grid = this.spriteEditor.grid;
     const org = this.spriteEditor.organizer;
 

@@ -167,6 +167,11 @@ export default class Grid {
     this.#redraw();
   }
 
+  setContentArray(array, refreshPreview) {
+    this.#cellContents = array;
+    this.#redraw(false);
+  }
+
   get hasImage() {
     return this.#cellContents.find(e => e !== Grid.BACKGROUND_COLOR);
   }
@@ -282,12 +287,14 @@ export default class Grid {
   /**
    * Clear all of the cells back to the background color.
    */
-  clear() {
+  clear(redraw = true) {
     this.#cellContents = Array.from({ length: this.#cellsY }, () =>
       new Array(this.#cellsX).fill(Grid.BACKGROUND_COLOR)
     );
     this.editor.triggerHandler('clearGrid');
-    this.#redraw();
+    if (redraw) {
+      this.#redraw();
+    }
   }
 
   /**
@@ -343,7 +350,9 @@ export default class Grid {
   loadContentsFromImage(source, doClear = true) {
     this.editor.triggerHandler('loadSprite', source);
     if (doClear) this.clear();
-    this.#cellContents = this.getContentArrayFrom(source);
+    if (source)
+      this.#cellContents = this.getContentArrayFrom(source);
+
     this.editor.triggerHandler('spriteLoaded');
 
     // Update the grid and preview with the new image.
@@ -561,9 +570,10 @@ export default class Grid {
   }
 
   /** Redraw both the on-screen grid and the 1:1 preview. */
-  #redraw() {
+  #redraw(update = true) {
     this.draw();
-    this.updatePreview();
+    if (update)
+      this.updatePreview();
     if (this.editor.initialized)
       this.editor.refreshPreview();
   }

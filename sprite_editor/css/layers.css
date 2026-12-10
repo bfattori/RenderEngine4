@@ -9,7 +9,7 @@
   min-width: 220px;
   cursor: pointer;
   font-size: 12px;  
-  height: 535px;
+  height: 335px;
   overflow-y: auto;
 }
 
@@ -24,7 +24,7 @@
   background: #37373d;
 }
 
-.layer-picker div.layer-option.selected {
+.layer-picker div.layer-row.selected {
   background: #094771;
 }
 
@@ -43,7 +43,7 @@
   content: url('/sprite_editor/img/icons/layer-hidden.png');
 }
 
-img.swatch {
+canvas.swatch {
   width: 60px;
   height: 35px;
   border-radius: 3px;
