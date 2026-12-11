@@ -93,8 +93,7 @@ export default class FrameLayer {
       showEl.classList.remove('hidden');
     
     setTimeout(async () => {
-      this.#linkedFrame.clearWorkspaceImage(); 
-      await this.#linkedFrame.redrawImage()
+      this.layersOrganizer.spriteEditor.triggerHandler('updatePreview');
     }, 0);
   }
 
@@ -150,8 +149,8 @@ export default class FrameLayer {
       showLayer.classList.add('hidden');
 
     this.#thumbnail = document.createElement('canvas');
-    this.#thumbnail.width = 60;
-    this.#thumbnail.height = 30;
+    this.#thumbnail.width = this.frame.width;
+    this.#thumbnail.height = this.frame.height;
     this.#thumbnail.classList.add('swatch','bg-checkerboard-16');
 
     if (this.rawImageData) {

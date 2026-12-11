@@ -120,7 +120,9 @@ class DefaultPaint extends DefaultToolbarButton {
     if (this.spriteEditor.grid.hoveredX === null || this.#painting === null || !this.inSelection(x, y)) return;
     for (let xp = 0; xp < this.#brushSize; xp++)
       for (let yp = 0; yp < this.#brushSize; yp++)
-        this.spriteEditor.grid.paintCell(x + xp, y + yp);
+        this.spriteEditor.grid.paintCell(x + xp, y + yp, true);
+
+    this.spriteEditor.grid.refreshGrid();
   }
 }
 
@@ -229,9 +231,11 @@ class DefaultErase extends DefaultToolbarButton {
   erase(x, y) {
     // Continue erasing while a button is held down.
     if (this.#painting !== null) {
-    for (let xp = 0; xp < this.#eraseSize; xp++)
-      for (let yp = 0; yp < this.#eraseSize; yp++)
-        this.#applyErase(x + xp, y + yp);
+      for (let xp = 0; xp < this.#eraseSize; xp++)
+        for (let yp = 0; yp < this.#eraseSize; yp++)
+          this.#applyErase(x + xp, y + yp);
+
+      this.spriteEditor.grid.refreshGrid();
     }
   }
 
@@ -240,7 +244,7 @@ class DefaultErase extends DefaultToolbarButton {
    */
   #applyErase(x, y) {
     if (this.spriteEditor.grid.hoveredX === null || this.#painting === null || !this.inSelection(x, y)) return;
-    this.spriteEditor.grid.clearCell(x, y);
+    this.spriteEditor.grid.clearCell(x, y, true);
   }
 }
 

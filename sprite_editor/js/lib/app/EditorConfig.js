@@ -196,18 +196,9 @@ export default class EditorConfig {
     const grid = this.spriteEditor.grid;
     const org = this.spriteEditor.organizer;
 
-    const organizer = {
-      options: org.opts,
-      track: []
-    };
-
-    org.track.forEach(item => {
-      organizer.track.push(item.getSaveState());
-    });
-
     return {
-      gridContent: grid.contentArray,
-      frameOrganizer: organizer,
+      gridContent: grid.saveWorkspace(),
+      frameOrganizer: org.saveWorkspace(),
       palette: this.spriteEditor.paletteColors
     };
   }
@@ -259,9 +250,6 @@ export default class EditorConfig {
   }
 
   #restoreFromWorkspace() {
-    this.#autoSaveInterval = settings.autosaveInterval || this.#autoSaveInterval;
-    this.#doAutosave = settings.autosave || this.#doAutosave;
-
     Object.keys(settings).forEach(key => {
       const input = this.#settingsEl.querySelector(`input[name='s-${key}']`);
       if (input) {
@@ -279,7 +267,7 @@ export default class EditorConfig {
 
     org.track.length = 0;
     org.update();
-    grid.clear();
+    grid.clear(false);
     this.saveWorkspace();
   }
 }

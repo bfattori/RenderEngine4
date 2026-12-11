@@ -34,6 +34,10 @@ export default class WorkspaceOrganizer {
       if (!this.frozen && this.grid) 
         this.saveFrame(this.#itemIndex, this.grid.previewImage); 
     });
+
+    editor.addHandler(this, 'gridResized', (newX, newY) => {
+
+    });
   }
 
   get frozen() {
@@ -190,8 +194,7 @@ export default class WorkspaceOrganizer {
     this.update();
   }
 
-  //--------------------------------
-
+  //------------------------------------------------------------------
 
   /**
    * Called when the workspace is loaded from IndexedDB
@@ -213,6 +216,26 @@ export default class WorkspaceOrganizer {
       this.#track[0].selected = true;
     }
   }
+
+  /**
+   * Called when the workspace is being saved to get the current
+   * state of the organizer.
+   * @returns {Object} A serialized version of the organizer
+   */
+  saveWorkspace() {
+    const organizer = {
+      options: this.opts,
+      track: []
+    };
+
+    this.#track.forEach(item => {
+      organizer.track.push(item.getSaveState());
+    });
+    
+    return organizer;
+  }
+
+  //---------------------------------------------------------------
 
   /**
    * Clear out the selections in the workspace organizer

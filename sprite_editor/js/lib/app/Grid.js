@@ -1,3 +1,5 @@
+import ColorUtil from './ColorUtil.js';
+
 /**
  * Grid - a pixel-editor grid backed by the Canvas API.
  *
@@ -93,6 +95,21 @@ export default class Grid {
     return this.#editorInst;
   }
 
+  saveWorkspace() {
+    return {
+      cells: [this.#cellsX, this.#cellsY],
+      dimensions: [this.#gridWidth, this.#gridHeight],
+      data: this.#rle(this.#cellContents)
+    };
+  }
+
+  fromWorkspace(grid) {
+    this.#gridWidth = grid.dimensions[0];
+    this.#gridHeight = grid.dimensions[1];
+    this.setCells(... grid.cells);
+    this.#elr(grid.data);
+  }
+
   // =====================================================================
   // Geometry
   // =====================================================================
@@ -114,6 +131,9 @@ export default class Grid {
     this.#cellsY = Math.max(1, Math.floor(cY));
     this.#cellSizeX = this.#gridWidth / this.#cellsX;
     this.#cellSizeY = this.#gridHeight / this.#cellsY;
+
+    this.#editorInst.triggerHandler('gridResized', this.#cellsX, this.#cellsY, this.#cellSizeX, this.#cellSizeY);
+
     this.initialize();
     this.draw();
   }
@@ -167,7 +187,7 @@ export default class Grid {
     this.#redraw();
   }
 
-  setContentArray(array, refreshPreview) {
+  setContentArray(array) {
     this.#cellContents = array;
     this.#redraw(false);
   }
@@ -258,30 +278,32 @@ export default class Grid {
   /**
    * Fill a cell with the given color. Out-of-bounds calls are ignored.
    */
-  fillCell(x, y, color) {
+  fillCell(x, y, color, noCommit) {
     if (!this.#inBounds(x, y)) return;
     if (color === Grid.BACKGROUND_COLOR) {
       this.clearCell(x, y);
       return;
     }
     this.#cellContents[y][x] = color;
-    this.#redraw();
+    if (!noCommit)
+      this.#redraw();
   }
 
   /**
    * Fill a cell with the current foreground color.
    */
-  paintCell(x, y) {
-    this.fillCell(x, y, this.#foregroundColor);
+  paintCell(x, y, noCommit = false) {
+    this.fillCell(x, y, this.#foregroundColor, noCommit);
   }
 
   /**
    * Set the cell to the background color.
    */
-  clearCell(x, y) {
+  clearCell(x, y, noCommit = false) {
     if (!this.#inBounds(x, y)) return;
     this.#cellContents[y][x] = Grid.BACKGROUND_COLOR;
-    this.#redraw();
+    if (!noCommit)
+      this.#redraw();
   }
 
   /**
@@ -845,5 +867,48 @@ export default class Grid {
     if (a === 0) return Grid.BACKGROUND_COLOR;
     const h = (v) => v.toString(16).padStart(2, '0');
     return `#${h(r)}${h(g)}${h(b)}${h(a)}`;
+  }
+
+  #rle(contents) {
+    const rle = [];
+    for(let y = 0; y < this.cellsY; y++) {
+      let len = 0, pix;
+      for (let x = 0; x < this.cellsX; x++) {
+        if (contents[y][x] === pix) len++;
+        else {
+          if (pix) {
+            const ch = ColorUtil.extractColorChannels(pix);
+            rle.push(len);
+            rle.push(pix !== -1 ? ColorUtil.rgbaToUint32(... ch) : 0);
+          }
+          pix = contents[y][x];
+          len = 1;
+        }
+      }
+    }
+    return rle;
+  }
+
+  #elr(contents) {
+    if (contents.length === 0) return;
+
+    const elr = [];
+
+    let i = 0;
+    while (i < contents.length) {
+      const len = contents[i];
+      const pix = contents[i + 1];
+      
+      elr.fill(pix === 0 ? this.#backgroundColor : ColorUtil.Int32ToRgba(pix), i, len);
+      i += 2;
+    }
+
+    this.#cellContents = Array.from({ length: this.#cellsY }, () =>
+      new Array(this.#cellsX).fill(Grid.BACKGROUND_COLOR)
+    );
+
+    for (let y = 0; y < this.cellsY; y++)
+      for (let x = 0; x < this.cellsX; x++)
+        this.#cellContents[y][x] = elr.shift();
   }
 }

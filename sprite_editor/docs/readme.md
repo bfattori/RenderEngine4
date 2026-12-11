@@ -1,6 +1,8 @@
 # Sprite Editor
 
-![Sprite Editor](image.png)
+![Sprite Editor](image-3.png)
+![Tools & Filters](image-2.png)
+![Layers](image-1.png)
 
 To assist with the development of games, it is useful to have some tools to improve the experience.
 

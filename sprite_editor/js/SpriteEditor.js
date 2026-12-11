@@ -229,6 +229,7 @@ export default class SpriteEditor {
     try {
       const workspace = await this.#fileSystem.loadWorkspace();
       if (workspace) {
+        this.#grid.fromWorkspace(workspace.gridContent);
         this.#organizer.fromWorkspace(workspace.frameOrganizer);
         this.paletteColors = workspace.palette || [];
       }
@@ -243,12 +244,9 @@ export default class SpriteEditor {
    */
   refreshPreview() {
     setTimeout(async() => {
-      const wsImage = this.#organizer.currentFrame ? this.#organizer.currentFrame.workspaceImage : null;
-      if (!wsImage && this.#organizer.currentFrame)
-        await this.#organizer.currentFrame.redrawImage();
-
-      if (this.#organizer.currentFrame) {
-        const image = await createImageBitmap(this.#organizer.currentFrame.workspaceImage);
+      const wsImage = this.#organizer.currentFrame ? await this.#organizer.currentFrame.getLayeredImage() : null;
+      if (wsImage) {
+        const image = await createImageBitmap(wsImage);
         this.#previewEl.width = this.#grid.cellsX;
         this.#previewEl.height = this.#grid.cellsY;
         this.#previewCtx.imageSmoothingEnabled = false;
@@ -284,7 +282,7 @@ export default class SpriteEditor {
 
       /* editor actions */
       'zoomIn', 'zoomOut', 'zoomReset', 'clearGrid', 'updatePreview',
-      'loadSprite', 'spriteLoaded', 'saveSprite', 'spriteSaved',
+      'loadSprite', 'spriteLoaded', 'saveSprite', 'spriteSaved', 'gridResized',
       
       /* filters */
       'beforeFilter', 'filtered', 

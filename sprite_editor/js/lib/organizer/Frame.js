@@ -7,6 +7,8 @@ export default class Frame extends TrackItem {
   #height;
   #frameFPS = 30;
   #frameNum;
+  #frameImage;
+  #layerImage;
   #layers = [];
   #activeLayer = 0;
   #combinedImage = null;
@@ -59,6 +61,13 @@ export default class Frame extends TrackItem {
     this.#height = height;
     this.#scratch = new OffscreenCanvas(width, height);
     this.addLayer();
+
+    this.organizer.spriteEditor.addHandler(this, 'gridResized', (cellsX, cellsY) => {
+      this.#width = cellsX;
+      this.#height = cellsY;
+      this.#scratch.width = cellsX;
+      this.#scratch.height = cellsY;
+    });
   }
 
   get layersMgr() {
@@ -106,6 +115,10 @@ export default class Frame extends TrackItem {
 
   get workspaceImage() {
     return this.#combinedImage;
+  }
+
+  get frameImage() {
+    return this.#frameImage;
   }
 
   set fps(framesPerSecond) {
@@ -241,25 +254,27 @@ export default class Frame extends TrackItem {
     this.#combinedImage = null;
   }
 
+  async getLayeredImage(ignoreVisibility = false) {
+    const ctx = this.#scratch.getContext('2d', {alpha: true, willReadFrequently: true});
+    ctx.clearRect(0, 0, this.width, this.height);
+    for (let i = 0; i < this.#layers.length; i++) {
+      const layer = this.#layers[i];
+      if ((ignoreVisibility || layer.isVisible) && layer.rawImageData) {
+        const bitmap = await createImageBitmap(layer.rawImageData, 0, 0, this.width, this.height);
+        ctx.drawImage(bitmap, 0, 0);
+        bitmap.close();
+      }
+    }
+    
+    return ctx.getImageData(0, 0, this.width, this.height);
+  }
+
   async redrawImage() {
     if (!this.element) return;
 
-    if (!this.#combinedImage) {
-      const ctx = this.#scratch.getContext('2d', {alpha: true, willReadFrequently: true});
-      ctx.clearRect(0, 0, this.width, this.height);
-      for (let i = 0; i < this.#layers.length; i++) {
-        const layer = this.#layers[i];
-        if (layer.isVisible && layer.rawImageData) {
-          const bitmap = await createImageBitmap(layer.rawImageData, 0, 0, layer.frame.width, layer.frame.height);
-          ctx.drawImage(bitmap, 0, 0);
-          bitmap.close();
-        }
-      }
-      
-      this.#combinedImage = ctx.getImageData(0, 0, this.width, this.height);
-    }
-
-    this.element.firstChild.getContext('2d', {alpha: true}).putImageData(this.#combinedImage, 0, 0);
+    this.#combinedImage = await this.getLayeredImage();
+    this.#frameImage = await this.getLayeredImage(true);
+    this.element.firstChild.getContext('2d', {alpha: true}).putImageData(this.#frameImage, 0, 0);
   }
 
   draw(container) {

@@ -202,6 +202,11 @@ export default class ColorUtil {
     return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
   }
 
+    static Int32ToRgba(int32) {
+        const a = int32 & 0xFF000000, b = int32 & 0x00FF0000, g = int32 & 0x0000FF00, r = int32 & 0x000000FF;
+        return `rgba(${r},${g},${b},${a})`;
+    }
+
     static rgbaToUint32(r, g, b, a = 255) {
         if (a <= 1) {
             a = Math.floor(a * 255);
