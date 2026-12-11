@@ -117,6 +117,8 @@ class DefaultDelete extends DefaultOrganizerButton {
         this.organizer.track.splice(item.trackIndex, 1);
       });
 
+      this.spriteEditor.triggerHandler('clearUndoBuffer');
+
       const lowest = items[0].trackIndex;
       if (lowest > this.organizer.trackLength - 1)
         this.organizer.getTrackItem(this.organizer.trackLength - 1).selected = true;
@@ -188,6 +190,7 @@ class DefaultGroupFrames extends DefaultOrganizerButton {
     // splice in the frame group
     this.organizer.insertTrackItem(lowest, TrackItem.FrameGroup, frameGroup, false);
     this.spriteEditor.triggerHandler('group', selection, lowest, frameGroup);
+    this.spriteEditor.triggerHandler('clearUndoBuffer');
   }
 }
 
@@ -247,6 +250,7 @@ class DefaultUngroup extends DefaultOrganizerButton {
     // splice in the frame group
     this.organizer.insertTrackItem(lowest, TrackItem.FrameGroup, frameGroup, false);
     this.spriteEditor.triggerHandler('group', selection, lowest, frameGroup);
+    this.spriteEditor.triggerHandler('clearUndoBuffer');
   }
 }
 

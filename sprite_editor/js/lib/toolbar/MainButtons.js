@@ -53,12 +53,7 @@ class DefaultPaint extends DefaultToolbarButton {
   }
 
   loadSettings(settings) {
-    super.loadSettings(settings);
-    this.setBrushSize(settings.brushSize);
-  }
-
-  saveSettings() {
-    this.spriteEditor.saveSetting('brushSize', this.#brushSize);
+    this.setBrushSize(settings.brushSize, true);
   }
 
   activate(editor, bar) {
@@ -73,15 +68,18 @@ class DefaultPaint extends DefaultToolbarButton {
 
   enabled() {
     super.enabled();
-    if (this.settings.brushSize)
-      this.setBrushSize(this.settings.brushSize);
+    this.spriteEditor.grid.cursorVisible = true;
+    if (this.spriteEditor.settings.brushSize)
+      this.setBrushSize(this.spriteEditor.settings.brushSize);
   }
 
   //--------------------------------
 
-  setBrushSize(size) {
+  setBrushSize(size, init = false) {
     this.#brushSize = size;
     this.spriteEditor.grid.brushSize = size;
+    if (!init)
+      this.spriteEditor.saveSetting('brushSize', this.#brushSize);
     const toolOpts = document.getElementById('toolOptsContainer');
     let sel = toolOpts.querySelectorAll('img.selected');
     if (sel.length > 0) 
@@ -117,10 +115,11 @@ class DefaultPaint extends DefaultToolbarButton {
    * Apply the current paint mode to the hovered cell.
    */
   #applyPaint(x, y) {
-    if (this.spriteEditor.grid.hoveredX === null || this.#painting === null || !this.inSelection(x, y)) return;
+    if (this.spriteEditor.grid.hoveredX === null || this.#painting === null) return;
     for (let xp = 0; xp < this.#brushSize; xp++)
       for (let yp = 0; yp < this.#brushSize; yp++)
-        this.spriteEditor.grid.paintCell(x + xp, y + yp, true);
+        if (this.inSelection(x + xp, y + yp))
+          this.spriteEditor.grid.paintCell(x + xp, y + yp, true);
 
     this.spriteEditor.grid.refreshGrid();
   }
@@ -175,12 +174,7 @@ class DefaultErase extends DefaultToolbarButton {
   }
 
   loadSettings(settings) {
-    super.loadSettings(settings);
-    this.setEraseSize(settings.eraseSize);
-  }
-
-  saveSettings() {
-    this.spriteEditor.saveSetting('eraseSize', this.#eraseSize);
+    this.setEraseSize(settings.eraseSize, true);
   }
 
   activate(editor, bar) {
@@ -195,14 +189,17 @@ class DefaultErase extends DefaultToolbarButton {
 
   enabled() {
     super.enabled();
-    if (this.settings.eraseSize)
-      this.setEraseSize(this.settings.eraseSize);
+    this.spriteEditor.grid.cursorVisible = true;
+    if (this.spriteEditor.settings.eraseSize)
+      this.setEraseSize(this.spriteEditor.settings.eraseSize);
   }
 
   //--------------------------------
 
-  setEraseSize(size) {
+  setEraseSize(size, init = false) {
     this.#eraseSize = size;
+    if (!init)
+      this.spriteEditor.saveSetting('eraseSize', this.#eraseSize);
     this.spriteEditor.grid.brushSize = size;
     const toolOpts = document.getElementById('toolOptsContainer');
     let sel = toolOpts.querySelectorAll('img.selected');
@@ -233,7 +230,8 @@ class DefaultErase extends DefaultToolbarButton {
     if (this.#painting !== null) {
       for (let xp = 0; xp < this.#eraseSize; xp++)
         for (let yp = 0; yp < this.#eraseSize; yp++)
-          this.#applyErase(x + xp, y + yp);
+          if (this.inSelection(x + xp, y + yp))
+            this.#applyErase(x + xp, y + yp);
 
       this.spriteEditor.grid.refreshGrid();
     }
@@ -303,6 +301,8 @@ class DefaultUndo extends DefaultToolbarButton {
     editor.addHandler(this, 'clearGrid', () => { if (!this.#redo) { this.#cleared(); this.#redo = false; } });
     editor.addHandler(this, 'captureUndo', () => { this.#captureAll(); });
     editor.addHandler(this, 'redo', () => { this.#redo = true; });
+
+    editor.addHandler(this, 'clearUndoBuffer', () => { this.#cleared(); this.#redo = false; })
   }
 
   enabled() {
@@ -743,10 +743,14 @@ class DefaultSaveSprite extends DefaultToolbarButton {
   //--------------------------------
 
   #saveFrame() {
-    const a = document.createElement('a');
-    a.href = this.spriteEditor.grid.toDataURL('image/png');
-    a.download = 'sprite.png';
-    a.click();
+    const fileName = window.prompt('Enter the filename', 'sprite.png');
+
+    if (fileName) {
+      const a = document.createElement('a');
+      a.href = this.spriteEditor.grid.toDataURL('image/png');
+      a.download = fileName;
+      a.click();
+    }
   }  
 }
 
@@ -877,6 +881,7 @@ class DefaultSelect extends DefaultToolbarButton {
     this.spriteEditor.selection = null;
     this.#selected = false;
     this.#selecting = false;
+    this.spriteEditor.triggerHandler('clearSelection');
   }
 
   start(button, x, y) {
@@ -905,6 +910,10 @@ class DefaultSelect extends DefaultToolbarButton {
   }
 
   finish(x, y) {
+    if (this.#selection.topLeft[0] === this.#selection.bottomRight[0] && this.#selection.topLeft[1] === this.#selection.bottomRight[1]) {
+      this.clearSelection();
+      return;
+    }
     if (!this.#selecting) return;
     this.#selected = true;
     this.updateSelection(x, y);
@@ -943,6 +952,7 @@ class DefaultSelect extends DefaultToolbarButton {
   pasteSelection() {
     if (!this.#clipboard) return;
     this.spriteEditor.grid.pasteSelection(this.#clipboard);
+    this.clearSelection();
   }
 
   #handleKeyDown(key, modifiers) {
@@ -1092,7 +1102,7 @@ class DefaultOnionSkin extends DefaultToolbarButton {
   #toggleOnionSkin() {
     this.#skinning = !this.#skinning;
     if (this.#skinning) 
-      this.spriteEditor.grid.onionSkin = this.spriteEditor.scrubber.currentFrame;
+      this.spriteEditor.grid.onionSkin = this.spriteEditor.organizer.currentFrame;
     else 
       this.spriteEditor.grid.onionSkin = null;
   }
@@ -1106,14 +1116,14 @@ class DefaultOnionSkin extends DefaultToolbarButton {
     await this.spriteEditor.grid.setPreviousOnionSkin(null);
     await this.spriteEditor.grid.setNextOnionSkin(null);
 
-    const frames = this.spriteEditor.scrubber.frames;
-    const idx = frames.indexOf(this.spriteEditor.scrubber.currentFrame);
+    const frames = this.spriteEditor.organizer.frames;
+    const idx = frames.indexOf(this.spriteEditor.organizer.currentFrame);
 
     let prevFrame = null, nextFrame = null;
     if (idx > 0)
       prevFrame = frames[idx - 1];
 
-    if (idx < this.spriteEditor.scrubber.trackLength - 1)
+    if (idx < this.spriteEditor.organizer.trackLength - 1)
       nextFrame = frames[idx + 1];
 
     if ((showPrevious && showPrevious.checked) && prevFrame && prevFrame.image)
@@ -1129,7 +1139,10 @@ class DefaultRotate extends DefaultToolbarButton {
   #rotationCenter = null;
   #startAngle = 0;
   #prevColor = null;
+  #scratch = null;
   #scratchCtx = null;
+  #width;
+  #height;
 
   constructor() {
     super('RotatePixels', 'Rotate pixels in the frame');
@@ -1207,19 +1220,34 @@ class DefaultRotate extends DefaultToolbarButton {
 
   activate(editor, bar) {
     super.activate(editor, bar);
-    this.#scratchCtx = document.getElementById('scratch').getContext('2d', {
-      alpha: true,
-      colorType: 'float16',
-      willReadFrequently: true
-    });
 
     // register to handle events
-    editor.addHandler(this, 'mouseDown', (button, x, y) => { if (button === 'left') this.#setCenter(x, y); });
+    editor.addHandler(this, 'mouseDown', (button, x, y) => { if (button === 'left') this.#startRotate(x, y); });
     editor.addHandler(this, 'mouseUp', (target) => { if (target === this.spriteEditor.grid.mainCanvas) this.#clearCenter(); });
     editor.addHandler(this, 'mouseMove', (x, y) => { if (this.#rotationCenter !== null) this.#rotate(x, y); });
   }
 
   //--------------------------------
+
+  #setupCanvas() {
+    const w = this.spriteEditor.grid.cellsX, h = this.spriteEditor.grid.cellsY;
+    if (!this.#scratch || !(this.#width === w && this.#height === h)) {
+      this.#width = w;
+      this.#height = h;
+      
+      this.#scratch = document.createElement('canvas');
+      this.#scratch.classList.add('hidden','scratchCanvas');
+      this.#scratch.width = this.#width;
+      this.#scratch.height = this.#height;
+      document.getElementById('grid-view').appendChild(this.#scratch);
+
+      this.#scratchCtx = this.#scratch.getContext('2d', {
+        alpha: true,
+        colorType: 'unorm8',
+        willReadFrequently: true
+      });
+    }
+  }
 
   #setFixedDirection(dir) {
     this.#direction = dir;
@@ -1234,15 +1262,18 @@ class DefaultRotate extends DefaultToolbarButton {
       this.spriteEditor.grid.rotate90CCW();
   }  
 
-  #setCenter(x, y) {
+  #startRotate(x, y) {
+    this.#setupCanvas();
+    
     this.#rotationCenter = [x, y];
     this.#startAngle = 0;
 
     this.spriteEditor.triggerHandler('captureUndo');
     this.#scratchCtx.imageSmoothingEnabled = document.getElementById('freeRotateSmoothing').checked;
+    //this.#scratchCtx.drawImage()
 
     const e = document.getElementById('editor').style;
-    document.getElementById('scratch').classList.remove('hidden');
+    this.#scratch.classList.remove('hidden');
     this.#prevColor = e.backgroundColor;
     e.backgroundColor = 'transparent';
     this.#draw(0);
@@ -1254,7 +1285,7 @@ class DefaultRotate extends DefaultToolbarButton {
     g.contentArray = arr;
 
     this.#rotationCenter = null;
-    document.getElementById('scratch').classList.add('hidden');
+    this.#scratch.classList.add('hidden');
     document.getElementById('editor').style.backgroundColor = this.#prevColor;
   }
 
@@ -1273,7 +1304,7 @@ class DefaultRotate extends DefaultToolbarButton {
     ctx.save();
     ctx.translate(rc[0], rc[1]);
     ctx.rotate(0.01745 * (this.#startAngle + angle));
-    ctx.drawImage(g.previewCanvas, -rc[0], -rc[1], g.cellsX, g.cellsY);
+    ctx.drawImage(this.spriteEditor.organizer.currentFrame.layerImage, -rc[0], -rc[1], g.cellsX, g.cellsY);
     ctx.restore();
   }
 }

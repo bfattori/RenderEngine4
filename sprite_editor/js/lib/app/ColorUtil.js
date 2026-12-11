@@ -242,32 +242,36 @@ export default class ColorUtil {
         const stack = [startPos];
         pixels[startPos] = fillColor32;
 
+        let lb, tb, rb, bb;
         while (stack.length > 0) {
             const pos = stack.pop();
             const x = pos % ctxWidth;
 
             // Check West (Left)
+            
             if (x > left && pixels[pos - 1] === targetColor) {
             pixels[pos - 1] = fillColor32;
             stack.push(pos - 1);
             }
 
             // Check East (Right)
-            if (x < width - 1 && pixels[pos + 1] === targetColor) {
+            if (x <= (left + width - 1) && pixels[pos + 1] === targetColor) {
             pixels[pos + 1] = fillColor32;
             stack.push(pos + 1);
             }
 
             // Check North (Up)
-            const north = pos - width;
-            if (north >= top && pixels[north] === targetColor) {
+            const north = pos - ctxWidth;
+            let y = Math.floor(north / ctxWidth);
+            if (y >= top && pixels[north] === targetColor) {
             pixels[north] = fillColor32;
             stack.push(north);
             }
 
             // Check South (Down)
-            const south = pos + width;
-            if (south < (top + height) * ctxWidth && pixels[south] === targetColor) {
+            const south = pos + ctxWidth;
+            y = Math.floor(south / ctxWidth);
+            if (y < (top + height + 1) && pixels[south] === targetColor) {
             pixels[south] = fillColor32;
             stack.push(south);
             }

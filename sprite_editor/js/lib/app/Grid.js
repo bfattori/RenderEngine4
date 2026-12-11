@@ -71,10 +71,13 @@ export default class Grid {
   #currentAction = Grid.ACTIONS.none;
   #editorInst;
 
+  // selections and skinning
   #selection = null;
   #skinFrame = null;
   #skinPrev = null;
   #skinNext = null;
+
+  #drawCursor = true;
 
   /**
    * Create a new grid with the given display size and the number of cell
@@ -224,6 +227,14 @@ export default class Grid {
 
   set selection(value) {
     this.#selection = value;
+  }
+
+  get cursorVisible() {
+    return this.#drawCursor;
+  }
+
+  set cursorVisible(state) {
+    this.#drawCursor = state;
   }
 
   // =====================================================================
@@ -521,7 +532,7 @@ export default class Grid {
 
 
     // Hover highlight: a high-contrast double outline.
-    if (this.#hoverX !== null) {
+    if (this.#hoverX !== null && this.#drawCursor) {
       const hx = this.#hoverX * this.#cellSizeX;
       const hy = this.#hoverY * this.#cellSizeY;
       ctx.lineWidth = 3;

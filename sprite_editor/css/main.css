@@ -105,7 +105,7 @@ button.warning:hover { background: #a30000;}
   position: relative;
 }
 
-#scratch {
+.scratchCanvas {
   image-rendering: pixelated;
   position: absolute;
   top: 0;

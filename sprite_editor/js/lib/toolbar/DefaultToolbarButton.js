@@ -11,8 +11,6 @@ export default class DefaultToolbarButton {
 
   #selection = null;
 
-  #settings = {};
-  
   constructor(name = 'Default Button', description = 'This is the default toolbar button') {
     this.#name = name;
     this.#description = description;
@@ -37,10 +35,6 @@ export default class DefaultToolbarButton {
     
     this.#setHotkey();
     bar.appendChild(this.#button);
-  }
-
-  get settings() {
-    return this.#settings;
   }
 
   /**
@@ -121,7 +115,7 @@ export default class DefaultToolbarButton {
    * @returns {boolean} `true` if the position is in the selection
    */
   inSelection(x, y) {
-    if (this.selection === null) return true; // nothing selected, always true
+    if (this.#selection === null) return true; // nothing selected, always true
 
     const tl = this.#selection.topLeft;
     const br = this.#selection.bottomRight;
@@ -184,7 +178,7 @@ export default class DefaultToolbarButton {
         if (activate && mod === modifier) {
           let btn = this.spriteEditor.plugins.getButton($name)
           if (!btn)
-            btn = this.spriteEditor.plugins.getAnimationButton($name);
+            btn = this.spriteEditor.plugins.getOrganizerButton($name);
           prevent = this.spriteEditor.plugins.enableButton(btn);
         }
         
@@ -213,9 +207,11 @@ export default class DefaultToolbarButton {
         cells: cells
       };
     });
+    editor.addHandler(this, 'clearSelection', () => {
+      this.#selection = null;
+    });
 
     editor.addHandler(this, 'loadSettings', settings => this.loadSettings(settings));
-    editor.addHandler(this, 'saveSettings', () => { this.saveSettings(); })
 
     this.#addToToolbar(bar);
   }
@@ -227,6 +223,7 @@ export default class DefaultToolbarButton {
    * @returns {boolean} `true` if a default event handler tied to the hotkey should be prevented
    */
   enabled() {
+    this.spriteEditor.grid.cursorVisible = false;
     this.#button.classList.add('enabled');
     this.#enabled = true;
   }
@@ -262,7 +259,6 @@ export default class DefaultToolbarButton {
   }
 
   loadSettings(settings) {
-    this.#settings = settings;
   }
 
   saveSettings() {

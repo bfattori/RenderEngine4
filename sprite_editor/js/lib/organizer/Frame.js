@@ -113,6 +113,10 @@ export default class Frame extends TrackItem {
     setTimeout(async() => await this.redrawImage(), 0);
   }
 
+  get layerImage() {
+    return this.#layerImage;
+  }
+
   get workspaceImage() {
     return this.#combinedImage;
   }
@@ -173,6 +177,7 @@ export default class Frame extends TrackItem {
     layer.frame = this;
     this.#layers.push(layer);
 
+    this.organizer.spriteEditor.triggerHandler('clearUndoBuffer');
     this.#layersMgr.update();
     this.#layersMgr.selectedLayer = layer;
   }
@@ -180,12 +185,14 @@ export default class Frame extends TrackItem {
   insertLayer(layer, at) {
     this.#layers.splice(at, 0, layer);
     layer.frame = this;
+    this.organizer.spriteEditor.triggerHandler('clearUndoBuffer');
     this.#layersMgr.update();
   }
 
   deleteLayer(layer = this.activeLayer) {
     const idx = this.#layers.indexOf(layer);
     this.#layers.splice(idx, 1);
+    this.organizer.spriteEditor.triggerHandler('clearUndoBuffer');
     this.#layersMgr.update();
   }
 
@@ -194,6 +201,7 @@ export default class Frame extends TrackItem {
     newLayer.layersOrganizer = this;
     newLayer.frame = this;
     this.#layers.push(newLayer)
+    this.organizer.spriteEditor.triggerHandler('clearUndoBuffer');
     this.#layersMgr.update();
   }  
 
@@ -254,13 +262,17 @@ export default class Frame extends TrackItem {
     this.#combinedImage = null;
   }
 
+  async bitmapFromImageData(imgData) {
+    return await createImageBitmap(imgData, 0, 0, this.width, this.height);
+  }
+
   async getLayeredImage(ignoreVisibility = false) {
     const ctx = this.#scratch.getContext('2d', {alpha: true, willReadFrequently: true});
     ctx.clearRect(0, 0, this.width, this.height);
     for (let i = 0; i < this.#layers.length; i++) {
       const layer = this.#layers[i];
       if ((ignoreVisibility || layer.isVisible) && layer.rawImageData) {
-        const bitmap = await createImageBitmap(layer.rawImageData, 0, 0, this.width, this.height);
+        const bitmap = await this.bitmapFromImageData(layer.rawImageData);
         ctx.drawImage(bitmap, 0, 0);
         bitmap.close();
       }
@@ -274,6 +286,7 @@ export default class Frame extends TrackItem {
 
     this.#combinedImage = await this.getLayeredImage();
     this.#frameImage = await this.getLayeredImage(true);
+    this.#layerImage = await this.bitmapFromImageData(this.activeLayerImage);
     this.element.firstChild.getContext('2d', {alpha: true}).putImageData(this.#frameImage, 0, 0);
   }
 

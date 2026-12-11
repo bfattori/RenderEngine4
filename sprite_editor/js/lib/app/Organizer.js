@@ -304,6 +304,7 @@ export default class WorkspaceOrganizer {
 
     this.#track.push(created);
     this.update();
+    this.spriteEditor.triggerHandler('clearUndoBuffer');
     this.spriteEditor.triggerHandler('trackAdd', type, created);
   }
 
@@ -335,6 +336,7 @@ export default class WorkspaceOrganizer {
     this.update();
 
     this.frozen = false;
+    this.spriteEditor.triggerHandler('clearUndoBuffer');
     this.spriteEditor.triggerHandler('trackInsert', num, type, created);
   }
 

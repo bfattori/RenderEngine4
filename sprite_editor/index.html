@@ -14,12 +14,6 @@
     // create the Sprite Editor
     import SpriteEditor from './js/SpriteEditor.js';
     const spriteEditor = SpriteEditor.getInstance(document.getElementById('editor'), document.getElementById('preview'));
-
-    // Load toolbars
-    import mainButtons from './js/lib/toolbar/MainButtons.js';
-    import organizerButtons from './js/lib/toolbar/OrganizerButtons.js';
-    mainButtons();
-    organizerButtons();
   </script>
 </head>
 <body>
@@ -39,7 +33,6 @@
             <div id="editor-toolbar"></div>
             <div id="grid-view">
               <canvas id="editor" width="512" height="512"></canvas>
-              <canvas id="scratch" class="hidden" width="32" height="32"></canvas>
             </div>
             
             <div id="editor-tabs">
@@ -70,33 +63,13 @@
           <div class="panel">
             <div id="properties-tabs" class="tabs">
               <div class="tab-headers">
-                <label for="colors-palette" class="selected">Colors &amp; Palette</label>
-                <label for="layers-preview">Layers &amp; Preview</label>
+                <label for="layers-preview" class="selected">Layers &amp; Preview</label>
+                <label for="colors-palette">Colors &amp; Palette</label>
                 <label for="tools-filters">Tools &amp; Filters</label>
               </div>
 
-              <!-- Colors & Palette Tab -->
-              <div id="colors-palette" class="tab visible">
-
-                <!-- Colors -->
-                <div class="section-title">Colors</div>
-                <div class="row colors">
-                  <label>Foreground <input type="color" id="fg" value="#ffffff" alpha/>
-                    <input type="range" id="fg-alpha" min="0" max="1" step="0.01" value="1.0" class="alpha-slider">
-                  </label>
-                  <label>Background <input type="color" id="bg" value="#000000" alpha/>
-                    <input type="range" id="bg-alpha" min="0" max="1" step="0.01" value="0.0" class="alpha-slider">
-                  </label>
-                </div>
-              
-                <!-- Color Palette -->
-                <div class="section-title">Palette</div>
-                <div id="previous-colors" class="row"></div>
-
-              </div>
-
-              <!-- Colors & Palette Tab -->
-              <div id="layers-preview" class="tab">
+              <!-- Layers & Preview Tab -->
+              <div id="layers-preview" class="tab visible">
 
                 <!-- Layers -->
                 <div class="layer-toolbar">
@@ -126,6 +99,26 @@
                   </div>
                   <canvas id="preview" width="16" height="16" class="bg-checkerboard-32"></canvas>
                 </div>
+
+              </div>
+
+              <!-- Colors & Palette Tab -->
+              <div id="colors-palette" class="tab">
+
+                <!-- Colors -->
+                <div class="section-title">Colors</div>
+                <div class="row colors">
+                  <label>Foreground <input type="color" id="fg" value="#ffffff" alpha/>
+                    <input type="range" id="fg-alpha" min="0" max="1" step="0.01" value="1.0" class="alpha-slider">
+                  </label>
+                  <label>Background <input type="color" id="bg" value="#000000" alpha/>
+                    <input type="range" id="bg-alpha" min="0" max="1" step="0.01" value="0.0" class="alpha-slider">
+                  </label>
+                </div>
+              
+                <!-- Color Palette -->
+                <div class="section-title">Palette</div>
+                <div id="previous-colors" class="row"></div>
 
               </div>
 

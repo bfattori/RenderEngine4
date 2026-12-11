@@ -2,8 +2,10 @@ import EditorConfig from './lib/app/EditorConfig.js';
 
 import ColorUtil from './lib/app/ColorUtil.js';
 import DefaultToolbarButton from './lib/toolbar/DefaultToolbarButton.js';
-import TrackItem from './lib/organizer/Item.js';
-import Frame from './lib/organizer/Frame.js';
+
+// toolbars
+import mainButtons from './lib/toolbar/MainButtons.js';
+import organizerButtons from './lib/toolbar/OrganizerButtons.js';
 
 import Grid from './lib/app/Grid.js';
 import Filters from './lib/filters/Filters.js';
@@ -151,6 +153,10 @@ export default class SpriteEditor {
 
   //-------------------------------------------
 
+  get settings() {
+    return this.#fileSystem.getSettings();
+  }
+
   /**
    * Retrieve a single setting by name.
    * @param {String} setting - The name of the setting
@@ -172,7 +178,8 @@ export default class SpriteEditor {
 
   async initialize() {
     const settings = await this.#fileSystem.loadSettings();
-    this.#grid = new Grid(this, this.#editorEl.width, this.#editorEl.height, 32, 32, this.#editorEl);
+
+    this.#grid = new Grid(this, this.#editorEl.width, this.#editorEl.height, settings.gridX, settings.gridY, this.#editorEl);
     this.#organizer.grid = this.#grid;
 
     // interface elements
@@ -180,6 +187,10 @@ export default class SpriteEditor {
     document.getElementById('grid-size-x').value = settings.gridX;
     document.getElementById('grid-size-y').value = settings.gridY;
     this.#bindUI();
+
+    // load toolbars
+    mainButtons();
+    organizerButtons();
 
     // load filters
     this.#filters.loadFilters();
@@ -277,8 +288,8 @@ export default class SpriteEditor {
     [ /* general */
       'cut', 'copy', 'paste', 'undo', 'redo', 'captureUndo', 'frame',
       'mouseDown', 'mouseUp', 'mouseLeave', 'mouseMove', 'contextMenu', 
-      'keyDown', 'keyUp', 'keyPress', 'preDraw', 'selection',
-      'loadSettings', 'saveSettings',
+      'keyDown', 'keyUp', 'keyPress', 'preDraw', 'selection', 'clearSelection',
+      'loadSettings', 'saveSettings', 'clearUndoBuffer',
 
       /* editor actions */
       'zoomIn', 'zoomOut', 'zoomReset', 'clearGrid', 'updatePreview',
