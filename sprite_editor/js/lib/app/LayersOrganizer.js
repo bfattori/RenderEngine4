@@ -12,9 +12,6 @@ export default class LayersOrganizer {
     this.#editor = editor;
     this.#layersEl = document.getElementById('layer-select');
 
-    this.#editor.addHandler(this, 'updatePreview', () => {
-        this.#updateSelectedLayer(); 
-    });
     this.#wireUI();
   }
 
@@ -83,11 +80,6 @@ export default class LayersOrganizer {
   getLayers() {
     return this.frame.layers;
   } 
-
-  #updateSelectedLayer(layer = this.selectedLayer) {
-    if (layer)
-      layer.setThumbnail(this.spriteEditor.grid.previewImage)
-  }
 
   update() {
     this.#layersEl.innerHTML = '';

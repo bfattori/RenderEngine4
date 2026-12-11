@@ -75,7 +75,9 @@ class DefaultCopy extends DefaultOrganizerButton {
       this.organizer.addTrackItem(item.type, item);
     });
 
-    this.organizer.grid.updatePreview();
+    this.organizer.spriteEditor.layersOrganizer.update();
+
+    this.organizer.trackIndex = 0;  
   }
 }
 
@@ -117,9 +119,10 @@ class DefaultDelete extends DefaultOrganizerButton {
 
       const lowest = items[0].trackIndex;
       if (lowest > this.organizer.trackLength - 1)
-        this.organizer.trackIndex = this.organizer.trackLength - 1;
+        this.organizer.getTrackItem(this.organizer.trackLength - 1).selected = true;
       else 
-        this.organizer.update(); // prevent double update
+        this.organizer.firstTrackItem.selected = true;
+        
     }
   }  
 

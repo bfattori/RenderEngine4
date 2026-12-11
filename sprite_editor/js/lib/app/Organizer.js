@@ -87,6 +87,10 @@ export default class WorkspaceOrganizer {
     return this.#trackEl;
   }
 
+  get firstTrackItem() {
+    return this.getTrackItem(0);
+  }
+
   /**
    * Returns the currently selected frames
    * @returns {Array<TrackItem>} An array of selected frames
@@ -316,14 +320,14 @@ export default class WorkspaceOrganizer {
 
     let created;
 
-    if (copy)
+    if (copy) {
       if (type === TrackItem.Frame) {
         created = item ? Frame.from(item, num) : new Frame(this, num, this.grid.cellsX, this.grid.cellsY, null);
         created.group = null;
       } else if (type === TrackItem.FrameGroup) {
         created = item ? FrameGroup.from(item, num) : new FrameGroup(this, 'New Group', this.#itemIndex);
       }
-    else
+    } else
       created = item;
 
     this.#track.splice(num, 0, created);

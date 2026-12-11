@@ -22,7 +22,7 @@ export default class Frame extends TrackItem {
       // copy the layers
       layers = frame.layers.map(layer => {
         const newLayer = new FrameLayer(layer.name);
-        newLayer.rawImageData = new ImageData(layer.rawImageData);
+        newLayer.rawImageData = new ImageData(layer.rawImageData.data, frame.width, frame.height);
         return newLayer;
       });
     }
@@ -295,9 +295,9 @@ export default class Frame extends TrackItem {
     out.width = this.#width;
     out.height = this.#height;
     ctx.imageSmoothingEnabled = false;
-    if (this.image)
-      ctx.putImageData(this.image, 0, 0);
-
+    if (this.#combinedImage)
+      ctx.putImageData(this.#combinedImage, 0, 0);
+    
     container.appendChild(out);
 
     if (this.group) {

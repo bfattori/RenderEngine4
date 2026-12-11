@@ -93,7 +93,9 @@ export default class FrameLayer {
       showEl.classList.remove('hidden');
     
     setTimeout(async () => {
+      this.layersOrganizer.spriteEditor.organizer.frozen = true;
       this.layersOrganizer.spriteEditor.triggerHandler('updatePreview');
+      this.layersOrganizer.spriteEditor.organizer.frozen = false;
     }, 0);
   }
 
@@ -172,9 +174,10 @@ export default class FrameLayer {
     this.#optEl.appendChild(transparency);
 
     this.#optEl.addEventListener('click', (e) => {
-      if (e.target === showLayer)
+      if (e.target === showLayer) {
         this.isVisible = !this.isVisible;
-      else
+        e.stopPropagation();
+      } else if (!this.isSelected)
         this.#layersOrg.selectedLayer = this;
     });
     
