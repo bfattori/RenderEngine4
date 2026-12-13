@@ -4,3 +4,5 @@ RenderEngine4.code-workspace
 /node_modules
 /docs
 /experiments
+/sprite_editor/agent_work
+/sprite_editor/agent_results
