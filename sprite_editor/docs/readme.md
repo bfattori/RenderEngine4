@@ -1,7 +1,7 @@
 # RenderEngine4 Sprite Sheet Editor
 
 ## **The Pixel Editor**
-![Sprite Editor](image-3.png)
+![Sprite Editor](image.png)
 
 The grid can be resized for any dimensions, allowing for the
 creation of odd shaped sprites. The editor is the workarea where pixel editing
