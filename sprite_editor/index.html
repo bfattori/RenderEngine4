@@ -10,10 +10,14 @@
   <link rel="stylesheet" href="css/organizer.css">
   <link rel="stylesheet" href="css/layers.css">
   <link rel="stylesheet" href="css/settings.css">
+  <link rel="stylesheet" href="css/sheeteditor.css">
   <script type="module">
     // create the Sprite Editor
     import SpriteEditor from './js/SpriteEditor.js';
+    import SpriteSheetEditor from './js/SpriteSheetEditor.js';
+    
     const spriteEditor = SpriteEditor.getInstance(document.getElementById('editor'), document.getElementById('preview'));
+    const sheetEditor = SpriteSheetEditor.getInstance();
   </script>
 </head>
 <body>
@@ -165,11 +169,57 @@
         </div>
       </div>
       <div id="sprite-sheet" class="tab">
-        <div class="layout">
-          <div class="row">
-            <button id="export-sheet">Export Sprite Sheet</button>
+        <div id="sse-root">
+          <div id="sse-main">
+            <div id="sse-scroll" class="bg-checkerboard-24">
+              <div id="sse-sheetwrap">
+                <canvas id="sse-canvas"></canvas>
+                <canvas id="sse-overlay"></canvas>
+              </div>
+            </div>
           </div>
-          <div id="sheet-preview" class="row"></div>
+          <div id="sheet-organizer">
+          </div>
+          <div class="sse-side">
+            <div class="panel">
+              <div class="section-title">Sheet</div>
+              <div id="sse-props-box"></div>
+            </div>
+            <div id="sse-controls" class="panel">
+              <div class="section-title">Controls</div>
+              <div class="sse-field"><label>Zoom</label>
+                <button class="zoom-out" title="Zoom out">-</button>
+                <button class="zoom-in" title="Zoom in">+</button>
+                <button class="zoom-fit" title="Fix sheet to view">Fit</button>
+                <input type="range" class="sse-zoom" min="50" max="800" step="5" value="100"><span class="sse-zoom-label">100%</span>
+              </div>
+              <div class="sse-field"><label>Labels</label>
+                <input id="sse-labels-toggle" type="checkbox" checked>
+                <span>Show Sprite & State Labels Overlay</span>
+              </div>
+              <div class="sse-sep"></div>
+              <div class="sse-field"><label>State pad Y</label>
+                <input id="sse-state-padding" type="number" min="0" value="5">
+              </div>
+              <div class="sse-field"><label>Sprite pad X</label>
+                <input id="sse-sprite-pad-x" type="number" min="0" value="8">
+              </div>
+              <div class="sse-field"><label>Sprite pad Y</label>
+                <input id="sse-sprite-pad-y" type="number" min="0" value="8">
+              </div>
+              <div class="sse-sep"></div>
+              <div class="sse-buttons">
+                <button class="primary" id="sse-rearrange" title="Rearrange sprites into efficient rows">Auto Layout</button>
+                <button class="secondary" id="sse-save">Save</button>
+                <button class="secondary" id="sse-load">Load</button>
+                <input id="sse-load-file" type="file" accept=".json,application/json">
+                <button class="tertiary" id="sse-delete">Delete Selected</button>
+              </div>
+              <div class="sse-status" id="sse-status"></div>
+
+            </div>
+          </div>
+
         </div>
       </div>
       <div id="settings" class="tab">

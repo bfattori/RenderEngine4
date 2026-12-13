@@ -69,6 +69,8 @@ button.primary { background: #4a6cf7; border-color: #4a6cf7; color: #fff; }
 button.primary:hover { background: #5a7cff; }
 button.secondary { background: #3e33a1; border-color: #4a6cf7; color: #ddd;}
 button.secondary:hover { background: #554ba7;}
+button.tertiary { background: #185518; border-color: #4a6cf7; color: #ddd;}
+button.tertiary:hover { background: #236e23;}
 button.warning { background: #ff0000; border-color: #ffff00; color: #fff; font-weight: bold; }
 button.warning:hover { background: #a30000;}
 

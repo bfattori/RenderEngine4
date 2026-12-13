@@ -1,0 +1,38 @@
+    #sse-root { display: flex; flex-direction: row; gap: 10px; align-items: flex-start;  font-size: 10pt; }
+    #sse-root * { box-sizing: border-box; }
+    #sse-main { flex: 1 1 auto; min-width: 0; height: 764px;}
+    #sse-scroll {
+      width: 670px; height: 540px; overflow: auto; position: relative;
+      border: 1px solid #999;
+    }
+    #sse-sheetwrap { position: relative; }
+    #sse-canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; cursor: default; }
+    #sse-overlay { position: absolute; left: 0; top: 0; pointer-events: none; }
+    .sse-side { flex: 0 0 250px; display: flex; flex-direction: column; gap: 10px; }
+    .sse-field { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .sse-field label { 
+      flex: 0 0 92px; 
+      text-align: right; 
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #c5c5cc;
+      font-size: 10px; 
+    }
+    .sse-field input[type="text"], .sse-field input[type="number"], .sse-field select {
+      flex: 1 1 auto; min-width: 0; padding: 3px 5px; border: 1px solid #aaa; border-radius: 3px; font: inherit; font-size: 10pt;
+    }
+    .sse-field input[type="number"] { width: 70px; }
+    .sse-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .sse-buttons button {
+      padding: 4px 10px; border: 1px solid #888; border-radius: 3px;
+      font: inherit; cursor: pointer; color: #fff;
+    }
+    .sse-status { margin-top: 6px; color: #817d7d; font-size: 12px; min-height: 1.4em; white-space: pre-line; }
+    .sse-sep { border-top: 1px solid #4a4a4a; margin: 8px 0; }
+    #sse-load-file { display: none; }
+
+    #sheet-organizer {
+      position: absolute;
+      bottom: 91px;
+      font-size: 12pt;
+    }

@@ -457,6 +457,17 @@ export default class SpriteEditor {
       selectedTabs[tab.id] = label.textContent;
       this.saveSetting('tabs', selectedTabs);
     }
+
+    // special case - if the tab is "Sprite Sheet", or "Sprite Editor" move the organizer too
+    if (label.textContent === 'Sprite Sheet') {
+      const org = document.getElementById('frame-organizer');
+      const removed = org.parentElement.removeChild(org);
+      document.getElementById('sheet-organizer').appendChild(removed);
+    } else if (label.textContent === 'Sprite Editor') {
+      const org = document.getElementById('frame-organizer');
+      const removed = org.parentElement.removeChild(org);
+      document.getElementById('editor-tabs').appendChild(removed);
+    }
   }
 
   /**
