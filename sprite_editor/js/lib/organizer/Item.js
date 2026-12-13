@@ -143,12 +143,12 @@ export default class TrackItem {
       span.textContent = this.#spriteName;
       this.organizer.isEditingText = false;
       span.classList.remove('hidden');
-      if (e.target.parentElement) e.target.remove();
+      if (e.target) e.target.remove();
     });
     i.addEventListener('focusout', (e) => {
       this.organizer.isEditingText = false;
       span.classList.remove('hidden');
-      //if (e.target.parentElement) e.target.remove();
+      if (e.target) e.target.remove();
     });
   }
 }
