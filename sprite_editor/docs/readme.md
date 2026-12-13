@@ -9,11 +9,30 @@
 ## **Layers**
 ![Layers](image-1.png)
 
+### Sprite Editor Features
+
+- **Pixel Editor**: The grid can be resized for any dimensions, allowing for the
+  creation of odd shaped sprites. The editor is the workarea where pixel editing
+  happens. Tools include painting and erasing pixels, shifting pixels, flipping/mirroring 
+  pixels, and both fixed and free rotation. Additionally, onion-skinning can be toggled
+  to show the previous and next frames ghosted over the current frame being edited.
+- **Layers**: Sprites can be comprised of several layers. Layering gives the ability
+  to edit different parts of the same sprite in separate layers. Layers can be
+  reorganized.
+- **The Organizer**: Frames can be grouped into states, where each state has its 
+  own properties (e.g., name, frames, animation speed, etc.). The organizer is shared
+  between the sprite and sheet editor.
+- **Filters**: The editor can apply several filters to the pixels in a sprite, or
+  within a selected area, allowing for the flexibility to modify fine details.
+- **Palettes**: The editor has a palette editor that can be used to define the colors of
+  a sprite, or amongst several sprites. Palettes can be animated in the RenderEngine4.
+- **Workspace Autosave**: The entire workspace is autosaved to the IndexedDB in your
+  browser. It is updated every few seconds (configurable) so no work is lost.
+
 ## **Sprite Sheet Editor**
 ![Sprite Sheet Editor](image.png)
 
-## Editor features
-To assist with the development of games, it is useful to have some tools to improve the experience.
+### Sprite Sheet Editor features
 
 - **Editor view**: scrollable area with zoom (buttons, slider, fit; > 100%
   allowed; min zoom fits the whole sheet in the view).
@@ -23,7 +42,7 @@ To assist with the development of games, it is useful to have some tools to impr
 - **Drag & drop**: drag sprites anywhere; they snap vertically (and
   horizontally when edges align) to neighbours; overlapping drops are rejected
   with a red indication and revert.
-- **Properties box**: sheet name/width/height when nothing is selected
+- **Properties**: sheet name/width/height when nothing is selected
   (resizing rebuilds the sheet bitmap; shrinking below what fits all sprites
   shows an alert and reverts). With a selection: sprite name/size/origin and
   state name/fps/animation type/easing, all editable live.
