@@ -54,5 +54,5 @@ within a selected area, allowing for the flexibility to modify fine details.
 - **Controls**: Save, Load, Auto-layout (packs sprites into efficient rows
   grouped by height), label toggle, state padding, horizontal/vertical sprite
   padding, zoom, delete.
-- Labels (sprite name centered above its states, state names per row) are drawn
+- **Labels** (sprite name centered above its states, state names per row) are drawn
   on a separate overlay canvas so they never appear in the exported bitmap.
