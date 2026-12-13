@@ -28,7 +28,7 @@ div.notice {
 }
 h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
 p.hint { margin: 0 0 20px; color: #9a9aa5; font-size: 13px; }
-.layout { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
+.layout { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; height: 780px; }
 canvas#editor {
   background: #000;
   border: 1px solid #3c3c46;

@@ -1,18 +1,29 @@
 export default class TrackItem {
   static Frame = 1;
   static FrameGroup = 2;
-  
+
+  static #colorIdx = 0;
+
   #idx;
   #type;
   #selected = null;
   #element = null;
   #changed = true;
   #organizer = null;
+  #color;
 
-  constructor(organizer, idx, type) {
+  #spriteName = 'Sprite';
+
+  static Colors = ['0:blue', '0:green', '0:red', '0:purple', '1:orange', '1:yellow', '1:pink', '0:brown', '0:gray', '1:cyan'];
+
+  constructor(organizer, idx, type, spriteName, color) {
     this.#idx = idx;
     this.#type = type;
     this.#organizer = organizer;
+    this.#color = color || TrackItem.Colors[TrackItem.#colorIdx++];
+    if (TrackItem.#colorIdx > TrackItem.Colors.length) TrackItem.#colorIdx = 0;
+
+    this.#spriteName = spriteName || `Sprite ${Date.now().toString().substring(10)}`; 
   }
 
   get dirty() {
@@ -59,10 +70,28 @@ export default class TrackItem {
     return this.organizer.editing;
   }
 
+  set trackColor(color) {
+    this.#color = color;
+  }
+
+  get trackColor() {
+    return this.#color;
+  }
+
+  get spriteName() {
+    return this.#spriteName;
+  }
+
+  set spriteName(name) {
+    this.#spriteName = name;
+  }
+
   getSaveState() {
     return {
       type: this.type,
-      trackIndex: this.trackIndex
+      trackIndex: this.trackIndex,
+      spriteName: this.spriteName,
+      trackColor: this.trackColor
     };
   }
 
@@ -78,10 +107,48 @@ export default class TrackItem {
     if (this.#changed) {
       this.#element.innerHTML = '';
       this.#element.classList.forEach(c => this.#element.classList.remove(c));
+
+      const spriteName = document.createElement('div');
+      spriteName.classList.add('sprite-name');
+      const textBg = this.#color.split(':');
+      spriteName.style.backgroundColor = textBg[1];
+      spriteName.style.color = textBg[0] === '1' ? 'black' : 'white';
+
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = this.#spriteName;
+      spriteName.appendChild(nameSpan);
+
+      nameSpan.addEventListener('click', (e) => { this.organizer.isEditingText = true; this.editSpriteName(e); });
+      this.#element.appendChild(spriteName);      
+
       this.draw(this.#element, organizer);
       this.#changed = false;
     }
 
     return this.#element;
+  }
+
+  editSpriteName(e) {
+    e.target.classList.add('hidden');
+    const i = document.createElement('input');
+    i.classList.add('group-label');
+    i.value = this.#spriteName;
+    i.size = 20;
+    e.target.parentElement.appendChild(i);
+    i.select();
+
+    const span = e.target;
+    i.addEventListener('change', (e) => {
+      this.#spriteName = i.value;
+      span.textContent = this.#spriteName;
+      this.organizer.isEditingText = false;
+      span.classList.remove('hidden');
+      if (e.target.parentElement) e.target.remove();
+    });
+    i.addEventListener('focusout', (e) => {
+      this.organizer.isEditingText = false;
+      span.classList.remove('hidden');
+      //if (e.target.parentElement) e.target.remove();
+    });
   }
 }

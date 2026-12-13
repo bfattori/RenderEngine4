@@ -5,6 +5,7 @@ import Frame from '../organizer/Frame.js';
 import FrameGroup from '../organizer/FrameGroup.js';
 
 import Plugins from '../app/Plugins.js';
+import SpriteSheetEditor from '../../SpriteSheetEditor.js';
 
 class DefaultOrganizerButton extends DefaultToolbarButton {
   #organizer;
@@ -174,6 +175,20 @@ class DefaultGroupFrames extends DefaultOrganizerButton {
       }
     }
 
+    // When frames are of a different sprite, ask if they want to merge
+    let nameDiff = false, spriteName;
+    selection.forEach(item => {
+      if (spriteName && spriteName !== item.spriteName)
+        nameDiff = true;
+    });
+
+    if (nameDiff && !window.confirm(`There is more than one sprite name included in the selection. Merge into "${selection[0].spriteName}"?`)) {
+      alert('Cannot group frames from different sprites!');
+      return;
+    }
+
+    spriteName = selection[0].spriteName;
+
     // they can edit in the frame organizer
     let name = 'New Animation State';
 
@@ -182,7 +197,7 @@ class DefaultGroupFrames extends DefaultOrganizerButton {
     sorted = sorted.sort();
     const lowest = sorted[0], len = sorted.length;
 
-    const frameGroup = new FrameGroup(this.organizer, name, lowest, selection);
+    const frameGroup = new FrameGroup(this.organizer, name, lowest, spriteName, selection);
 
     // splice out the selected frames from the organizer's track
     this.organizer.track.splice(lowest, len);
@@ -254,13 +269,98 @@ class DefaultUngroup extends DefaultOrganizerButton {
   }
 }
 
+class DefaultAddFrameToSheet extends DefaultOrganizerButton {
+  constructor() {
+    super('FrameToSheet', 'Add selected frame to sprite sheet');
+  }
+  
+  get icon() {
+    return super.icon + 'frame.png';
+  }
+
+  get options() {
+    return {
+      hotkey: 'Shift+A',
+      momentary: true
+    };
+  }
+
+  enabled() {
+    super.enabled();
+    this.#addFrameToSpriteSheet()
+    this.disabled();
+  }
+
+  #addFrameToSpriteSheet() {
+    const sheetEditor = this.spriteEditor.spriteSheetEditor;
+    const selected = this.spriteEditor.organizer.selected;
+
+    if (selected)
+      selected.forEach(frame => {
+        const spriteName = frame.spriteName;
+        let sprite = sheetEditor.getSprite(spriteName);
+        if (!sprite) {
+          sheetEditor.addSprite(spriteName, frame.width, frame.height, [Math.floor(frame.width / 2), Math.floor(frame.height / 2)]);
+          sprite = sheetEditor.getSprite(spriteName);
+        }
+        
+        sprite.addState(SpriteSheetEditor.DEFAULT_STATE_NAME, [frame.frameImage]);
+      });
+  }
+}
+
+class DefaultAddStateToSheet extends DefaultOrganizerButton {
+  constructor() {
+    super('StateToSheet', 'Add selected state to sprite sheet');
+  }
+  
+  get icon() {
+    return super.icon + 'state.png';
+  }
+
+  get options() {
+    return {
+      hotkey: 'Shift+Alt+A',
+      momentary: true
+    };
+  }
+
+  enabled() {
+    super.enabled();
+    this.#addStateToSpriteSheet()
+    this.disabled();
+  }
+
+  #addStateToSpriteSheet() {
+    const sheetEditor = this.spriteEditor.spriteSheetEditor;
+    const selected = this.spriteEditor.organizer.selected;
+
+    if (selected) {
+      const frame = selected[0];
+      const group = frame.group;
+      if (group) {
+        const spriteName = frame.spriteName;
+
+        let sprite = sheetEditor.getSprite(spriteName);
+        if (!sprite) {
+          sheetEditor.addSprite(spriteName, frame.width, frame.height, [Math.floor(frame.width / 2), Math.floor(frame.height / 2)]);
+          sprite = sheetEditor.getSprite(spriteName);
+        }
+
+        sprite.addState(group.name, group.frameImages, group.fps, 'loop', 'linear');
+      }
+    }
+  }
+}
 
 // add organizer buttons
 const organizerButtons = () => {
   Plugins.getInstance().addOrganizerButtons(
     new DefaultAddFrame(), new DefaultCopy(), new DefaultDelete(),
     { spacer: 10 },
-    new DefaultGroupFrames(), new DefaultUngroup()
+    new DefaultGroupFrames(), new DefaultUngroup(),
+    {spacer: 10 },
+    new DefaultAddFrameToSheet(), new DefaultAddStateToSheet()
   );
 };
 

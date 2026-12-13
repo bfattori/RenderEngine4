@@ -24,6 +24,7 @@ export default class SpriteEditor {
   #filters;
   #plugins;
   #layers;
+  #sheetEditor;
   #editingText = false;
   #actionHandlers = new Map();
   #fileSystem;
@@ -114,7 +115,15 @@ export default class SpriteEditor {
 
   get layersOrganizer() {
     return this.#layers;
-  }  
+  } 
+  
+  set spriteSheetEditor(editor) {
+    this.#sheetEditor = editor;
+  }
+
+  get spriteSheetEditor() {
+    return this.#sheetEditor;
+  }
 
   /**
    * Called to tell every listener that the settings were updated,
@@ -466,7 +475,7 @@ export default class SpriteEditor {
     } else if (label.textContent === 'Sprite Editor') {
       const org = document.getElementById('frame-organizer');
       const removed = org.parentElement.removeChild(org);
-      document.getElementById('editor-tabs').appendChild(removed);
+      document.getElementById('editor-workspace').appendChild(removed);
     }
   }
 

@@ -1,8 +1,8 @@
     #sse-root { display: flex; flex-direction: row; gap: 10px; align-items: flex-start;  font-size: 10pt; }
     #sse-root * { box-sizing: border-box; }
-    #sse-main { flex: 1 1 auto; min-width: 0; height: 764px;}
+    #sse-main { flex: 1 1 auto; min-width: 0; height: 780px;}
     #sse-scroll {
-      width: 670px; height: 540px; overflow: auto; position: relative;
+      width: 670px; height: 525px; overflow: auto; position: relative;
       border: 1px solid #999;
     }
     #sse-sheetwrap { position: relative; }
@@ -33,6 +33,6 @@
 
     #sheet-organizer {
       position: absolute;
-      bottom: 91px;
+      bottom: 75px;
       font-size: 12pt;
     }

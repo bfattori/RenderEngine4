@@ -11,12 +11,14 @@ export default class WorkspaceOrganizer {
   #grid = null;
   #noUpdate = false;
   #layersOrg = null;
+  #expanded = false;
 
   #opts = {
     showFrames: true,
     showGroups: true,
     groupByType: false,
-    groupsFirst: true
+    groupsFirst: true,
+    groupSprites: true
   };
   
   constructor(editor, layersOrganizer) {
@@ -25,6 +27,19 @@ export default class WorkspaceOrganizer {
 
     this.#trackEl = document.querySelector('#frames div.scroller');
     this.#counterEl = document.getElementById('frame-number');
+
+
+    document.getElementById('organizer-expand').addEventListener('click', () => {
+      this.#expanded = !this.#expanded;
+      if (this.#expanded) {
+        document.getElementById('editor-workspace').classList.add('expanded');
+        document.getElementById('sheet-organizer').classList.add('expanded');
+      } else {
+        document.getElementById('editor-workspace').classList.remove('expanded');
+        document.getElementById('sheet-organizer').classList.remove('expanded');
+      }
+
+    });
 
     this.wireUI();
 
@@ -198,6 +213,15 @@ export default class WorkspaceOrganizer {
     this.update();
   }
 
+  get groupSprites() {
+    return this.#opts.groupSprites;
+  }
+
+  set groupSprites(state) {
+    this.#opts.groupSprites = state;
+    this.update();
+  }
+
   //------------------------------------------------------------------
 
   /**
@@ -323,7 +347,7 @@ export default class WorkspaceOrganizer {
 
     if (copy) {
       if (type === TrackItem.Frame) {
-        created = item ? Frame.from(item, num) : new Frame(this, num, this.grid.cellsX, this.grid.cellsY, null);
+        created = item ? Frame.from(item, num) : new Frame(this, num, this.grid.cellsX, this.grid.cellsY);
         created.group = null;
       } else if (type === TrackItem.FrameGroup) {
         created = item ? FrameGroup.from(item, num) : new FrameGroup(this, 'New Group', this.#itemIndex);
@@ -348,6 +372,7 @@ export default class WorkspaceOrganizer {
     opts.querySelector('input[name=orgGroups]').checked = options.showGroups;
     opts.querySelector('input[name=orgGroupBy]').checked = options.groupByType;
     opts.querySelector('input[name=orgGFirst]').checked = options.groupsFirst;
+    opts.querySelector('input[name=orgSprites]').checked = options.groupSprites;
   }
 
   wireUI() {
@@ -364,6 +389,7 @@ export default class WorkspaceOrganizer {
     opts.querySelector('input[name=orgGroups]').addEventListener('click', (e) => { this.showGroups = e.target.checked; });
     opts.querySelector('input[name=orgGroupBy]').addEventListener('click', (e) => { this.groupByType = e.target.checked; });
     opts.querySelector('input[name=orgGFirst]').addEventListener('click', (e) => { this.groupsFirst = e.target.checked; });
+    opts.querySelector('input[name=orgSprites]').addEventListener('click', (e) => { this.groupSprites = e.target.checked; });
   }
 
   #onMouseMove(e) {
@@ -396,6 +422,18 @@ export default class WorkspaceOrganizer {
     if (this.isEditingText) return;
 
     this.#trackEl.innerHTML = '';
+
+    const tNames = {};
+    if (this.groupSprites) {
+      this.#track.forEach(item => {
+        tNames[item.spriteName.toLowerCase()] = tNames[item.spriteName.toLowerCase()] || [];
+        tNames[item.spriteName.toLowerCase()].push(item);
+      });
+      this.#track = [];
+      Object.keys(tNames).forEach(spriteName => {
+        this.#track = this.#track.concat(tNames[spriteName]);
+      });
+    }
 
     if (this.groupByType) {
       // rearrange items

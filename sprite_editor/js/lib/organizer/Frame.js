@@ -27,7 +27,7 @@ export default class Frame extends TrackItem {
       });
     }
     
-    const newFrame = new Frame(frame.organizer, index, frame.width, frame.height);
+    const newFrame = new Frame(frame.organizer, index, frame.width, frame.height, frame.spriteName, frame.color);
     newFrame.layers = layers;
     newFrame.group = frame.group;
     newFrame.fps = frame.fps;
@@ -47,15 +47,15 @@ export default class Frame extends TrackItem {
       });
     }
 
-    const newFrame = new Frame(organizer, frame.trackIndex, frame.width, frame.height);
+    const newFrame = new Frame(organizer, frame.trackIndex, frame.width, frame.height, frame.spriteName, frame.trackColor);
     if (layers.length !== 0)
       newFrame.layers = layers;
 
     return newFrame;
   }
 
-  constructor(organizer, idx, width, height) {
-    super(organizer, idx, TrackItem.Frame);
+  constructor(organizer, idx, width, height, spriteName, color) {
+    super(organizer, idx, TrackItem.Frame, spriteName, color);
     this.#layersMgr = organizer.layersOrganizer;
     this.#width = width;
     this.#height = height;
@@ -287,7 +287,7 @@ export default class Frame extends TrackItem {
     this.#combinedImage = await this.getLayeredImage();
     this.#frameImage = await this.getLayeredImage(true);
     this.#layerImage = await this.bitmapFromImageData(this.activeLayerImage);
-    this.element.firstChild.getContext('2d', {alpha: true}).putImageData(this.#frameImage, 0, 0);
+    this.element.querySelector('canvas').getContext('2d', {alpha: true}).putImageData(this.#frameImage, 0, 0);
   }
 
   draw(container) {
@@ -318,6 +318,12 @@ export default class Frame extends TrackItem {
       fNum.classList.add('frame-number');
       fNum.textContent = this.trackIndex + 1;
       container.appendChild(fNum);
+    }
+
+    if (!this.group) {
+      const label = document.createElement('div');
+      label.classList.add('frame-spacer');
+      container.appendChild(label);
     }
   }
 }

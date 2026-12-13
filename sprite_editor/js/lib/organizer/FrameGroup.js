@@ -11,7 +11,7 @@ export default class FrameGroup extends TrackItem {
 
   static from(group, index = 0) {
     const newFrames = group.frames.map(frame => Frame.from(frame));
-    const newGroup = new FrameGroup(group.organizer, group.name, index, newFrames);
+    const newGroup = new FrameGroup(group.organizer, group.name, index, group.spriteName, newFrames);
     newGroup.easing = group.easing;
     newGroup.groupFPS = group.groupFPS;
     return newGroup;
@@ -19,7 +19,7 @@ export default class FrameGroup extends TrackItem {
 
   static fromSaveState(group, organizer) {
     const frames = group.frames.map(frame => Frame.fromSaveState(frame, organizer));
-    const newGroup = new FrameGroup(organizer, group.name, group.trackIndex, frames);
+    const newGroup = new FrameGroup(organizer, group.name, group.trackIndex, group.spriteName, frames);
     newGroup.fps = group.fps;
     newGroup.easing = group.easing;
     newGroup.frameIndex = group.frameIndex;
@@ -33,11 +33,10 @@ export default class FrameGroup extends TrackItem {
   #groupFPS;
   #easing = FrameGroup.EASING.linear;
 
-  static Colors = ['0:blue', '0:green', '0:red', '0:purple', '1:orange', '1:yellow', '1:pink', '0:brown', '0:gray', '1:cyan'];
   static #colorIdx = 0;
 
-  constructor(organizer, name, idx, frames = [], color, baseFPS = 30) {
-    super(organizer, idx, TrackItem.FrameGroup);
+  constructor(organizer, name, idx, spriteName, frames = [], baseFPS = 30, color) {
+    super(organizer, idx, TrackItem.FrameGroup, spriteName, color);
     this.#name = name;
     this.#frames = frames;
 
@@ -47,7 +46,7 @@ export default class FrameGroup extends TrackItem {
 
     this.#frames.forEach((frame, idx) => { frame.dirty; frame.trackIndex = idx, frame.selected = null; frame.group = this; });
     this.#groupFPS = baseFPS;
-    this.#color = color || FrameGroup.Colors[FrameGroup.#colorIdx++];
+    this.#color = color || TrackItem.Colors[FrameGroup.#colorIdx++];
   }
 
   get name() {
@@ -68,6 +67,10 @@ export default class FrameGroup extends TrackItem {
 
   get frames() {
     return this.#frames;
+  }
+
+  get frameImages() {
+    return this.#frames.map(frame => frame.frameImage);
   }
 
   get count() {
@@ -137,7 +140,7 @@ export default class FrameGroup extends TrackItem {
 
   setSelected(shiftHeld) {
     const target = this.selected.target;
-    const frame = this.#frames.find(frame => frame.element.firstChild === target);
+    const frame = this.#frames.find(frame => frame.element.querySelector('canvas') === target);
 
     if (frame) {
       frame.selected = { shiftKey: shiftHeld, fromGroup: true };

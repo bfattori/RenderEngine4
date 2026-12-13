@@ -34,11 +34,12 @@ export default class SpriteSheetEditor {
   static MIN_ZOOM = 0.5;
   static MAX_ZOOM = 8;
   static SNAP_THRESHOLD = 8;    // sheet pixels
+  static DEFAULT_STATE_NAME = 'default';
 
   static #instance = null;
-  static getInstance(width = 512, height = 512, background = '#1d203035') {
+  static getInstance(spriteEditor, width = 512, height = 512, background = '#1d203035') {
     if (SpriteSheetEditor.#instance === null) {
-      SpriteSheetEditor.#instance = new SpriteSheetEditor('demo_sheet', {
+      SpriteSheetEditor.#instance = new SpriteSheetEditor(spriteEditor, 'demo_sheet', {
         width: width,
         height: height,
         background: background
@@ -71,13 +72,17 @@ export default class SpriteSheetEditor {
   #showLabels = true;
   #bitmap = null;
   #statusTimer = null;
+  #spriteEditor;
 
   // ---- interaction ----
   #press = null;      // { x, y, sprite, wasSelected, origPos, moved }
   #dragInvalid = false;
   #loadInput = null;
 
-  constructor(name = 'spriteSheet', options = {}) {
+  constructor(spriteEditor, name = 'spriteSheet', options = {}) {
+    spriteEditor.spriteSheetEditor = this;
+
+    this.#spriteEditor = spriteEditor;
     this.#name = name;
     this.#width = options.width || SpriteSheetEditor.DEFAULT_WIDTH;
     this.#height = options.height || SpriteSheetEditor.DEFAULT_HEIGHT;
@@ -105,6 +110,7 @@ export default class SpriteSheetEditor {
     this.#root.querySelector('button.zoom-fit').addEventListener('click', () => this.fitZoom());
     this.#root.querySelector('input.sse-zoom').addEventListener('input', (e) => { this.zoom = e.target.value / 100; });
 
+    document.getElementById('sse-labels-toggle').addEventListener('change', (e) => { this.showLabels = e.target.checked; });
 
     document.getElementById('sse-rearrange').addEventListener('click', () => this.autoLayout());
     document.getElementById('sse-save').addEventListener('click', () => this.saveToFile());
@@ -613,7 +619,7 @@ export default class SpriteSheetEditor {
       this.#renderSheet();
       this.#renderOverlay();
       this.#dispatch('change');
-    } else if (p.wasSelected) {
+    } else if (p.wasSelected && this.#selectedSprite !== p.sprite) {
       // clicking an already-selected state unselects it
       this.#setSelection(null, null);
     }

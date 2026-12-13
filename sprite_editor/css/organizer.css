@@ -2,8 +2,15 @@
 #frame-organizer { 
   display: block;
   width: 650px;
-  height: 215px;
+  height: 230px;
+  transition: height 250ms ease-out;
 }
+
+#sheet-organizer.expanded #frame-organizer,
+#editor-workspace.expanded #frame-organizer {
+  height: 515px;
+}
+
 
 #organizer-toolbar {
   display: block; 
@@ -55,15 +62,29 @@ div.organizer-status-bar {
   display: block;
   position: absolute;
   width: 600px;
-  height: 115px;
+  height: 145px;
   border: 1px solid #383b58;
   top: 5px;
   overflow: auto clip;
   margin-left: 5px;
+  transition: height 250ms ease-out;
+}
+
+#editor-workspace.expanded #frames,
+#sheet-organizer.expanded #frames {
+  height: 420px;
 }
 
 #frames div.scroller {
   display: flex;
+  transition: height 250ms ease-out;
+}
+
+#editor-workspace.expanded #frames div.scroller,
+#sheet-organizer.expanded #frames div.scroller {
+  display: block;
+  height:390px;
+  overflow: auto;
 }
 
 #frames div.frames {
@@ -80,7 +101,8 @@ div.organizer-status-bar {
   border-radius: 10px;
   margin-right: 4px;
   z-index: 100;
-  overflow: clip;
+  /*overflow: clip;*/
+  top: 25px;
 }
 
 #frames div.group-frame.selected,
@@ -114,24 +136,38 @@ div.organizer-status-bar {
 
 div.frame-group {
   display: inline-block;
-  height: 80px;
+  height: 125px;
 }
 
+div.sprite-name {
+  position: absolute !important;
+  top: -23px !important;
+}
+
+div.sprite-name,
 div.group-label {
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: #000000;
   display: inline-block;
+  top: 23px; 
   position: relative;
-  top: -2px; 
   background-color: #a10d0d;
   text-align: center;
   width: 100%;
 }
 
+div.frame-spacer {
+  display: inline-block;
+  height: 15px;
+  width: 20px;
+}
+
+div.sprite-name input,
 div.group-label input {
   font-size: 90%;
+  width: 80px !important;
 }
 
 #org-options {
@@ -142,4 +178,46 @@ div.group-label input {
   height: 25px;
   font-size: 70%;
   padding: 2px 0;
+}
+
+#organizer-expand {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #605d89;
+  border-radius: 6px;
+  top: 16px;
+  right: 10px;
+  background-color: #2c2c3d;
+  background-image: url(../img/icons/up-chevron.png);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  cursor: pointer;
+}
+
+#organizer-expand:hover {
+  background-color: #59597a;
+}
+
+#sheet-organizer.expanded #organizer-expand,
+#editor-workspace.expanded #organizer-expand {
+  transform: scaleY(-1);
+}
+
+
+#sheet-organizer,
+#editor-workspace {
+  position: absolute;
+  width: 650px;
+  display: block;
+  bottom: 0px;
+  height: 230px;
+  z-index: 1000;
+  transition: height 250ms ease-out;
+}
+
+#sheet-organizer.expanded,
+#editor-workspace.expanded {
+  height: 515px;
 }

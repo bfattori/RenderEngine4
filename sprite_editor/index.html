@@ -17,7 +17,7 @@
     import SpriteSheetEditor from './js/SpriteSheetEditor.js';
     
     const spriteEditor = SpriteEditor.getInstance(document.getElementById('editor'), document.getElementById('preview'));
-    const sheetEditor = SpriteSheetEditor.getInstance();
+    const sheetEditor = SpriteSheetEditor.getInstance(spriteEditor);
   </script>
 </head>
 <body>
@@ -39,9 +39,10 @@
               <canvas id="editor" width="512" height="512"></canvas>
             </div>
             
-            <div id="editor-tabs">
+            <div id="editor-workspace">
               <div id="frame-organizer" class="panel">
                 <div id="organizer-toolbar"></div>
+                <div id="organizer-expand"></div>
                 
                 <div id="workspace-organizer">
                   <div id="frames">
@@ -53,9 +54,10 @@
                 
                 <div class="organizer-status-bar">
                   <div id="org-options">
-                    <input type="checkbox" name="orgFrames" checked value="frames">&nbsp;Show Frames
-                    <input type="checkbox" name="orgGroups" checked value="groups">&nbsp;Show States
-                    <input type="checkbox" name="orgGroupBy" value="groupBy">&nbsp;Group by Type
+                    <input type="checkbox" name="orgFrames" checked value="frames">&nbsp;Frames
+                    <input type="checkbox" name="orgGroups" checked value="groups">&nbsp;States
+                    <input type="checkbox" name="orgSprites" checked value="groupSprites">&nbsp;Group Sprites
+                    <input type="checkbox" name="orgGroupBy" value="groupBy">&nbsp;Group Types
                     <input type="checkbox" name="orgGFirst" checked value="gFirst" disabled>&nbsp;States First
                   </div>
                   <label id="frame-number">Track index: 1</label>
