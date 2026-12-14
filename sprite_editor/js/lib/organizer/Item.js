@@ -34,6 +34,10 @@ export default class TrackItem {
     return this.#organizer;
   }
 
+  get spriteEditor() {
+    return this.#organizer.spriteEditor;
+  }
+
   get trackIndex() {
     return this.#idx;
   }

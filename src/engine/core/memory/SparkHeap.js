@@ -1,10 +1,8 @@
 import { Logger } from '../lang/Console.js';
 import { SparkHeapConfig } from '../config/Config.js';
-import Context from '../../Context.js';
 import RenderEngineError from '../RenderEngineError.js';
 import Spark from './Spark.js';
 
-const ctx = Context.getInstance();
 let log;
 
 class SparkError extends RenderEngineError {

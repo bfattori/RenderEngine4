@@ -264,7 +264,7 @@ export default class SpriteEditor {
    */
   refreshPreview() {
     setTimeout(async() => {
-      const wsImage = this.#organizer.currentFrame ? await this.#organizer.currentFrame.getLayeredImage() : null;
+      const wsImage = this.#organizer.currentFrame ? await this.#organizer.currentFrame.editorPreviewImage : null;
       if (wsImage) {
         const image = await createImageBitmap(wsImage);
         this.#previewEl.width = this.#grid.cellsX;

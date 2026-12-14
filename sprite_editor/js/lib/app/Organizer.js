@@ -281,14 +281,14 @@ export default class WorkspaceOrganizer {
     if (this.#track[num]) {
       // exists - only update the image
       if (this.#track[num].type === TrackItem.Frame)
-        this.#track[num].activeLayerImage = image;
+        this.#track[num].activeLayerImageData = image;
       else if (this.#track[num].type === TrackItem.FrameGroup)
-        this.#track[num].frames[this.#track[num].frameIndex].activeLayerImage = image;
+        this.#track[num].frames[this.#track[num].frameIndex].activeLayerImageData = image;
 
     } else {
       // create a new frame
       this.#track[num] = new Frame(this, num, this.grid.cellsX, this.grid.cellsY);
-      this.#track[num].activeLayerImage = image;
+      this.#track[num].activeLayerImageData = image;
     }
   }
 

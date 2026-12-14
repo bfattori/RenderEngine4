@@ -118,11 +118,11 @@ export default class Filters {
       switch (type) {
         case Filtering.TYPE.Image: 
           result = !filter.colorspace ? 
-            Filtering.apply2dKernel(this.spriteEditor.organizer.currentFrame.activeLayerImage, matrix.matrix, matrix.divisor, matrix.offset, preMult) :
-            Filtering.applyColorSpace(this.spriteEditor.organizer.currentFrame.activeLayerImage, matrix, preMult);
+            Filtering.apply2dKernel(this.spriteEditor.organizer.currentFrame.activeLayerImageData, matrix.matrix, matrix.divisor, matrix.offset, preMult) :
+            Filtering.applyColorSpace(this.spriteEditor.organizer.currentFrame.activeLayerImageData, matrix, preMult);
           break;
         case Filtering.TYPE.Tool:
-          result = Filtering.applyColorSpace(this.spriteEditor.organizer.currentFrame.activeLayerImage, matrix, preMult);
+          result = Filtering.applyColorSpace(this.spriteEditor.organizer.currentFrame.activeLayerImageData, matrix, preMult);
           break;
       }
       this.grid.loadContentsFromImage(result, false);

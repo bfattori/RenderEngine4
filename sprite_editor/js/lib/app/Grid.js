@@ -479,6 +479,27 @@ export default class Grid {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const sCtx = this.#scratch.getContext('2d');
 
+    let frame = null;
+    if (this.editor?.organizer?.selected && this.editor?.organizer?.selected.length === 1) {
+      frame = this.editor.organizer.selected[0];
+    }
+
+    if (frame && frame.activeLayerNum > 0) {
+      ctx.save();
+      ctx.scale(8,8);
+      ctx.globalCompositeOperation = 'source-over';
+      for (let idx = 0; idx < frame.activeLayerNum; idx++) {
+        const layer = frame.getLayerAt(idx);
+        if (layer.thumbnail && layer.isVisible) {
+          ctx.globalAlpha = (layer.transparency / 100);
+          const b = await createImageBitmap(layer.thumbnail);
+          ctx.drawImage(b, 0, 0);
+          b.close();
+        }
+      }
+      ctx.restore();
+    }
+
     if (this.#skinFrame !== null && this.previousOnionSkin) {
       ctx.save();
       ctx.globalAlpha = 0.40;
@@ -489,11 +510,13 @@ export default class Grid {
       ctx.restore();
     }
 
-    ctx.save();
-    ctx.globalAlpha = 1.0;
-    ctx.globalCompositeOperation = 'source-over';
-    this.drawContentsToGrid();
-    ctx.restore();
+    if (frame && frame.activeLayer.isVisible) {
+      ctx.save();
+      ctx.globalAlpha = (frame.activeLayer.transparency / 100);
+      ctx.globalCompositeOperation = 'source-over';
+      this.drawContentsToGrid();
+      ctx.restore();
+    }
 
 //       if (this.nextOnionSkin) {
 //         sCtx.clearRect(0,0,canvas.width,canvas.height);        
@@ -510,6 +533,23 @@ export default class Grid {
     // if (this.nextOnionSkin) {
     //   ctx.drawImage(this.#scratch, 0, 0);
     // }
+
+    if (frame && frame.activeLayerNum < frame.layers.length) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.scale(8,8);
+      for (let idx = frame.activeLayerNum + 1; idx < frame.layers.length; idx++) {
+        const layer = frame.getLayerAt(idx);
+        if (layer.thumbnail && layer.isVisible) {
+          ctx.globalAlpha = (layer.transparency / 100);
+          const b = await createImageBitmap(layer.thumbnail);
+          ctx.drawImage(b, 0, 0);
+          b.close();
+        }
+      }
+      ctx.restore();
+    }
+
 
     // Grid lines.
     if (this.editor.getSetting('showGridLines')) {
