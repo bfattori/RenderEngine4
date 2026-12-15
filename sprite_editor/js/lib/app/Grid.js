@@ -486,7 +486,8 @@ export default class Grid {
 
     if (frame && frame.activeLayerNum > 0) {
       ctx.save();
-      ctx.scale(8,8);
+      ctx.imageSmoothingEnabled = false;
+      ctx.scale(16,16);
       ctx.globalCompositeOperation = 'source-over';
       for (let idx = 0; idx < frame.activeLayerNum; idx++) {
         const layer = frame.getLayerAt(idx);
@@ -537,7 +538,8 @@ export default class Grid {
     if (frame && frame.activeLayerNum < frame.layers.length) {
       ctx.save();
       ctx.globalCompositeOperation = 'source-over';
-      ctx.scale(8,8);
+      ctx.scale(16,16);
+      ctx.imageSmoothingEnabled = false;
       for (let idx = frame.activeLayerNum + 1; idx < frame.layers.length; idx++) {
         const layer = frame.getLayerAt(idx);
         if (layer.thumbnail && layer.isVisible) {
@@ -549,6 +551,8 @@ export default class Grid {
       }
       ctx.restore();
     }
+
+    ctx.imageSmoothingEnabled = true;
 
 
     // Grid lines.

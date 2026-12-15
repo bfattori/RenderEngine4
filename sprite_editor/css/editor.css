@@ -19,11 +19,12 @@
 }
 
 div.row.colors {
-  height: 100px;  
+  height: 60px;  
 }
 
 #previous-colors {
   position: relative;
+  display: block;
   border: 1px solid #3c3c46;
   border-radius: 6px;
   padding: 10px;
@@ -33,7 +34,8 @@ div.row.colors {
 div.color-swatch {
   position: relative;
   display: inline-flex;
-  margin-right: 5px;
+  margin-right: 18px;
+  margin-bottom: 14px;
   width: 24px;
   height: 24px;
   border: 1px solid #fff;
@@ -255,4 +257,29 @@ img.erase-size {
 img.paint-size.selected,
 img.erase-size.selected {
   outline: 1px solid #007bff;
+}
+
+#color-picker {
+  position: absolute;
+  padding: 16px;
+  background: #232329;
+  border: 1px solid #3c3c46;
+  border-radius: 6px;
+  width: 120px;
+  height: 130px;
+  right: -11px;
+  top: 130px;
+}
+
+label.fg {
+  position: absolute;
+  z-index: 1000;
+  top: 48px;
+  left: 25px;
+}
+
+label.bg {
+  position: absolute;
+  top: 65px;
+  left: 45px;
 }

@@ -428,15 +428,19 @@ export default class SpriteEditor {
     const newSwatch = document.createElement('div');
     newSwatch.classList.add('color-swatch','bg-checkerboard-8');
 
+    const colorHex = ColorUtil.stripAlpha(color).toUpperCase();
+
     const fg = document.createElement('div');
     fg.classList.add('fg');
     fg.style.background = `${color}`;
+    fg.title = `${color}\nHEX ${colorHex}`;
     newSwatch.appendChild(fg);
 
     prevColors.appendChild(newSwatch);
     newSwatch.addEventListener('click', () => {
-      document.getElementById('fg').value = ColorUtil.stripAlpha(color);
+      document.getElementById('fg').value = colorHex;
       this.#grid.foregroundColor = color;
+      document.getElementById('fg').title = color;
     });
 
     this.#previousColors.push(color);
