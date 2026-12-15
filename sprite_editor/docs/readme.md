@@ -1,4 +1,4 @@
-# RenderEngine4 Sprite Sheet Editor
+# RenderEngine4 Sprite Editor
 
 ## **The Pixel Editor**
 ![Sprite Editor](image-1.png)
