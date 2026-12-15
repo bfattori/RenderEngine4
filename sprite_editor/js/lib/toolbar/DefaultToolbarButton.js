@@ -258,6 +258,11 @@ export default class DefaultToolbarButton {
     return selection;
   }
 
+  /**
+   * Called when the plug-in is loaded to configure the
+   * tool for first use.
+   * @param {Object} settings - The workspace settings
+   */
   loadSettings(settings) {
   }
 
