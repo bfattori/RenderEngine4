@@ -35,7 +35,7 @@ within a selected area, allowing for the flexibility to modify fine details.
   browser. It is updated every few seconds (configurable) so no work is lost.
 
 ## **Sprite Sheet Editor**
-![Sprite Sheet Editor](image-3.png)
+![Sprite Sheet Editor](image-5.png)
 
 ### Sprite Sheet Editor features
 
