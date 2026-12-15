@@ -70,7 +70,7 @@ export default class FrameGroup extends TrackItem {
   }
 
   get frameImages() {
-    return this.#frames.map(frame => frame.frameImage);
+    return this.#frames.map(frame => frame.workspaceImage);
   }
 
   get count() {
@@ -151,7 +151,7 @@ export default class FrameGroup extends TrackItem {
     this.organizer.trackIndex = this.trackIndex;
 
     if (!shiftHeld && frame)
-      this.organizer.counterElement.textContent = `"${this.name}" - Frame ${frame.trackIndex + 1} of ${this.#frames.length}`;
+      this.organizer.counterElement.textContent = `"${this.spriteName} :: ${this.name}" - Frame ${frame.trackIndex + 1} of ${this.#frames.length}`;
   }
 
   addFrame(idx, frame) {
@@ -170,6 +170,8 @@ export default class FrameGroup extends TrackItem {
 
   draw(group, organizer) {
     group.classList.add('frame-group');
+
+    this.drawSpriteName(group);
 
     const frames = document.createElement('div');
     frames.classList.add('frames');

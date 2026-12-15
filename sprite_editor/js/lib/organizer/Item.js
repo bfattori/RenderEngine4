@@ -10,7 +10,7 @@ export default class TrackItem {
   #element = null;
   #changed = true;
   #organizer = null;
-  #color;
+  #trackColor;
 
   #spriteName = 'Sprite';
 
@@ -20,7 +20,7 @@ export default class TrackItem {
     this.#idx = idx;
     this.#type = type;
     this.#organizer = organizer;
-    this.#color = color || TrackItem.Colors[TrackItem.#colorIdx++];
+    this.#trackColor = color || TrackItem.Colors[TrackItem.#colorIdx++];
     if (TrackItem.#colorIdx > TrackItem.Colors.length) TrackItem.#colorIdx = 0;
 
     this.#spriteName = spriteName || `Sprite ${Date.now().toString().substring(10)}`; 
@@ -75,11 +75,11 @@ export default class TrackItem {
   }
 
   set trackColor(color) {
-    this.#color = color;
+    this.#trackColor = color;
   }
 
   get trackColor() {
-    return this.#color;
+    return this.#trackColor;
   }
 
   get spriteName() {
@@ -99,6 +99,21 @@ export default class TrackItem {
     };
   }
 
+  drawSpriteName(el) {
+    const spriteName = document.createElement('div');
+    spriteName.classList.add('sprite-name');
+    const textBg = this.#trackColor.split(':');
+    spriteName.style.backgroundColor = textBg[1];
+    spriteName.style.color = textBg[0] === '1' ? 'black' : 'white';
+
+    const nameSpan = document.createElement('span');
+    nameSpan.textContent = this.#spriteName;
+    spriteName.appendChild(nameSpan);
+
+    nameSpan.addEventListener('click', (e) => { this.organizer.isEditingText = true; this.editSpriteName(e); });
+    el.appendChild(spriteName);      
+  }
+
   render(organizer) {
     if (!this.#element) {
       this.#element = document.createElement('div');
@@ -111,19 +126,6 @@ export default class TrackItem {
     if (this.#changed) {
       this.#element.innerHTML = '';
       this.#element.classList.forEach(c => this.#element.classList.remove(c));
-
-      const spriteName = document.createElement('div');
-      spriteName.classList.add('sprite-name');
-      const textBg = this.#color.split(':');
-      spriteName.style.backgroundColor = textBg[1];
-      spriteName.style.color = textBg[0] === '1' ? 'black' : 'white';
-
-      const nameSpan = document.createElement('span');
-      nameSpan.textContent = this.#spriteName;
-      spriteName.appendChild(nameSpan);
-
-      nameSpan.addEventListener('click', (e) => { this.organizer.isEditingText = true; this.editSpriteName(e); });
-      this.#element.appendChild(spriteName);      
 
       this.draw(this.#element, organizer);
       this.#changed = false;

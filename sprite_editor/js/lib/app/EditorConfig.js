@@ -242,6 +242,32 @@ export default class EditorConfig {
     try {
       const wsTemp = await file.text();
       const workspace = JSON.parse(wsTemp);
+
+      // convert layer images back into ImageData
+      workspace.frameOrganizer.track.forEach(item => {
+        if (item.type === 1) {
+          // frame
+          item.layers = item.layers.map(layer => {
+            const output = new ImageData(item.width, item.height);
+            Object.keys(layer.image.data).forEach((e, i) => output.data[i] = layer.image.data[e]);
+            layer.image = output;
+            return layer;
+          });
+        } else if (item.type === 2) {
+          // frame group
+          item.frames.forEach(frame => {
+            frame.layers = frame.layers.map(layer => {
+              const output = new ImageData(frame.width, frame.height);
+              Object.keys(layer.image.data).forEach((e, i) => output.data[i] = layer.image.data[e]);
+              layer.image = output;
+              return layer;
+            });
+          })
+        }
+      })
+
+      this.spriteEditor.restoreWorkspace(workspace)
+
     } catch (err) {
       console.error('Failed to load Workspace:', err);
     } finally {

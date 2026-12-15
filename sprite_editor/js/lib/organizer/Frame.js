@@ -2,6 +2,9 @@ import TrackItem from './Item.js';
 import FrameLayer from './FrameLayer.js';
 
 export default class Frame extends TrackItem {
+  static #needsRefresh = [];
+  static #waiting = null;
+
   #width;
   #height;
   #frameFPS = 30;
@@ -33,6 +36,16 @@ export default class Frame extends TrackItem {
       this.#scratch.width = cellsX;
       this.#scratch.height = cellsY;
     });
+
+    // queue frames needing refresh
+    Frame.#needsRefresh.push(this);
+    if (Frame.#waiting)
+      clearTimeout(Frame.#waiting);
+    Frame.#waiting = setTimeout(async () => {
+      while (Frame.#needsRefresh.length > 0)
+        await Frame.#needsRefresh.shift().redrawImages();
+      Frame.#waiting = null;
+    }, 100);
   }
 
   /**
@@ -335,7 +348,7 @@ export default class Frame extends TrackItem {
 
   mergeLayers() {
     if (window.confirm('Merge layers into one?')) {
-      alert("BAM!");
+      
     }
   }
 
@@ -347,10 +360,13 @@ export default class Frame extends TrackItem {
     if (!this.element) return;
     this.element.classList.add('selected');
 
+    // update selection
+    this.#layersMgr.spriteEditor.triggerHandler('frameSelection', this.organizer.selected);
+
     // shift allows group selection
     if (!shiftHeld) {
       if (!this.group)
-        this.organizer.counterElement.textContent = `Track index: ${this.trackIndex + 1}`;
+        this.organizer.counterElement.textContent = `"${this.spriteName}" - Track index: ${this.trackIndex + 1}`;
 
       // freeze the organizer so it doesn't fire events
       this.organizer.frozen = true;
@@ -358,7 +374,10 @@ export default class Frame extends TrackItem {
       // Make this frame the active frame in the layer manager
       // and select the first layer of the frame
       this.#layersMgr.frame = this;
-      this.#layers[0].selected = true;
+      
+      if (!(this.activeLayer && this.activeLayer.isSelected)) {
+        this.activeLayer.selected = true;
+      }
 
       // unfreeze the organizer
       this.organizer.frozen = false;
@@ -370,6 +389,9 @@ export default class Frame extends TrackItem {
 
       // update the layer manager
       this.#layersMgr.update();
+
+      // update the grid
+      this.organizer.grid.setContentArray(this.organizer.grid.getContentArrayFrom(this.activeLayerImageData));
     }
   }
 
@@ -388,7 +410,9 @@ export default class Frame extends TrackItem {
    */
   async bitmapFromImageData(imgData) {
     if (imgData)
-    return await createImageBitmap(imgData, 0, 0, this.width, this.height);
+      imgData = await createImageBitmap(imgData, 0, 0, this.width, this.height);
+
+    return imgData;
   }
 
   /**
@@ -442,6 +466,9 @@ export default class Frame extends TrackItem {
     if (this.selected)
       container.classList.add('selected');
     
+    if (!this.group)
+      this.drawSpriteName(container);
+
     const out = document.createElement('canvas');
     out.classList.add('bg-checkerboard-16');
     const ctx = out.getContext('2d', {

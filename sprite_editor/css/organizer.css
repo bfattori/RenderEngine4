@@ -25,6 +25,11 @@
 #organizer-toolbar button { background: #c7c7c7; }
 #organizer-toolbar button:hover { background: #a0a0a0; }
 
+#organizer-toolbar button.sheet-button { background: #89d6a3; }
+#organizer-toolbar button.sheet-button:hover { background: #73b88a; }
+
+#organizer-toolbar button.sheet-button.disabled { background-color: #89d6a338; cursor: auto; }
+
 #workspace-organizer {
   display: block;
   position: relative;
@@ -136,12 +141,17 @@ div.organizer-status-bar {
 
 div.frame-group {
   display: inline-block;
+  position: relative;
   height: 125px;
 }
 
 div.sprite-name {
   position: absolute !important;
   top: -23px !important;
+}
+
+div.frame-group div.sprite-name {
+  top: 7px !important;
 }
 
 div.sprite-name,

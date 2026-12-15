@@ -137,7 +137,7 @@ class DefaultDelete extends DefaultOrganizerButton {
 
 class DefaultGroupFrames extends DefaultOrganizerButton {
   constructor() {
-    super('GroupFrames', 'Group individual frames\ninto an animation state');
+    super('GroupFrames', 'Group frames\ninto an animation state');
   }
   
   get icon() {
@@ -211,7 +211,7 @@ class DefaultGroupFrames extends DefaultOrganizerButton {
 
 class DefaultUngroup extends DefaultOrganizerButton {
   constructor() {
-    super('Ungroup', 'Break group into frames');
+    super('Ungroup', 'Break animation state\nup into frames');
   }
   
   get icon() {
@@ -270,6 +270,8 @@ class DefaultUngroup extends DefaultOrganizerButton {
 }
 
 class DefaultAddFrameToSheet extends DefaultOrganizerButton {
+  #enabled = false;
+
   constructor() {
     super('FrameToSheet', 'Add selected frame to sprite sheet');
   }
@@ -281,13 +283,31 @@ class DefaultAddFrameToSheet extends DefaultOrganizerButton {
   get options() {
     return {
       hotkey: 'Shift+A',
-      momentary: true
+      momentary: true,
+      always: ['frameSelection']
     };
+  }
+
+  activate(editor, bar) {
+    super.activate(editor, bar)
+    this.toolbarButton.classList.add('sheet-button','disabled');
+
+    this.spriteEditor.addHandler(this, 'frameSelection', (selection) => {
+      if (selection.length === 1 && !selection[0].group) {
+        this.toolbarButton.classList.remove('disabled');
+        this.#enabled = true;
+      } else {
+        this.toolbarButton.classList.add('disabled');
+        this.#enabled = false;
+      }
+    });
   }
 
   enabled() {
     super.enabled();
-    this.#addFrameToSpriteSheet()
+    if (this.#enabled)
+      this.#addFrameToSpriteSheet()
+    
     this.disabled();
   }
 
@@ -304,12 +324,14 @@ class DefaultAddFrameToSheet extends DefaultOrganizerButton {
           sprite = sheetEditor.getSprite(spriteName);
         }
         
-        sprite.addState(SpriteSheetEditor.DEFAULT_STATE_NAME, [frame.frameImage]);
+        sprite.addState(SpriteSheetEditor.DEFAULT_STATE_NAME, [frame.workspaceImage]);
       });
   }
 }
 
 class DefaultAddStateToSheet extends DefaultOrganizerButton {
+  #enabled = false;
+  
   constructor() {
     super('StateToSheet', 'Add selected state to sprite sheet');
   }
@@ -321,13 +343,32 @@ class DefaultAddStateToSheet extends DefaultOrganizerButton {
   get options() {
     return {
       hotkey: 'Shift+Alt+A',
-      momentary: true
+      momentary: true,
+      always: ['frameSelection']
     };
+  }
+
+  activate(editor, bar) {
+    super.activate(editor, bar)
+    this.toolbarButton.classList.add('sheet-button','disabled');
+
+    this.spriteEditor.addHandler(this, 'frameSelection', (selection) => {
+      if (selection.length === 1 && selection[0].group) {
+        this.#enabled = true;
+        this.toolbarButton.classList.remove('disabled');
+      } else {
+        this.#enabled = false;
+        this.toolbarButton.classList.add('disabled');
+      }
+    });
   }
 
   enabled() {
     super.enabled();
-    this.#addStateToSpriteSheet()
+
+    if (this.#enabled)
+      this.#addStateToSpriteSheet()
+
     this.disabled();
   }
 
@@ -353,14 +394,109 @@ class DefaultAddStateToSheet extends DefaultOrganizerButton {
   }
 }
 
+class DefaultPlayPause extends DefaultOrganizerButton {
+  #enabled = false;
+  
+  constructor() {
+    super('PlayPause', 'Play the selected animation state');
+  }
+  
+  get icon() {
+    return super.icon + 'play.png';
+  }
+
+  get options() {
+    return {
+      momentary: true,
+      always: ['frameSelection']
+    };
+  }
+
+  activate(editor, bar) {
+    super.activate(editor, bar)
+    this.toolbarButton.classList.add('sheet-button','disabled');
+
+    this.spriteEditor.addHandler(this, 'frameSelection', (selection) => {
+      if (selection.length === 1 && selection[0].group) {
+        this.#enabled = true;
+        this.toolbarButton.classList.remove('disabled');
+      } else {
+        this.#enabled = false;
+        this.toolbarButton.classList.add('disabled');
+      }
+    });
+  }
+
+  enabled() {
+    super.enabled();
+
+    if (this.#enabled)
+      this.#addStateToSpriteSheet()
+
+    this.disabled();
+  }
+
+  #addStateToSpriteSheet() {
+  }
+}
+
+class DefaultStepFrame extends DefaultOrganizerButton {
+  #enabled = false;
+  
+  constructor() {
+    super('StepFrame', 'Step through the selected animation state');
+  }
+  
+  get icon() {
+    return super.icon + 'step.png';
+  }
+
+  get options() {
+    return {
+      momentary: true,
+      always: ['frameSelection']
+    };
+  }
+
+  activate(editor, bar) {
+    super.activate(editor, bar)
+    this.toolbarButton.classList.add('sheet-button','disabled');
+
+    this.spriteEditor.addHandler(this, 'frameSelection', (selection) => {
+      if (selection.length === 1 && selection[0].group) {
+        this.#enabled = true;
+        this.toolbarButton.classList.remove('disabled');
+      } else {
+        this.#enabled = false;
+        this.toolbarButton.classList.add('disabled');
+      }
+    });
+  }
+
+  enabled() {
+    super.enabled();
+
+    if (this.#enabled)
+      this.#addStateToSpriteSheet()
+
+    this.disabled();
+  }
+
+  #addStateToSpriteSheet() {
+  }
+}
+
+
 // add organizer buttons
 const organizerButtons = () => {
   Plugins.getInstance().addOrganizerButtons(
     new DefaultAddFrame(), new DefaultCopy(), new DefaultDelete(),
-    { spacer: 10 },
-    new DefaultGroupFrames(), new DefaultUngroup(),
-    {spacer: 10 },
-    new DefaultAddFrameToSheet(), new DefaultAddStateToSheet()
+    { spacer: 15 },
+    new DefaultPlayPause(), new DefaultStepFrame(),
+    {spacer: 15 },
+    new DefaultAddFrameToSheet(), new DefaultAddStateToSheet(),
+    {spacer: 20 },
+    new DefaultGroupFrames(), new DefaultUngroup()
   );
 };
 

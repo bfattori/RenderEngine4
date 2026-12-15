@@ -84,7 +84,7 @@ export default class SpriteEditor {
   }
 
   get initialized() {
-    return this.#fileSystem.isInitializing;
+    return !this.#fileSystem.isInitializing;
   }
 
 /**
@@ -244,10 +244,13 @@ export default class SpriteEditor {
  /**
    * Called after the SpriteEditor has been constructed, to load the workspace
    * from IndexedDB. If no workspace is found, it will start empty.
+   * @param {Object} workspace - The workspace to restore from (defaults to the internal storage)
    */
-  async restoreWorkspace() {
+  async restoreWorkspace(workspace) {
     try {
-      const workspace = await this.#fileSystem.loadWorkspace();
+      if (!workspace)
+        workspace = await this.#fileSystem.loadWorkspace();
+      
       if (workspace) {
         this.#grid.fromWorkspace(workspace.gridContent);
         this.#organizer.fromWorkspace(workspace.frameOrganizer);
@@ -309,7 +312,7 @@ export default class SpriteEditor {
       
       /* organizer */
       'trackAdd', 'trackCopy', 'trackDelete', 'trackInsert', 'group', 'ungroup',
-      'smMove', 'smLeave', 'smContextMenu', 'smUp', 'smDown'
+      'smMove', 'smLeave', 'smContextMenu', 'smUp', 'smDown', 'frameSelection'
 
     ].forEach(e => this.addEventType(e));
   }
@@ -346,6 +349,7 @@ export default class SpriteEditor {
    * @param  {...any} args - The arguments to pass to the event handler
    */
   triggerHandler(handlerName, ... args) {
+    if (!this.initialized) return;
 
     if (handlerName === 'updatePreview')
       this.refreshPreview();

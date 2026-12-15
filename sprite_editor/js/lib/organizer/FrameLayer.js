@@ -36,7 +36,7 @@ export default class FrameLayer {
    * @returns {LayersOrganizer}
    */
   get layersOrganizer() {
-    return this.frame.layersMgr;
+    return this.frame?.layersMgr;
   }
 
   /**
@@ -167,10 +167,10 @@ export default class FrameLayer {
   set selected(state) {
     this.#selected = state;
    
-    if (state)
+    if (state && this.layersOrganizer && this.layersOrganizer.selectedLayer !== this)
       this.layersOrganizer.selectedLayer = this;
 
-    if (this.frame && state) {
+    if (this.frame && state && (!this.frame.activeLayer || this.frame.activeLayer !== this)) {
       // update the linked frame
       this.frame.activeLayer = this;
       this.frame.activeLayerImageData = this.rawImageData;
@@ -189,19 +189,6 @@ export default class FrameLayer {
    */
   get isSelected() {
     return this.#selected;
-  }
-
-  /**
-   * Get a save state object to put into IndexedDB
-   * @returns {Object} A simplified state to save
-   */
-  getSaveState() {
-    return {
-      image: this.rawImageData,
-      name: this.name,
-      transparency: this.transparency,
-      isSelected: this.isSelected
-    };
   }
 
   /**
@@ -249,6 +236,19 @@ export default class FrameLayer {
     });
     
     layersContainer.appendChild(this.#optEl);
+  }
+
+  /**
+   * Get a save state object to put into IndexedDB
+   * @returns {Object} A simplified state to save
+   */
+  getSaveState() {
+    return {
+      image: this.rawImageData,
+      name: this.name,
+      transparency: this.transparency,
+      isSelected: this.isSelected
+    };
   }
 
   /**
