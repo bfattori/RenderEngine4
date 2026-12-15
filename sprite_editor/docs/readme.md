@@ -1,7 +1,7 @@
 # RenderEngine4 Sprite Sheet Editor
 
 ## **The Pixel Editor**
-![Sprite Editor](image.png)
+![Sprite Editor](image-3.png)
 
 The grid can be resized for any dimensions, allowing for the
 creation of odd shaped sprites. The editor is the workarea where pixel editing
@@ -10,7 +10,7 @@ pixels, and both fixed and free rotation. Additionally, onion-skinning can be to
 to show the previous and next frames ghosted over the current frame being edited.
 
 ## **Layers**
-![Layers](image-1.png)
+![Layers](image.png)
 
 Sprites can be comprised of several layers. Layering gives the ability
 to edit different parts of the same sprite in separate layers. Layers can be
