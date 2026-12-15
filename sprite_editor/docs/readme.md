@@ -140,7 +140,7 @@ class DefaultPaint extends DefaultToolbarButton {
     };
   }
 ```
-The paint tool has several options, but the primary one is the brush size. `toolOptions()`
+The paint tool has several options, but the primary one is the brush size. `get toolOptions()`
 is called by the plug-in system when the tool options are displayed. For the paint tool, 
 there are four sizes available, so we build a UI to allow the user to choose. `loadSettings(settings)` is
 called when the program loads the settings from a previous session.
