@@ -51,8 +51,9 @@ pixels, and both fixed and free rotation. Additionally, onion-skinning can be to
 to show the previous and next frames ghosted over the current frame being edited.
 
 ### Layers
-Sprites can be comprised of several layers. Layering gives the ability
-to edit different parts of the same sprite without impacting other layers. 
+Sprites can be comprised of several layers within the editor. Layering gives the ability
+to edit different parts of the same sprite without impacting areas in other layers. You can
+effectively paint _in front of_ or _behind_ pixels in the other layers non-destructively.
 Layers can be copied, reorganized, made transparent, or hidden entirely.
 
 ![Layers](image.png)
