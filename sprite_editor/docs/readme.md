@@ -52,8 +52,8 @@ to show the previous and next frames ghosted over the current frame being edited
 
 ### Layers
 Sprites can be comprised of several layers. Layering gives the ability
-to edit different parts of the same sprite in separate layers. Layers can be
-reorganized.
+to edit different parts of the same sprite without impacting other layers. 
+Layers can be copied, reorganized, made transparent, or hidden entirely.
 
 ![Layers](image.png)
 
