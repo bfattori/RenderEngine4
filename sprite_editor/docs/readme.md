@@ -51,27 +51,32 @@ pixels, and both fixed and free rotation. Additionally, onion-skinning can be to
 to show the previous and next frames ghosted over the current frame being edited.
 
 ### Layers
-![Layers](image.png)
-
 Sprites can be comprised of several layers. Layering gives the ability
 to edit different parts of the same sprite in separate layers. Layers can be
 reorganized.
 
-### Tool Effects & Options
-![Tool Options](image-6.png)
+![Layers](image.png)
 
+
+### Tool Effects & Options
 Several tools have their own effects and options to increase the overall range of visuals you can produce.
 
-### Image & Colorspace Filters
-![Tools & Filters](image-2.png)
+![Tool Options](image-6.png)
 
+
+### Image & Colorspace Filters
 The editor includes several filters to use on the pixels in a sprite, or
 within a selected area, allowing for the flexibility to modify fine details.
 
-### Color Palettes
+![Tools & Filters](image-2.png)
 
+
+### Color Palettes
+Color palettes are configurable. Generating complimentary colors and gradients is a breeze.
 
 ## **Workspace Organizer**
+The workspace organizer is where frames and states live. After creating several frames
+of an animation for a particular sprite, you can group frames into animation states.
 
 ## **Sprite Sheet Editor**
 ![Sprite Sheet Editor](image-5.png)
