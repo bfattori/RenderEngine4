@@ -303,8 +303,8 @@ export default class Grid {
   /**
    * Fill a cell with the current foreground color.
    */
-  paintCell(x, y, noCommit = false) {
-    this.fillCell(x, y, this.#foregroundColor, noCommit);
+  paintCell(x, y, noCommit = false, color = this.#foregroundColor) {
+    this.fillCell(x, y, color, noCommit);
   }
 
   /**
@@ -663,10 +663,12 @@ export default class Grid {
   // Clipboard/Selection
   // =====================================================================
 
-  copySelection() {
+  copySelection(tL, bR) {
     const copiedCells = [];
-    for (let y = this.#selection.topLeft[1]; y <= this.#selection.bottomRight[1]; y++) {
-      for (let x = this.#selection.topLeft[0]; x <= this.#selection.bottomRight[0]; x++) {
+    tL = tL || this.#selection.topLeft;
+    bR = bR || this.#selection.bottomRight;
+    for (let y = tL[1]; y < bR[1] + 1; y++) {
+      for (let x = tL[0]; x < bR[0] + 1; x++) {
         copiedCells.push(this.getCellColor(x, y));
       }
     }
@@ -683,12 +685,11 @@ export default class Grid {
 
   pasteSelection(clipboard, offsX = this.hoveredX, offsY = this.hoveredY) {
     if (clipboard) {
-      let posX = offsX;
+      let posX = offsX, fullWidth = posX + clipboard.width;
       clipboard.copy.forEach(color => {
         this.fillCell(offsX, offsY, color);
-        if (offsX < posX + clipboard.width)
-          offsX++;
-        else {
+        offsX++;
+        if (offsX === fullWidth) {
           offsX = posX;
           offsY++;
         }

@@ -57,6 +57,8 @@ Sprites can be comprised of several layers. Layering gives the ability
 to edit different parts of the same sprite in separate layers. Layers can be
 reorganized.
 
+![Tool Options](image-6.png)
+
 ### Image & Colorspace Filters
 ![Tools & Filters](image-2.png)
 

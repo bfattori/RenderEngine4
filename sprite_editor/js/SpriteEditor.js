@@ -32,12 +32,35 @@ export default class SpriteEditor {
   #previousColors = [];
   #currentSelection = null;
   #readyPromise;
+  #gridSelection = null;
 
   static getInstance(editorEl, previewEl) {
     if (SpriteEditor.#instance === null)
       SpriteEditor.#instance = new SpriteEditor(editorEl, previewEl);
 
     return SpriteEditor.#instance;
+  }
+
+  static toCells(width, height, selection) {
+    let cells = Array.from({ length: height }, () =>
+      new Array(width).fill(-1)
+    );
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        cells[y][x] = selection[y * width + x];
+      }
+    }
+    return cells;
+  }
+
+  static toSelection(width, height, cells) {
+    let selection = new Array(width * height).fill(-1);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        selection[y * width + x] = cells[y][x];
+      }
+    }
+    return selection;
   }
 
   /**
@@ -141,6 +164,10 @@ export default class SpriteEditor {
 
   get selection() {
     return this.#currentSelection;
+  }
+
+  get gridSelection() {
+    return this.#gridSelection;
   }
 
   get isEditingText() {
@@ -351,8 +378,11 @@ export default class SpriteEditor {
   triggerHandler(handlerName, ... args) {
     if (!this.initialized) return;
 
-    if (handlerName === 'updatePreview')
-      this.refreshPreview();
+    switch (handlerName) {
+      case 'updatePreview': this.refreshPreview(); break;
+      case 'selection': this.storeGridSelection(...args); break;
+      case 'clearSelection': this.#gridSelection = null; break;
+    }
 
     const handlers = this.#actionHandlers.get(handlerName);
     let prevent = false;
@@ -370,6 +400,19 @@ export default class SpriteEditor {
   //-------------------------------------------------------------
   // Private methods
   //-------------------------------------------------------------
+
+  storeGridSelection(topLeft, bottomRight, selection) {
+    const tl = [topLeft[0], topLeft[1]], br = [bottomRight[0], bottomRight[1]];
+    const cells = SpriteEditor.toCells((br[0] + 1) - tl[0], (br[1] + 1) - tl[1], selection);
+    this.#gridSelection = {
+      topLeft: topLeft,
+      bottomRight: bottomRight,
+      width: (bottomRight[0] + 1) - topLeft[0],
+      height: (bottomRight[1] + 1) - topLeft [1],
+      copy: selection,
+      cells: cells
+    };
+  }
 
   /**
    * Load a sprite into the Grid

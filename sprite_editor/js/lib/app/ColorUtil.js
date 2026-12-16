@@ -69,7 +69,7 @@ export default class ColorUtil {
               r = parseInt(color[0].includes('a(') ? color[0].substring(5) : color[0].substring(4));
               g = parseInt(color[1]);
               b = parseInt(color[2]);
-              a = parseFloat(color[0].includes('a(') ? color[3].substring(0, color[3].length - 1) : "255");
+              a = parseFloat(color[0].includes('a(') ? color[3].substring(0, color[3].length - 1) * 255 : "255");
           } else {
               throw new RenderEngineError(`Invalid color format ${color} (${r},${g},${b},${a})  - must be #rrggbb[aa] or rgb[a](r,g,b[,a])`);
           }
@@ -212,6 +212,30 @@ export default class ColorUtil {
             a = Math.floor(a * 255);
         }
         return ((a << 24) | (b << 16) | (g << 8) | r) >>> 0;
+    }
+
+    static lerpLinearRGB(rgb1, rgb2, t) {
+        const toLinear = (c) => Math.pow(c / 255, 2.2);
+        const toSRGB = (c) => Math.round(Math.pow(c, 1 / 2.2) * 255);
+
+        return [0, 1, 2, 3].map((i) => {
+            const c1 = toLinear(rgb1[i]);
+            const c2 = toLinear(rgb2[i]);
+            return toSRGB(c1 + (c2 - c1) * t);
+        });
+    }
+
+    static blendColors(sourceColor, destColor, amt) {
+        sourceColor = ColorUtil.extractColorChannels(sourceColor);
+        destColor = ColorUtil.extractColorChannels(destColor);
+
+        if (destColor[3] > 1.0) {
+            destColor[3] /= 255;
+        }
+
+        // only mix colors?
+        const blend = ColorUtil.lerpLinearRGB(sourceColor, destColor, amt);
+        return 'rgba(' + blend[0] + ',' + blend[1] + ',' + blend[2] + ',' + blend[3] + ')';
     }
 
    /**

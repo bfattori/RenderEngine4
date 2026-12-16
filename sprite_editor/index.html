@@ -144,7 +144,10 @@
                     <div class="filter-selection">
                       <label for="filter-list">Filter: <select id="filter-list"></select>
                       <button id="apply-filter" class="secondary visible m-left-5">Apply</button> 
-                      <label for="filter-premult"><input type="checkbox" id="filter-premult"/> Pre-multiply </select>
+                    </div>
+                    <div class="filter-options">
+                      <label for="filter-sprite">Apply to: <input type="radio" id="filter-sprite" checked name="apply-filter-to"/> all layers <input type="radio" id="filter-layer" name="apply-filter-to"> selected layer</label><br/>
+                      <label for="filter-premult">Pre-multiply alpha <input type="checkbox" id="filter-premult"/></label>
                     </div>
                     <div id="filter-inputs">
                       <div id="tool-inputs">

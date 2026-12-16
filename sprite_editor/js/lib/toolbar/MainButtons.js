@@ -3,11 +3,14 @@ import Grid from '../app/Grid.js';
 import ColorUtil from '../app/ColorUtil.js';
 
 import Plugins from '../app/Plugins.js';
+import SpriteEditor from '../../SpriteEditor.js';
 
 class DefaultPaint extends DefaultToolbarButton {
   #painting = null;
   #brushSize = 1;
-  
+  #brushStyle = 1;
+  #effectAmount = 0.5;
+
   constructor() {
     super('PaintBrush', 'Paint with foreground color');
   }
@@ -49,11 +52,62 @@ class DefaultPaint extends DefaultToolbarButton {
       toolOpts.appendChild(d);
     });
 
+    // brush options
+    const bOpts = document.createElement('div');
+    bOpts.classList.add('section-title','sub');
+    bOpts.textContent = 'Style';
+    toolOpts.appendChild(bOpts);
+
+    // add shift directions
+    ['Paint','Blend','Smudge'].forEach(n => {
+      const s = document.createElement('span');
+      s.classList.add('radio-option');
+      s.textContent = n;
+      toolOpts.appendChild(s);
+
+      const d = document.createElement('input');
+      d.classList.add(`shift-${n}`);
+      d.type = 'radio';
+      d.name = 'paint-action';
+      d.value = n;
+      if (n === 'Paint')
+        d.checked = true;
+
+      toolOpts.appendChild(d);
+
+      d.addEventListener('click', () => {
+        this.setAction(n);
+      });
+
+    });
+
+    // brush options
+    const sOpts = document.createElement('div');
+    sOpts.classList.add('section-title','sub');
+    sOpts.textContent = 'Effect Amount';
+    toolOpts.appendChild(sOpts);
+
+    const amt = document.createElement('input');
+    amt.type = 'range';
+    amt.name = 'paint-effect-amount';
+    amt.min = 1;
+    amt.max = 100;
+    amt.step = 1;
+    amt.value = Math.floor(this.#effectAmount * 100);
+    amt.disabled = true;
+    toolOpts.appendChild(amt);
+
+    amt.addEventListener('input', (e) => {
+      this.#effectAmount = 1.0 - (e.target.value / 100);
+    });
+
     return toolOpts;
   }
 
   loadSettings(settings) {
     this.setBrushSize(settings.brushSize, true);
+    this.#brushStyle = settings.brushType;
+    this.#effectAmount = settings.effectAmount;
   }
 
   activate(editor, bar) {
@@ -111,6 +165,21 @@ class DefaultPaint extends DefaultToolbarButton {
       this.#applyPaint(x, y);
   }
 
+  setAction(action, init = false) {
+    switch (action) {
+      case 'Paint': this.#brushStyle = 1; break;
+      case 'Blend': this.#brushStyle = 2; break;
+      case 'Smudge': this.#brushStyle = 3; break;
+    }
+    const slider = document.querySelector('input[name=paint-effect-amount]');
+    if (this.#brushStyle === 1) {
+      slider.disabled = true;
+    } else {
+      slider.disabled = false;
+    }
+    this.spriteEditor.saveSetting('brushType', this.#brushStyle);
+  }
+
   /**
    * Apply the current paint mode to the hovered cell.
    */
@@ -118,8 +187,17 @@ class DefaultPaint extends DefaultToolbarButton {
     if (this.spriteEditor.grid.hoveredX === null || this.#painting === null) return;
     for (let xp = 0; xp < this.#brushSize; xp++)
       for (let yp = 0; yp < this.#brushSize; yp++)
-        if (this.inSelection(x + xp, y + yp))
-          this.spriteEditor.grid.paintCell(x + xp, y + yp, true);
+        if (this.inSelection(x + xp, y + yp)) {
+          if (this.#brushStyle === 1)
+            this.spriteEditor.grid.paintCell(x + xp, y + yp, true);
+          else if (this.#brushStyle === 2) {
+            const fg = this.spriteEditor.grid.foregroundColor;
+            const cc = this.spriteEditor.grid.getCellColor(x + xp, y + yp);
+            this.spriteEditor.grid.paintCell(x + xp, y + yp, true, ColorUtil.blendColors(fg, cc, this.#effectAmount));
+          } else if (this.#brushStyle === 3) {
+            // smudge it baby!
+          }
+        }
 
     this.spriteEditor.grid.refreshGrid();
   }
@@ -551,14 +629,14 @@ class DefaultShift extends DefaultToolbarButton {
 
     switch (this.#direction) {
       case 'Left':
-        for (let i = 0; i < cY; i++) {
+        for (let i = 0; i < cY - 1; i++) {
           const row = cells[i];
           temp = row.shift();
           row.push(temp);
         }
         break;
       case 'Right':
-        for (let i = 0; i < cY; i++) {
+        for (let i = 0; i < cY - 1; i++) {
           const row = cells[i];
           temp = row[cX - 1];
           row.unshift(temp);
@@ -583,7 +661,7 @@ class DefaultShift extends DefaultToolbarButton {
     
     if (this.selection !== null) {
       const clipboard = {
-        copy: this.toSelection(this.selection.width, this.selection.height, cells),
+        copy: SpriteEditor.toSelection(this.selection.width, this.selection.height, cells),
         width: this.selection.width,
         height: this.selection.height
       }      
@@ -705,7 +783,7 @@ class DefaultFlip extends DefaultToolbarButton {
 
     if (this.selection !== null) {
       const clipboard = {
-        copy: this.toSelection(this.selection.width, this.selection.height, cells),
+        copy: SpriteEditor.toSelection(this.selection.width, this.selection.height, cells),
         width: this.selection.width,
         height: this.selection.height
       }      
@@ -935,7 +1013,7 @@ class DefaultSelect extends DefaultToolbarButton {
   copySelection(clear = true) {
     if (!this.hasSelection) return;
     this.#clipboard = {
-      copy: this.spriteEditor.grid.copySelection(),
+      copy: this.spriteEditor.grid.copySelection(this.#selection.topLeft, this.#selection.bottomRight),
       width: this.#selection.bottomRight[0] - this.#selection.topLeft[0],
       height: this.#selection.bottomRight[1] - this.#selection.topLeft[1]
     };
@@ -1304,7 +1382,7 @@ class DefaultRotate extends DefaultToolbarButton {
     ctx.save();
     ctx.translate(rc[0], rc[1]);
     ctx.rotate(0.01745 * (this.#startAngle + angle));
-    ctx.drawImage(this.spriteEditor.organizer.currentFrame.layerImage, -rc[0], -rc[1], g.cellsX, g.cellsY);
+    ctx.drawImage(this.spriteEditor.organizer.currentFrame.activeLayerImageBitmap, -rc[0], -rc[1], g.cellsX, g.cellsY);
     ctx.restore();
   }
 }

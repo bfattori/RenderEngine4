@@ -62,7 +62,7 @@ input[type=range].alpha-slider {
 }
 
 .row.filters {
-  height: 195px;
+  height: 240px;
 }
 
 #editor-filters.visible {
@@ -111,7 +111,6 @@ input[type=range].alpha-slider {
   display: block;
   width: 370px;
   height: 150px;
-  border: 1px solid #3c3c46;
   margin: 10px 0;
   padding: 5px;
 }
@@ -171,6 +170,9 @@ input[type=range].alpha-slider {
   text-align: center;
 }
 
+div.tool-options input[type=range] {
+  margin-left: 15px;
+}
 
 /* ------- grid options ---------- */
 .row.grid-opts {

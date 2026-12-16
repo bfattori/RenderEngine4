@@ -105,7 +105,7 @@ export default class DefaultToolbarButton {
    * @returns {Object|null} An object with `topLeft`, `bottomRight`, `selection` - a 1d array of color values
    */
   get selection() {
-    return this.#selection;
+    return this.spriteEditor.gridSelection;
   }
 
   /**
@@ -115,10 +115,10 @@ export default class DefaultToolbarButton {
    * @returns {boolean} `true` if the position is in the selection
    */
   inSelection(x, y) {
-    if (this.#selection === null) return true; // nothing selected, always true
+    if (this.spriteEditor.gridSelection === null) return true; // nothing selected, always true
 
-    const tl = this.#selection.topLeft;
-    const br = this.#selection.bottomRight;
+    const tl = this.spriteEditor.gridSelection.topLeft;
+    const br = this.spriteEditor.gridSelection.bottomRight;
 
     return (x >= tl[0] && x <= br[0] && y >= tl[1] && y <= br[1]);
   }
@@ -195,24 +195,8 @@ export default class DefaultToolbarButton {
     this.#loaded = true;
     this.#editor = editor;
 
-    editor.addHandler(this, 'selection', (topLeft, bottomRight, selection) => {
-      const tl = [topLeft[0], topLeft[1]], br = [bottomRight[0], bottomRight[1]];
-      const cells = this.toCells((br[0] + 1) - tl[0], (br[1] + 1) - tl[1], selection);
-      this.#selection = {
-        topLeft: topLeft,
-        bottomRight: bottomRight,
-        width: bottomRight[0] - topLeft[0],
-        height: bottomRight[1] - topLeft [1],
-        copy: selection,
-        cells: cells
-      };
-    });
-    editor.addHandler(this, 'clearSelection', () => {
-      this.#selection = null;
-    });
-
     editor.addHandler(this, 'loadSettings', settings => this.loadSettings(settings));
-
+    
     this.#addToToolbar(bar);
   }
 
@@ -234,28 +218,6 @@ export default class DefaultToolbarButton {
   disabled() {
     this.#button.classList.remove('enabled');
     this.#enabled = false;
-  }
-
-  toCells(width, height, selection) {
-    let cells = Array.from({ length: height }, () =>
-      new Array(width).fill(-1)
-    );
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        cells[y][x] = selection[y * width + x];
-      }
-    }
-    return cells;
-  }
-
-  toSelection(width, height, cells) {
-    let selection = new Array(width * height).fill(-1);
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        selection[y * width + x] = cells[y][x];
-      }
-    }
-    return selection;
   }
 
   /**

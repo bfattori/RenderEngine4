@@ -115,6 +115,10 @@ export default class Filters {
 
       const matrix = filter.filter ? filter.filter(fields) : filter.matrix(fields);
       let result;
+
+      // what are we filtering? The whole sprite, just the layer, a selection within the layer?
+      const allLayers = document.getElementById('filter-sprite').checked;
+
       switch (type) {
         case Filtering.TYPE.Image: 
           result = !filter.colorspace ? 
