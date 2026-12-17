@@ -10,6 +10,7 @@ export default class FrameLayer {
   #thumbnail = null;
 
   #linkedFrame = null;
+  #imgBitmap;
 
   constructor(name = 'Layer') {
     this.#name = name;
@@ -73,6 +74,20 @@ export default class FrameLayer {
   get rawImageData() {
     return this.#rawImage;
   }
+
+  clearBitmap() {
+    if (this.#imgBitmap)
+      this.#imgBitmap.close();
+    
+    this.#imgBitmap = null;
+  }
+
+  async getBitmap() {
+    if (!this.#imgBitmap && this.rawImageData && this.isVisible) {
+      this.#imgBitmap = await createImageBitmap(this.rawImageData);
+    }
+    return this.#imgBitmap;
+  }  
 
   /**
    * Set the layer's name

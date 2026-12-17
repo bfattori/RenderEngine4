@@ -27,7 +27,7 @@ export default class ColorUtil {
    */
   static color8Hex(color) {
       if (color.charAt(0) === '#' && color.length === 9 || color.length === 7) return color;
-      if (color.startsWith('rgb')) {
+      if (color.startsWith('rgb') || color.startsWith('hsl')) {
         const channels = ColorUtil.extractColorChannels(color);
         return `#${channels[0].toString(16).padStart(2, '0')}${channels[1].toString(16).padStart(2, '0')}${channels[2].toString(16).padStart(2, '0')}`;
       }
@@ -70,12 +70,46 @@ export default class ColorUtil {
               g = parseInt(color[1]);
               b = parseInt(color[2]);
               a = parseFloat(color[0].includes('a(') ? color[3].substring(0, color[3].length - 1) * 255 : "255");
+          } else if (color.startsWith('hsl')) {
+            color = color.split(',');
+            r = parseInt(color[0].includes('a(') ? color[0].substring(5) : color[0].substring(4));
+            g = parseFloat(color[1]);
+            b = parseFloat(color[2]);
+            a = parseFloat(color[0].includes('a(') ? color[3].substring(0, color[3].length - 1) * 255 : "255");
+            const ch = ColorUtil.hslaToRgba(r, g / 100, b / 100, a / 255);
+            r = ch.r; g = ch.g; b = ch.b;
           } else {
               throw new RenderEngineError(`Invalid color format ${color} (${r},${g},${b},${a})  - must be #rrggbb[aa] or rgb[a](r,g,b[,a])`);
           }
       }
       return [r,g,b,a];
   }
+
+  static hslaToRgba(h, s, l, a = 1) {
+    h = ((h % 360) + 360) % 360;
+    s = Math.min(1, Math.max(0, s));
+    l = Math.min(1, Math.max(0, l));
+    a = Math.min(1, Math.max(0, a));
+
+    const c = (1 - Math.abs(2 * l - 1)) * s;
+    const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    const m = l - c / 2;
+
+    let r1 = 0, g1 = 0, b1 = 0;
+    if (h < 60)      [r1, g1, b1] = [c, x, 0];
+    else if (h < 120) [r1, g1, b1] = [x, c, 0];
+    else if (h < 180) [r1, g1, b1] = [0, c, x];
+    else if (h < 240) [r1, g1, b1] = [0, x, c];
+    else if (h < 300) [r1, g1, b1] = [x, 0, c];
+    else              [r1, g1, b1] = [c, 0, x];
+
+    return {
+        r: Math.round((r1 + m) * 255),
+        g: Math.round((g1 + m) * 255),
+        b: Math.round((b1 + m) * 255),
+        a,
+    };
+    }
 
   /**
    * Converts a string color to a 32-bit value.
@@ -199,7 +233,7 @@ export default class ColorUtil {
             a *= parseFloat(color[3].substring(0, color[3].length - 1));
       }
     }
-    return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + a.toFixed(2) + ')';
   }
 
     static Int32ToRgba(int32) {
@@ -229,13 +263,17 @@ export default class ColorUtil {
         sourceColor = ColorUtil.extractColorChannels(sourceColor);
         destColor = ColorUtil.extractColorChannels(destColor);
 
+        if (sourceColor[3] > 1.0) {
+            sourceColor[3] /= 255;
+        }
+
         if (destColor[3] > 1.0) {
             destColor[3] /= 255;
         }
 
         // only mix colors?
         const blend = ColorUtil.lerpLinearRGB(sourceColor, destColor, amt);
-        return 'rgba(' + blend[0] + ',' + blend[1] + ',' + blend[2] + ',' + blend[3] + ')';
+        return 'rgba(' + blend[0] + ',' + blend[1] + ',' + blend[2] + ',' + blend[3].toFixed(2) + ')';
     }
 
    /**

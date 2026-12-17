@@ -484,6 +484,17 @@ export default class Grid {
       frame = this.editor.organizer.selected[0];
     }
 
+    // if (this.#skinFrame !== null && this.previousOnionSkin) {
+    //   ctx.save();
+    //   ctx.globalAlpha = 0.40;
+    //   ctx.drawImage(this.previousOnionSkin, 0, 0, this.#gridWidth, this.#gridHeight);
+    //   ctx.globalCompositeOperation = 'source-atop';
+    //   ctx.fillStyle = '#ff000088'
+    //   ctx.fillRect(0,0,canvas.width,canvas.height);
+    //   ctx.restore();
+    // }
+
+
     if (frame && frame.activeLayerNum > 0) {
       ctx.save();
       ctx.imageSmoothingEnabled = false;
@@ -491,23 +502,10 @@ export default class Grid {
       ctx.globalCompositeOperation = 'source-over';
       for (let idx = 0; idx < frame.activeLayerNum; idx++) {
         const layer = frame.getLayerAt(idx);
-        if (layer.thumbnail && layer.isVisible) {
-          ctx.globalAlpha = (layer.transparency / 100);
-          const b = await createImageBitmap(layer.thumbnail);
+        const b = await layer.getBitmap();
+        if (b)
           ctx.drawImage(b, 0, 0);
-          b.close();
-        }
       }
-      ctx.restore();
-    }
-
-    if (this.#skinFrame !== null && this.previousOnionSkin) {
-      ctx.save();
-      ctx.globalAlpha = 0.40;
-      ctx.drawImage(this.previousOnionSkin, 0, 0, this.#gridWidth, this.#gridHeight);
-      ctx.globalCompositeOperation = 'source-atop';
-      ctx.fillStyle = '#ff000088'
-      ctx.fillRect(0,0,canvas.width,canvas.height);
       ctx.restore();
     }
 
@@ -542,12 +540,9 @@ export default class Grid {
       ctx.imageSmoothingEnabled = false;
       for (let idx = frame.activeLayerNum + 1; idx < frame.layers.length; idx++) {
         const layer = frame.getLayerAt(idx);
-        if (layer.thumbnail && layer.isVisible) {
-          ctx.globalAlpha = (layer.transparency / 100);
-          const b = await createImageBitmap(layer.thumbnail);
+        const b = await layer.getBitmap();
+        if (b)
           ctx.drawImage(b, 0, 0);
-          b.close();
-        }
       }
       ctx.restore();
     }

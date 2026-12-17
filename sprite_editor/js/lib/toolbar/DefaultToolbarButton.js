@@ -11,7 +11,7 @@ export default class DefaultToolbarButton {
 
   #selection = null;
 
-  constructor(name = 'Default Button', description = 'This is the default toolbar button') {
+  constructor(name = 'Default Button', description = 'Default toolbar button does nothing') {
     this.#name = name;
     this.#description = description;
   }
@@ -216,6 +216,7 @@ export default class DefaultToolbarButton {
    * Called when the toolbar button is no longer the selected one.
    */
   disabled() {
+    this.spriteEditor.grid.cursorVisible = false;
     this.#button.classList.remove('enabled');
     this.#enabled = false;
   }
@@ -226,9 +227,5 @@ export default class DefaultToolbarButton {
    * @param {Object} settings - The workspace settings
    */
   loadSettings(settings) {
-  }
-
-  saveSettings() {
-    // about to save settings, get them updated...
   }
 }

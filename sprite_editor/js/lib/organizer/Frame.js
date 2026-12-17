@@ -45,7 +45,7 @@ export default class Frame extends TrackItem {
       while (Frame.#needsRefresh.length > 0)
         await Frame.#needsRefresh.shift().redrawImages();
       Frame.#waiting = null;
-    }, 100);
+    }, 10);
   }
 
   /**
@@ -447,7 +447,7 @@ export default class Frame extends TrackItem {
     this.#frameImage = await this.getLayeredImage(true);
 
     // ImageBitmap
-    this.#layerImage = await this.bitmapFromImageData(this.activeLayerImageData);
+    this.#layerImage = await this.bitmapFromImageData(this.activeLayer.rawImageData);
 
     // update the frame's image
     this.element.querySelector('canvas').getContext('2d', {alpha: true}).putImageData(this.#frameImage, 0, 0);

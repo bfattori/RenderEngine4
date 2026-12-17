@@ -54,7 +54,19 @@ canvas#editor {
 .row.colors { display: flex; align-items: flex-start; gap: 5px; flex-wrap: wrap; }
 
 label { font-size: 13px; color: #c9c9d4; align-items: center; gap: 6px; }
-input[type="color"] { width: 35px; height: 35px; border: none; padding: 0; background: none; cursor: pointer; }
+input[type="color"] { position: relative; width: 0px; height: 0px; border: none; padding: 0; background: none; cursor: pointer; -moz-appearance: none; appearance: none; background: transparent; }
+input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+input[type="color"]::-webkit-color-swatch {
+  border: none;
+}
+
+/* Firefox */
+input[type="color"]::-moz-color-swatch {
+  border: none;
+}
 input[type="number"] { width: 64px; }
 button {
   background: #34343e;

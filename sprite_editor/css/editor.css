@@ -13,6 +13,16 @@
 
 /* ------- color panel --------- */
 
+div.section-title.recent-colors {
+  margin-top: 20px;
+}
+
+#recent-colors {
+  position: relative;
+  display: block;
+  margin-top: 15px;
+}
+
 #colors-palette {
   height: 657px;
   width: 382px;
@@ -28,7 +38,7 @@ div.row.colors {
   border: 1px solid #3c3c46;
   border-radius: 6px;
   padding: 10px;
-  height: 300px;
+  height: 200px;
 }
 
 div.color-swatch {
@@ -49,10 +59,59 @@ div.color-swatch div.fg {
   border-radius: 5px;
   top: 1px;
   left: 1px;
+  cursor: grab;
+}
+
+div.color-swatch div.close.tiny {
+  background-color: #b10000;
+  color: white;
+  border: 1px solid white;
+  width: 13px;
+  height: 13px;
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  font-size: 8pt;
+  padding: 0;
+  text-align: center;
+  line-height: 0.8;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
 }
 
 input[type=range].alpha-slider {
   width: 60px;
+}
+
+#color-picker {
+  position: absolute;
+  padding: 16px;
+  background: #232329;
+  border: 1px solid #3c3c46;
+  border-radius: 6px;
+  width: 120px;
+  height: 275px;
+  right: -11px;
+  top: 130px;
+}
+
+#fg-color-swatch,
+#bg-color-swatch {
+  position: relative;
+  width: 35px; 
+  height: 35px; 
+  padding: 0;
+  cursor: pointer;
+  border: 1px solid #4a4a56;
+}
+
+#color-tools {
+  display: block;
+}
+
+#color-tools div.color-swatch {
+  margin-top: 20px;
 }
 
 /* ------- filter panel --------- */
@@ -259,18 +318,6 @@ img.erase-size {
 img.paint-size.selected,
 img.erase-size.selected {
   outline: 1px solid #007bff;
-}
-
-#color-picker {
-  position: absolute;
-  padding: 16px;
-  background: #232329;
-  border: 1px solid #3c3c46;
-  border-radius: 6px;
-  width: 120px;
-  height: 130px;
-  right: -11px;
-  top: 130px;
 }
 
 label.fg {

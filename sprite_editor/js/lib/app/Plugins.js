@@ -59,7 +59,7 @@ export default class Plugins {
    */
   addAppPlugin(plugin) {
     this.#appPlugins.set(plugin.name, plugin);
-    plugin.activate(this.spriteEditor);
+    plugin.load(this.spriteEditor);
   }
 
   /**

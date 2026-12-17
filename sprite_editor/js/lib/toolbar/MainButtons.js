@@ -10,6 +10,8 @@ class DefaultPaint extends DefaultToolbarButton {
   #brushSize = 1;
   #brushStyle = 1;
   #effectAmount = 0.5;
+  #smudgeStep = 0;
+  #smudgeAlpha = 100;
 
   constructor() {
     super('PaintBrush', 'Paint with foreground color');
@@ -59,7 +61,7 @@ class DefaultPaint extends DefaultToolbarButton {
     toolOpts.appendChild(bOpts);
 
     // add shift directions
-    ['Paint','Blend','Smudge'].forEach(n => {
+    ['Paint','Blend'/*,'Smudge'*/].forEach(n => {
       const s = document.createElement('span');
       s.classList.add('radio-option');
       s.textContent = n;
@@ -98,7 +100,7 @@ class DefaultPaint extends DefaultToolbarButton {
     toolOpts.appendChild(amt);
 
     amt.addEventListener('input', (e) => {
-      this.#effectAmount = 1.0 - (e.target.value / 100);
+      this.#effectAmount = (e.target.value / 100);
     });
 
     return toolOpts;
@@ -147,6 +149,8 @@ class DefaultPaint extends DefaultToolbarButton {
     if (button === 'left') {
       this.#painting = 'fill';
       this.spriteEditor.grid.action = Grid.ACTIONS.painting;
+      this.#smudgeStep = (100 - document.querySelector('input[name=paint-effect-amount]').value) / 100;
+      this.#smudgeAlpha = 1.0;
     } else {
       this.#painting = null;
       this.spriteEditor.grid.action = Grid.ACTIONS.none;
@@ -190,12 +194,16 @@ class DefaultPaint extends DefaultToolbarButton {
         if (this.inSelection(x + xp, y + yp)) {
           if (this.#brushStyle === 1)
             this.spriteEditor.grid.paintCell(x + xp, y + yp, true);
-          else if (this.#brushStyle === 2) {
-            const fg = this.spriteEditor.grid.foregroundColor;
+          else if (this.#brushStyle > 1) {
+            let fg = this.spriteEditor.grid.foregroundColor;
             const cc = this.spriteEditor.grid.getCellColor(x + xp, y + yp);
-            this.spriteEditor.grid.paintCell(x + xp, y + yp, true, ColorUtil.blendColors(fg, cc, this.#effectAmount));
-          } else if (this.#brushStyle === 3) {
-            // smudge it baby!
+
+            // if (this.#brushStyle === 3) {
+            //   this.#smudgeAlpha -= this.#smudgeStep;
+            //   fg = ColorUtil.setAlpha(Math.max(0, this.#smudgeAlpha), fg);
+            // }
+
+            this.spriteEditor.grid.paintCell(x + xp, y + yp, true, ColorUtil.blendColors(cc, fg, this.#effectAmount));
           }
         }
 

@@ -1,5 +1,9 @@
 /* ---------- Layers ------------ */
 
+label.transparency {
+  font-size: 10px;
+}
+
 .layer-picker {
   background: #1e1e1e;
   color: #f1f2f6;
@@ -44,8 +48,8 @@
 }
 
 canvas.swatch {
-  width: 35px;
-  height: 35px;
+  width: 48px;
+  height: 48px;
   border-radius: 3px;
   flex-shrink: 0;
   image-rendering: unset !important;
