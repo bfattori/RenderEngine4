@@ -17,18 +17,22 @@ label.transparency {
   overflow-y: auto;
 }
 
-.layer-picker div.layer-row {
+div.layer-row {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 6px 8px;
 }
 
-.layer-picker div.layer-option:hover {
+div.layer-row.drop-below {
+  border-bottom: 2px solid white;
+}
+
+div.layer-option:hover {
   background: #37373d;
 }
 
-.layer-picker div.layer-row.selected {
+div.layer-row.selected {
   background: #094771;
 }
 

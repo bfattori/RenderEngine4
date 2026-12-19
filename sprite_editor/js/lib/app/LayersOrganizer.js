@@ -1,11 +1,16 @@
 
 import FrameLayer from '../organizer/FrameLayer.js';
+import ColorUtil from '../app/ColorUtil.js';
 
 export default class LayersOrganizer {
   #editor = null;
   #layersEl = null;
   #selected = null;
   #currentFrame = null;
+  #dragLayer = null;
+  #dragPos = [0,0];
+  #dragItem = null;
+  #dropAfter = null
 
   constructor(editor) {
     this.#editor = editor;
@@ -88,6 +93,70 @@ export default class LayersOrganizer {
     });
   }
 
+  mouseDown(event) {
+    const selected = this.selectedLayer;
+    if (event.target === selected.element) {
+      this.#dragLayer = selected;
+      this.#dragPos = [event.clientX, event.clientY];
+    }
+    event.preventDefault();
+  }
+
+  mouseMove(event) {
+    if (!this.#dragItem && this.#dragLayer && event.target === this.#dragLayer.element) {
+      const curPos = [event.clientX, event.clientY];
+      if (ColorUtil.distance(this.#dragPos, curPos) > 10) {
+        const cloned = this.#dragLayer.element.cloneNode(true);
+        this.#dragItem = document.createElement('div');
+        this.#dragItem.classList.add('dragging');
+        this.#dragItem.appendChild(cloned);
+        this.#dragItem.style.left = `${event.clientX + 2}px`;
+        this.#dragItem.style.top = `${event.clientY + 2}px`;
+        document.body.appendChild(this.#dragItem);
+      }
+    }
+
+    if (this.#dragItem && event.target.classList.contains('layer-row') && event.target !== this.#dragLayer.element && event.target !== this.#dragItem) {
+      this.#layersEl.querySelectorAll('.layer-row').forEach(e => e.classList.remove('drop-below'));
+      event.target.classList.add('drop-below');
+      this.#dropAfter = event.target;
+    } else {
+      this.#layersEl.querySelectorAll('.layer-row').forEach(e => e.classList.remove('drop-below'));
+    }
+
+    if (this.#dragItem) {
+      this.#dragItem.style.left = `${event.clientX + 2}px`;
+      this.#dragItem.style.top = `${event.clientY + 2}px`;
+     }
+
+    event.stopPropagation();
+  }
+
+  mouseUp(event) {
+    if (this.#dragItem) {
+      // can we drop here?
+      if (this.#dropAfter === event.target) {
+        // remove the selected layer
+        const layer = this.selectedLayer; 
+        this.frame.deleteLayer(layer);
+
+        // find the layer where to drop at
+        const dropAfter = this.frame.layers.find(layer => layer.element === this.#dropAfter);
+        if (dropAfter) {
+          this.frame.insertLayer(layer, this.frame.layers.indexOf(dropAfter) + 1);
+        }
+      }
+
+      this.#dragItem.remove();
+      this.update();
+    }
+
+    this.#dragItem = null;
+    this.#dragLayer = null;
+    this.#dragPos = [0,0];
+    this.#layersEl.querySelectorAll('.layer-row').forEach(e => e.classList.remove('drop-below'));
+  }
+
   /**
    * Wire up the user interface elements
    * @private
@@ -95,8 +164,12 @@ export default class LayersOrganizer {
   #wireUI() {
     document.getElementById('add-layer').addEventListener('click', () => { this.frame.addLayer(); this.update(); });
     document.getElementById('remove-layer').addEventListener('click', () => { this.frame.deleteLayer(); this.update(); });
-    document.getElementById('copy-layer').addEventListener('click', () => { this.frame.copyLayer(this.selectedLayer); this.update(); })
-    document.getElementById('merge-layers').addEventListener('click', () => { this.frame.mergeLayers(); this.update(); })
-    document.getElementById('layer-transparency-amt').addEventListener('input', (e) => { this.selectedLayer.transparency = e.target.value; })
+    document.getElementById('copy-layer').addEventListener('click', () => { this.frame.copyLayer(this.selectedLayer); this.update(); });
+    document.getElementById('merge-layers').addEventListener('click', () => { this.frame.mergeLayers(); this.update(); });
+    document.getElementById('layer-transparency-amt').addEventListener('input', (e) => { this.selectedLayer.transparency = e.target.value; });
+
+    document.getElementById('layer-select').addEventListener('mousedown', (e) => { this.mouseDown(e); });
+    window.addEventListener('mousemove', (e) => { this.mouseMove(e); });
+    this.#editor.addHandler(this, 'mouseUp', (target, ignoreX, ignoreY, e) => { this.mouseUp(e); });
   }
 }

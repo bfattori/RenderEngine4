@@ -205,6 +205,10 @@ export default class FrameLayer {
     return this.#selected;
   }
 
+  get element() {
+    return this.#optEl;
+  }
+
   /**
    * Render the layer into the layer organizer
    * @param {HTMLElement} layersContainer - The layer organizer

@@ -272,3 +272,10 @@ div.spacer.width-20 { width: 20px; }
 .m-right-10 { margin-right: 10px; }
 .m-right-15 { margin-right: 15px; }
 .m-right-20 { margin-right: 20px; }
+
+.dragging {
+  position: absolute;
+  opacity: 0.75;
+  font-size: 10pt;
+  z-index: 10000;
+}

@@ -883,7 +883,7 @@ export default class Grid {
   };
 
   #onMouseUp = (e) => {
-    this.editor.triggerHandler('mouseUp', e.target, this.#hoverX, this.#hoverY);
+    this.editor.triggerHandler('mouseUp', e.target, this.#hoverX, this.#hoverY, e);
   };
 
   #onMouseLeave = (e) => {
