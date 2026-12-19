@@ -6,3 +6,5 @@ RenderEngine4.code-workspace
 /experiments
 /sprite_editor/agent_work
 /sprite_editor/agent_results
+/sprite_editor/js/lib/js-color/jscolor.js
+/sprite_editor/js/lib/js-color/jscolor-examples.html

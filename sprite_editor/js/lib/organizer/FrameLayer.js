@@ -78,14 +78,14 @@ export default class FrameLayer {
   clearBitmap() {
     if (this.#imgBitmap)
       this.#imgBitmap.close();
-    
+
     this.#imgBitmap = null;
   }
 
   async getBitmap() {
-    if (!this.#imgBitmap && this.rawImageData && this.isVisible) {
-      this.#imgBitmap = await createImageBitmap(this.rawImageData);
-    }
+    if (!this.#imgBitmap && this.#rawImage)
+      this.#imgBitmap = await createImageBitmap(this.#rawImage);
+    
     return this.#imgBitmap;
   }  
 
@@ -186,9 +186,8 @@ export default class FrameLayer {
       this.layersOrganizer.selectedLayer = this;
 
     if (this.frame && state && (!this.frame.activeLayer || this.frame.activeLayer !== this)) {
-      // update the linked frame
+      // set the active layer
       this.frame.activeLayer = this;
-      this.frame.activeLayerImageData = this.rawImageData;
     }
 
     // if the layer has been drawn to the organizer, update the class

@@ -29,7 +29,7 @@ export default class ColorUtil {
       if (color.charAt(0) === '#' && color.length === 9 || color.length === 7) return color;
       if (color.startsWith('rgb') || color.startsWith('hsl')) {
         const channels = ColorUtil.extractColorChannels(color);
-        return `#${channels[0].toString(16).padStart(2, '0')}${channels[1].toString(16).padStart(2, '0')}${channels[2].toString(16).padStart(2, '0')}`;
+        return `#${channels[0].toString(16).padStart(2, '0')}${channels[1].toString(16).padStart(2, '0')}${channels[2].toString(16).padStart(2, '0')}${channels[3].toString(16).padStart(2, '0')}`;
       }
       if (color.length < 6) {
           color = color.substring(1); // remove hash
@@ -162,7 +162,7 @@ export default class ColorUtil {
    */
   static getRGBA(color) {
       const channels = ColorUtil.extractColorChannels(color);
-      return 'rgba(' + channels[0] + ',' + channels[1] + ',' + channels[2] + ',' + channels[3] + ')';
+      return 'rgba(' + channels[0] + ',' + channels[1] + ',' + channels[2] + ',' + (channels[3] > 1 ? channels[3] / 255 : channels[3]) + ')';
   }
 
   /**

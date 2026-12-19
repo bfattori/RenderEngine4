@@ -31,6 +31,7 @@ export default class SpriteEditor {
   #fileSystem;
 
   #previousColors = [];
+  #recentColors = [];
   #currentSelection = null;
   #readyPromise;
   #gridSelection = null;
@@ -454,8 +455,13 @@ export default class SpriteEditor {
     }
   }
 
-  setFgColor(color, alpha) {
-    this.#setForegroundColor(color, alpha, false);
+  setFgColor(color) {
+    color = ColorUtil.getRGBA(color);
+    this.#grid.foregroundColor = color;
+    const fgcp = document.querySelector('#fgcp');
+    fgcp.title = color;
+    fgcp.jscolor.fromString(color);
+    this.#makeRecentColorSwatch(color);
   }
 
   /**
@@ -463,14 +469,18 @@ export default class SpriteEditor {
    * @param {String} color - The color value
    * @param {number} alpha - The alpha value
    */
-  #setForegroundColor(color, alpha, prop = true) {
-    this.#grid.foregroundColor = ColorUtil.setAlpha(alpha, color);
-    document.getElementById('fg-color-swatch').style.backgroundColor = this.#grid.foregroundColor;
-    this.#makePreviousColorBox(this.#grid.foregroundColor);
-    this.#makeRecentColorSwatch(this.#grid.foregroundColor);
+  #setForegroundColor(color, prop = true) {
+    color = ColorUtil.getRGBA(color);
+    this.#grid.foregroundColor = color;
+    this.#makePreviousColorBox(color);
+    this.#makeRecentColorSwatch(color);
+
+    const fgcp = document.querySelector('#fgcp');
+    fgcp.jscolor.fromString(color);
+    fgcp.title = color;
 
     if (prop)
-      this.triggerHandler('fgColor', this.#grid.foregroundColor)
+      this.triggerHandler('fgColor', color)
   }
 
   /**
@@ -478,11 +488,13 @@ export default class SpriteEditor {
    * @param {String} color - The color value
    * @param {number} alpha - The alpha value
    */
-  #setBackgroundColor(color, alpha) {
-    this.#grid.backgroundColor = ColorUtil.setAlpha(alpha, color);
-    document.getElementById('bg-color-swatch').style.backgroundColor = this.#grid.backgroundColor;
-    
-    this.triggerHandler('bgColor', this.#grid.backgroundColor)
+  #setBackgroundColor(color) {
+    color = ColorUtil.getRGBA(color);
+    this.#grid.backgroundColor = color;
+    const bgcp = document.querySelector('#bgcp');
+    bgcp.jscolor.fromString(color);
+    bgcp.title = color;
+    this.triggerHandler('bgColor', color)
   }
 
   /**
@@ -491,20 +503,17 @@ export default class SpriteEditor {
    * @returns 
    */
   #makePreviousColorBox(color) {
-    //color = ColorUtil.color8Hex(color);
     if (this.#previousColors.includes(color)) return;
 
     const prevColors = document.getElementById('previous-colors');
     const newSwatch = document.createElement('div');
     newSwatch.classList.add('color-swatch','bg-checkerboard-8');
 
-    const colorHex = ColorUtil.stripAlpha(color).toUpperCase();
-
     // update the palette box
     const fg = document.createElement('div');
     fg.classList.add('fg');
-    fg.style.background = `${color}`;
-    fg.title = `${color}\nHEX ${colorHex}`;
+    fg.style.background = color;
+    fg.title = color;
     newSwatch.appendChild(fg);
 
     const del = document.createElement('div');
@@ -515,21 +524,16 @@ export default class SpriteEditor {
     del.addEventListener('click', (e) => { this.#removeColorSwatch(e); });
 
     prevColors.appendChild(newSwatch);
-    newSwatch.addEventListener('click', () => {
-      document.getElementById('fg').value = colorHex;
-      this.#grid.foregroundColor = color;
-      document.getElementById('fg-color-swatch').style.backgroundColor = color;
-      document.getElementById('fg-color-swatch').title = color;
-      this.#makeRecentColorSwatch(color);
-
-      this.triggerHandler('paletteSwatch', color, colorHex);
+    newSwatch.addEventListener('click', (e) => {
+      this.#setForegroundColor(ColorUtil.getRGBA(e.target.style.backgroundColor))
+      this.triggerHandler('paletteSwatch', ColorUtil.getRGBA(e.target.style.backgroundColor));
     });
 
     this.#previousColors.push(color);
   }
 
   #removeColorSwatch(e) {
-    const color = e.target.style.backgroundColor;
+    const color = ColorUtil.getRGBA(e.target.parentElement.firstChild.style.backgroundColor);
     const index = this.#previousColors.indexOf(color);
     this.#previousColors.splice(index, 1);
     e.target.parentElement.remove();
@@ -537,15 +541,16 @@ export default class SpriteEditor {
   }
 
   #makeRecentColorSwatch(color) {
-    const colorHex = ColorUtil.stripAlpha(color).toUpperCase();
+    if (this.#recentColors.includes(color)) return;
+
     const recentColors = document.getElementById('recent-colors')
     const recentSwatch = document.createElement('div');
     recentSwatch.classList.add('color-swatch','bg-checkerboard-8');
 
     const rfg = document.createElement('div');
     rfg.classList.add('fg');
-    rfg.style.background = `${color}`;
-    rfg.title = `${color}\nHEX ${colorHex}`;
+    rfg.style.background = color;
+    rfg.title = color;
     recentSwatch.appendChild(rfg);
 
     if (recentColors.firstChild)
@@ -553,16 +558,16 @@ export default class SpriteEditor {
     else
       recentColors.appendChild(recentSwatch);
 
-    // remove the last child
+    // remove the last child to maintain 6
     if (recentColors.children.length > 6) recentColors.removeChild(recentColors.lastChild);
 
-    recentSwatch.addEventListener('click', () => {
-      document.getElementById('fg').value = colorHex;
-      document.getElementById('fg-color-swatch').style.backgroundColor = color;
-      this.#grid.foregroundColor = color;
-      document.getElementById('fg-color-swatch').title = color;
-      this.triggerHandler('recentSwatch', color, colorHex);
+    recentSwatch.addEventListener('click', (e) => {
+      this.#setForegroundColor(ColorUtil.getRGBA(e.target.style.backgroundColor))
+      this.triggerHandler('recentSwatch', ColorUtil.getRGBA(e.target.style.backgroundColor));
     });
+
+    this.#recentColors.unshift(color);
+    this.#recentColors.length = 6;
   }
 
   #switchTab(label, tab, saveSetting = true) {
@@ -607,24 +612,13 @@ export default class SpriteEditor {
    */
   #bindUI() {
     // ---- colors ----
-    const fgSwatch = document.getElementById('fg-color-swatch');
-    const fgInput = document.getElementById('fg');
-    fgInput.title = fgInput.value;
-    fgSwatch.style.backgroundColor = fgInput.value;
+    jscolor.ready(() => {
+      const fgColor = document.querySelector('#fgcp');
+      const bgColor = document.querySelector('#bgcp');
 
-    const bgSwatch = document.getElementById('bg-color-swatch');
-    const bgInput = document.getElementById('bg');
-    bgInput.title = bgInput.value;
-    bgSwatch.style.backgroundColor = bgInput.value;
-
-    const fgAlpha = document.getElementById('fg-alpha');
-    const bgAlpha = document.getElementById('bg-alpha');
-
-    fgSwatch.addEventListener('onclick', (e) => { fgInput.dispatchEvent(e); });
-    bgSwatch.addEventListener('onclick', (e) => { bgInput.dispatchEvent(e); });
-
-    fgInput.addEventListener('change', () => { this.#setForegroundColor(fgInput.value, fgAlpha.value); fgInput.title = fgInput.value; });
-    bgInput.addEventListener('change', () => { this.#setBackgroundColor(bgInput.value, bgAlpha.value); bgInput.title = bgInput.value; });
+      fgColor.jscolor.onChange = () => { this.#setForegroundColor(fgColor.jscolor.toRGBAString()); fgColor.title = fgColor.jscolor.toRGBAString(); };
+      bgColor.jscolor.onChange = () => { this.#setBackgroundColor(bgColor.jscolor.toRGBAString()); bgColor.title = bgColor.jscolor.toRGBAString(); };
+    });
 
     // ---- grid size ----
     const cellsXInput = document.getElementById('grid-size-x');

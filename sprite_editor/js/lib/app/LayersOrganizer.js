@@ -50,7 +50,7 @@ export default class LayersOrganizer {
     if (this.#selected)
       this.#selected.selected = false;
 
-    // inform the layer it is selected, then rememebr the layer
+    // rememebr the layer
     this.#selected = layer;
   }
 

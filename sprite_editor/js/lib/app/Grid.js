@@ -349,7 +349,7 @@ export default class Grid {
         });
         tctx.drawImage(imgData, 0, 0);
         imgData = tctx.getImageData(0, 0, source.width, source.height);
-        source.close();
+        //source.close();
       } else
         // Accept a canvas element as well as a raw ImageData object.
         imgData = source.getContext('2d', {
@@ -494,26 +494,39 @@ export default class Grid {
     //   ctx.restore();
     // }
 
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.imageSmoothingEnabled = false;
 
+    // draw layers *before* the active layer
     if (frame && frame.activeLayerNum > 0) {
       ctx.save();
-      ctx.imageSmoothingEnabled = false;
       ctx.scale(16,16);
-      ctx.globalCompositeOperation = 'source-over';
       for (let idx = 0; idx < frame.activeLayerNum; idx++) {
-        const layer = frame.getLayerAt(idx);
-        const b = await layer.getBitmap();
-        if (b)
-          ctx.drawImage(b, 0, 0);
+        ctx.globalAlpha = (frame.layers[idx].transparency / 100);
+        const b = await frame.layers[idx].getBitmap();
+        ctx.drawImage(b, 0, 0);
       }
       ctx.restore();
     }
 
+    // draw the frame's active layer (if it's visible)
     if (frame && frame.activeLayer.isVisible) {
       ctx.save();
       ctx.globalAlpha = (frame.activeLayer.transparency / 100);
-      ctx.globalCompositeOperation = 'source-over';
       this.drawContentsToGrid();
+      ctx.restore();
+    }
+
+    // draw layers *after* the active layer
+    ctx.globalCompositeOperation = 'source-over';
+    if (frame && frame.activeLayerNum < frame.layers.length - 1) {
+      ctx.save();
+      ctx.scale(16,16);
+      for (let idx = frame.activeLayerNum + 1; idx < frame.layers.length; idx++) {
+        ctx.globalAlpha = (frame.layers[idx].transparency / 100);
+        const b = await frame.layers[idx].getBitmap();
+        ctx.drawImage(b, 0, 0);
+      }
       ctx.restore();
     }
 
@@ -532,20 +545,6 @@ export default class Grid {
     // if (this.nextOnionSkin) {
     //   ctx.drawImage(this.#scratch, 0, 0);
     // }
-
-    if (frame && frame.activeLayerNum < frame.layers.length) {
-      ctx.save();
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.scale(16,16);
-      ctx.imageSmoothingEnabled = false;
-      for (let idx = frame.activeLayerNum + 1; idx < frame.layers.length; idx++) {
-        const layer = frame.getLayerAt(idx);
-        const b = await layer.getBitmap();
-        if (b)
-          ctx.drawImage(b, 0, 0);
-      }
-      ctx.restore();
-    }
 
     ctx.imageSmoothingEnabled = true;
 

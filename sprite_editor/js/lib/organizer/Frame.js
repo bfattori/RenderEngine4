@@ -36,16 +36,6 @@ export default class Frame extends TrackItem {
       this.#scratch.width = cellsX;
       this.#scratch.height = cellsY;
     });
-
-    // queue frames needing refresh
-    Frame.#needsRefresh.push(this);
-    if (Frame.#waiting)
-      clearTimeout(Frame.#waiting);
-    Frame.#waiting = setTimeout(async () => {
-      while (Frame.#needsRefresh.length > 0)
-        await Frame.#needsRefresh.shift().redrawImages();
-      Frame.#waiting = null;
-    }, 10);
   }
 
   /**
@@ -124,7 +114,7 @@ export default class Frame extends TrackItem {
    * Used to update the layer image when edits are propagated
    * @param {ImageData} image - The image data array
    */
-  set activeLayerImageData(image) {
+  updateActiveLayerImageData(image) {
     if (this.#layers.length > 0)
       this.#layers[this.#activeLayer].setThumbnail(image);
     setTimeout(async() => await this.redrawImages(), 0);
@@ -189,7 +179,8 @@ export default class Frame extends TrackItem {
     if (this.organizer.grid && this.activeLayerImageData) {
       // with a grid reference, and the image data for the active layer,
       // update the grid content array to edit the layer's data
-      this.organizer.grid.setContentArray(this.organizer.grid.getContentArrayFrom(this.activeLayerImageData));
+      const newGridContent = this.organizer.grid.getContentArrayFrom(this.activeLayerImageData);
+      this.organizer.grid.setContentArray(newGridContent);
     } else if (!this.activeLayerImageData) {
       // without image data, we clear the grid but don't trigger an internal redraw
       this.organizer.grid.clear(false);
@@ -375,7 +366,7 @@ export default class Frame extends TrackItem {
       // and select the first layer of the frame
       this.#layersMgr.frame = this;
       
-      if (!(this.activeLayer && this.activeLayer.isSelected)) {
+      if (this.activeLayer && !this.activeLayer.isSelected) {
         this.activeLayer.selected = true;
       }
 
@@ -447,7 +438,8 @@ export default class Frame extends TrackItem {
     this.#frameImage = await this.getLayeredImage(true);
 
     // ImageBitmap
-    this.#layerImage = await this.bitmapFromImageData(this.activeLayer.rawImageData);
+    if (this.activeLayer)
+      this.#layerImage = await this.activeLayer.getBitmap();
 
     // update the frame's image
     this.element.querySelector('canvas').getContext('2d', {alpha: true}).putImageData(this.#frameImage, 0, 0);
@@ -557,6 +549,17 @@ export default class Frame extends TrackItem {
     const newFrame = new Frame(organizer, frame.trackIndex, frame.width, frame.height, frame.spriteName, frame.trackColor);
     if (layers.length !== 0)
       newFrame.layers = layers;
+
+    // queue frames needing refresh
+    Frame.#needsRefresh.push(newFrame);
+    if (Frame.#waiting)
+      clearTimeout(Frame.#waiting);
+    
+    Frame.#waiting = setTimeout(async () => {
+      while (Frame.#needsRefresh.length > 0)
+        await Frame.#needsRefresh.shift().redrawImages();
+      Frame.#waiting = null;
+    }, 10);
 
     return newFrame;
   }

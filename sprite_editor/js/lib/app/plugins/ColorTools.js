@@ -22,37 +22,96 @@ class ColorTools extends DefaultAppPlugin {
   }
 
   #makeSwatch(color) {
-    const color8h = ColorUtil.color8Hex(color);
+    const rgba = ColorUtil.getRGBA(color);
     const newSwatch = document.createElement('div');
     newSwatch.classList.add('color-swatch','bg-checkerboard-8');
 
     // update the palette box
     const fg = document.createElement('div');
     fg.classList.add('fg');
-    fg.style.background = `${color}`;
-    fg.title = `${color}\nHEX ${color8h}`;
+    fg.style.background = color;
+    fg.title = `${color}\n${rgba}`;
     newSwatch.appendChild(fg);
 
     fg.addEventListener('click', (e) => {
-      const color8h = ColorUtil.color8Hex(e.target.style.backgroundColor);
-      const alpha = color8h.length > 7 ? parseInt(color8h.substring(7), 16) / 255 : 1.0;
       this.spriteEditor.setFgColor(e.target.style.backgroundColor);
     });
 
     return newSwatch;
   }
 
+  #makeWedge(color, angle) {
+    const rgba = ColorUtil.getRGBA(color);
+    const newWedge = document.createElement('div');
+    newWedge.classList.add('color-wedge');
+    newWedge.style.rotate = `${angle}deg`;
+    newWedge.style.backgroundColor = color;
+    newWedge.title = `${color}\n${rgba}`;
+
+    const fg = document.createElement('div');
+    fg.classList.add('fg');
+    newWedge.appendChild(fg);
+
+    newWedge.addEventListener('click', (e) => {
+      this.spriteEditor.setFgColor(e.target.style.backgroundColor);
+    });
+
+    return newWedge;
+  }
+
   #doColorfulStuff(color) {
-    this.#headerEl.textContent = 'Complimentary Colors';
+    this.#headerEl.textContent = 'Color Wheel';
     const color8h = ColorUtil.color8Hex(color);
     const channels = ColorUtil.extractColorChannels(color);
+
     this.#containerEl.innerHTML = '';
 
     let group = document.createElement('div');
-    for (let angle = 20; angle < 340; angle += 20) {
-      group.appendChild(this.#makeSwatch(this.#getHueComplement(color8h, angle, (channels[3] / 255).toFixed(2))));
+    group.classList.add('color-wheel-bg', 'bg-checkerboard-24');
+    for (let angle = 0; angle < 359; angle += 28) {
+      group.appendChild(this.#makeWedge(this.#getHueComplement(color8h, angle, (channels[3] / 255).toFixed(2)), angle));
     }
     this.#containerEl.appendChild(group);
+
+    // Shades (color and compliment)
+    let bOpts = document.createElement('div');
+    bOpts.classList.add('section-title');
+    bOpts.textContent = 'Color & Compliment Shades';
+    this.#containerEl.appendChild(bOpts);
+
+    group = document.createElement('div');
+    let hsl = this.#rgbToHsl(channels[0], channels[1], channels[2]);
+    for (let lum = 100; lum > 0; lum -= 14) {
+      group.appendChild(this.#makeSwatch(`hsla(${hsl[0].toFixed(1)}, ${hsl[1].toFixed(1)}%, ${lum}%, ${(channels[3] / 255).toFixed(2)})`));
+    }
+    this.#containerEl.appendChild(group);
+
+    group = document.createElement('div');
+    let compliment = this.#getHueComplement(color8h, 180, (channels[3] / 255).toFixed(2));
+    let cChannels = ColorUtil.extractColorChannels(compliment);
+    let hslC = this.#rgbToHsl(cChannels[0], cChannels[1], cChannels[2]);
+    for (let lum = 100; lum > 0; lum -= 14) {
+      group.appendChild(this.#makeSwatch(`hsla(${hslC[0].toFixed(1)}, ${hslC[1].toFixed(1)}%, ${lum}%, ${(channels[3] / 255).toFixed(2)})`));
+    }
+    this.#containerEl.appendChild(group);
+
+    bOpts = document.createElement('div');
+    bOpts.classList.add('section-title');
+    bOpts.textContent = 'Transparencies';
+    this.#containerEl.appendChild(bOpts);
+
+    group = document.createElement('div');
+    for (let t = 1.0; t > 0.0; t -= 0.14) {
+      group.appendChild(this.#makeSwatch(`hsla(${hsl[0].toFixed(1)}, ${hsl[1].toFixed(1)}%, ${hsl[2].toFixed(1)}%, ${t.toFixed(1)})`));
+    }
+    this.#containerEl.appendChild(group);
+
+    group = document.createElement('div');
+    for (let t = 1.0; t > 0.0; t -= 0.14) {
+      group.appendChild(this.#makeSwatch(`hsla(${hslC[0].toFixed(1)}, ${hslC[1].toFixed(1)}%, ${hslC[2].toFixed(1)}%, ${t.toFixed(1)})`));
+    }
+    this.#containerEl.appendChild(group);
+
   }
 
   #hexToRgb(hex) {
