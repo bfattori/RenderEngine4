@@ -56,7 +56,7 @@ to edit different parts of the same sprite without impacting areas in other laye
 effectively paint _in front of_ or _behind_ pixels in the other layers non-destructively.
 Layers can be copied, reorganized, made transparent, or hidden entirely.
 
-![Layers](image.png)
+![Layers](image-1.png)
 
 
 ### Tool Effects & Options
