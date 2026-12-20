@@ -503,8 +503,9 @@ export default class Grid {
       ctx.scale(16,16);
       for (let idx = 0; idx < frame.activeLayerNum; idx++) {
         ctx.globalAlpha = (frame.layers[idx].transparency / 100);
-        const b = await frame.layers[idx].getBitmap();
-        ctx.drawImage(b, 0, 0);
+        const l = frame.layers[idx];
+        if (l.isVisible && l.getBitmap())
+          ctx.drawImage(l.getBitmap(), 0, 0);
       }
       ctx.restore();
     }
@@ -524,8 +525,9 @@ export default class Grid {
       ctx.scale(16,16);
       for (let idx = frame.activeLayerNum + 1; idx < frame.layers.length; idx++) {
         ctx.globalAlpha = (frame.layers[idx].transparency / 100);
-        const b = await frame.layers[idx].getBitmap();
-        ctx.drawImage(b, 0, 0);
+        const l = frame.layers[idx];
+        if (l.isVisible && l.getBitmap())
+          ctx.drawImage(l.getBitmap(), 0, 0);
       }
       ctx.restore();
     }

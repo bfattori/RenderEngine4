@@ -45,6 +45,7 @@ export default class FrameLayer {
    * @param {ImageData} image - The image for the frame's thumbnail
    */
   setThumbnail(image) {
+    this.clearBitmap();
     this.rawImageData = image;
     if (this.thumbnail && image) {
       this.thumbnail.getContext('2d', { alpha: true }).putImageData(image, 0, 0);
@@ -65,6 +66,9 @@ export default class FrameLayer {
    */
   set rawImageData(image) {
     this.#rawImage = image;
+    createImageBitmap(image).then(res => {
+      this.#imgBitmap = res;
+    });
   }
 
   /**
@@ -82,10 +86,7 @@ export default class FrameLayer {
     this.#imgBitmap = null;
   }
 
-  async getBitmap() {
-    if (!this.#imgBitmap && this.#rawImage)
-      this.#imgBitmap = await createImageBitmap(this.#rawImage);
-    
+  getBitmap() {
     return this.#imgBitmap;
   }  
 
