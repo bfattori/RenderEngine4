@@ -81,6 +81,8 @@ Color palettes are configurable. Generating complimentary colors and gradients i
 The workspace organizer is where frames and states live. After creating several frames
 of an animation for a particular sprite, you can group frames into animation states.
 
+![Workspace Organizer](image-8.png)
+
 ## **Sprite Sheet Editor**
 ![Sprite Sheet Editor](image-5.png)
 
