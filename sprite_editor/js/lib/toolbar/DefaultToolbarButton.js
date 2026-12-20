@@ -8,6 +8,7 @@ export default class DefaultToolbarButton {
   #enabled = false;
   #editor;
   #button;
+  #el = null;
 
   #selection = null;
 
@@ -35,6 +36,10 @@ export default class DefaultToolbarButton {
     
     this.#setHotkey();
     bar.appendChild(this.#button);
+  }
+
+  get element() {
+    return this.#el;
   }
 
   /**
@@ -138,9 +143,12 @@ export default class DefaultToolbarButton {
    * @returns {HTMLElement} The container element
    */
   get toolOptions() {
-    const toolOpts = document.createElement('div');
-    toolOpts.classList.add('tool-options');
-    return toolOpts;
+    if (!this.#el) {
+      this.#el = document.createElement('div');
+      this.#el.classList.add('tool-options');
+    }
+    this.#el.innerHTML = '';
+    return this.#el;
   }
 
   #setHotkey() {

@@ -284,6 +284,7 @@ div.tool-options input[type=range] {
 
 .row.tool-opts {
   height: 273px;
+  display: block;
 }
 
 /* ------- preview panel --------- */

@@ -152,9 +152,10 @@ export default class Plugins {
       this.grid.action = button.action;
 
     const toolOpts = button.toolOptions;
-    if (toolOpts && !button.options.momentary) {
+    if (toolOpts && !button.options.momentary || button.options.latch) {
       const toc = document.getElementById('toolOptsContainer');
-      toc.innerHTML = '';
+      if (!button.options.latch)
+        toc.innerHTML = '';
       toc.appendChild(toolOpts);
     }
 

@@ -1133,6 +1133,7 @@ class DefaultOnionSkin extends DefaultToolbarButton {
   get options() {
     return {
       momentary: true,
+      latch: true,
       hotkey: 'Spacebar',
       always: ['preDraw']
     };
@@ -1140,6 +1141,12 @@ class DefaultOnionSkin extends DefaultToolbarButton {
 
   get toolOptions() {
     const toolOpts = super.toolOptions;
+
+    // brush size
+    const dirEl = document.createElement('div');
+    dirEl.classList.add('section-title','sub');
+    dirEl.textContent = 'Onion Skin';
+    toolOpts.appendChild(dirEl);
 
     const sp = document.createElement('span');
     sp.textContent = 'Show:';
@@ -1159,7 +1166,8 @@ class DefaultOnionSkin extends DefaultToolbarButton {
       d.value = n;
       d.checked = true;
 
-      d.addEventListener('click', () => {
+      d.addEventListener('click', async () => {
+        await this.#update();
         this.spriteEditor.grid.draw();
       });
 
@@ -1189,18 +1197,21 @@ class DefaultOnionSkin extends DefaultToolbarButton {
     this.#skinning = !this.#skinning;
     if (this.#skinning) 
       this.spriteEditor.grid.onionSkin = this.spriteEditor.organizer.currentFrame;
-    else 
+    else  {
+      this.element.remove();
       this.spriteEditor.grid.onionSkin = null;
+    } 
   }
 
   async #update() {
-    if (!this.#skinning) return;
+    if (!this.#skinning) {
+      await this.spriteEditor.grid.setPreviousOnionSkin(null);
+      await this.spriteEditor.grid.setNextOnionSkin(null);
+      return;
+    }
 
     const showPrevious = document.getElementById('skin-Previous');
     const showNext = document.getElementById('skin-Next');
-
-    await this.spriteEditor.grid.setPreviousOnionSkin(null);
-    await this.spriteEditor.grid.setNextOnionSkin(null);
 
     const frames = this.spriteEditor.organizer.frames;
     const idx = frames.indexOf(this.spriteEditor.organizer.currentFrame);
@@ -1209,14 +1220,18 @@ class DefaultOnionSkin extends DefaultToolbarButton {
     if (idx > 0)
       prevFrame = frames[idx - 1];
 
-    if (idx < this.spriteEditor.organizer.trackLength - 1)
+    if (idx < frames.length - 1)
       nextFrame = frames[idx + 1];
 
-    if ((showPrevious && showPrevious.checked) && prevFrame && prevFrame.image)
-      await this.spriteEditor.grid.setPreviousOnionSkin(prevFrame.image);
+    if ((showPrevious && showPrevious.checked) && prevFrame && prevFrame.workspaceImage)
+      await this.spriteEditor.grid.setPreviousOnionSkin(prevFrame.workspaceImage);
+    else 
+      await this.spriteEditor.grid.setPreviousOnionSkin(null);
 
-    if ((showNext && showNext.checked) && nextFrame && nextFrame.image)
-      await this.spriteEditor.grid.setNextOnionSkin(nextFrame.image);
+    if ((showNext && showNext.checked) && nextFrame && nextFrame.workspaceImage)
+      await this.spriteEditor.grid.setNextOnionSkin(nextFrame.workspaceImage);
+    else
+      await this.spriteEditor.grid.setNextOnionSkin(null);
   }
 }
 

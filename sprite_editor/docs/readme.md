@@ -75,6 +75,8 @@ within a selected area, allowing for the flexibility to modify fine details.
 ### Color Palettes
 Color palettes are configurable. Generating complimentary colors and gradients is a breeze.
 
+![Color Palettes](image-7.png)
+
 ## **Workspace Organizer**
 The workspace organizer is where frames and states live. After creating several frames
 of an animation for a particular sprite, you can group frames into animation states.

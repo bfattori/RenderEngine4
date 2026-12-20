@@ -477,22 +477,22 @@ export default class Grid {
     const canvas = this.#canvas;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const sCtx = this.#scratch.getContext('2d');
+    const sCtx = this.#scratch.getContext('2d', {alpha:true});
 
     let frame = null;
     if (this.editor?.organizer?.selected && this.editor?.organizer?.selected.length === 1) {
       frame = this.editor.organizer.selected[0];
     }
 
-    // if (this.#skinFrame !== null && this.previousOnionSkin) {
-    //   ctx.save();
-    //   ctx.globalAlpha = 0.40;
-    //   ctx.drawImage(this.previousOnionSkin, 0, 0, this.#gridWidth, this.#gridHeight);
-    //   ctx.globalCompositeOperation = 'source-atop';
-    //   ctx.fillStyle = '#ff000088'
-    //   ctx.fillRect(0,0,canvas.width,canvas.height);
-    //   ctx.restore();
-    // }
+    if (this.previousOnionSkin) {
+      ctx.save();
+      ctx.globalAlpha = 0.40;
+      ctx.drawImage(this.previousOnionSkin, 0, 0, this.#gridWidth, this.#gridHeight);
+      ctx.globalCompositeOperation = 'source-atop';
+      ctx.fillStyle = '#ff000088'
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.restore();
+    }
 
     ctx.globalCompositeOperation = 'source-over';
     ctx.imageSmoothingEnabled = false;
@@ -532,21 +532,18 @@ export default class Grid {
       ctx.restore();
     }
 
-//       if (this.nextOnionSkin) {
-//         sCtx.clearRect(0,0,canvas.width,canvas.height);        
-//         sCtx.save();
-//         sCtx.globalCompsiteOperation = 'source-atop';
-// //        ctx.globalAlpha = 0.65;
-//         sCtx.drawImage(this.nextOnionSkin, 0, 0, this.#gridWidth, this.#gridHeight);
-//         sCtx.fillStyle = '#0000ff88'
-//         sCtx.fillRect(0,0,canvas.width,canvas.height);
-//         sCtx.restore();
-//       }
-    
-    
-    // if (this.nextOnionSkin) {
-    //   ctx.drawImage(this.#scratch, 0, 0);
-    // }
+    if (this.nextOnionSkin) {
+      sCtx.clearRect(0,0,canvas.width,canvas.height);        
+      sCtx.save();
+      sCtx.drawImage(this.nextOnionSkin, 0, 0, this.#gridWidth, this.#gridHeight);
+      sCtx.globalCompositeOperation = 'source-atop';
+      sCtx.fillStyle = '#0000ff88'
+      sCtx.fillRect(0,0,canvas.width,canvas.height);
+      sCtx.restore();
+
+      ctx.globalAlpha = 0.75;
+      ctx.drawImage(this.#scratch, 0, 0);
+    }
 
     ctx.imageSmoothingEnabled = true;
 
@@ -796,7 +793,7 @@ export default class Grid {
       willReadFrequently: true
     });
 
-    this.#scratch = new OffscreenCanvas(this.cellsX, this.cellsY);
+    this.#scratch = new OffscreenCanvas(this.#gridWidth, this.#gridHeight);
 
     canvas.addEventListener('mousemove', this.#onMouseMove);
     canvas.addEventListener('mousedown', this.#onMouseDown);
