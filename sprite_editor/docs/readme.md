@@ -42,7 +42,7 @@ rusty or not even present. I think AI is a useful tool, but I also enjoy program
 
 
 ## **The Pixel Editor**
-![Sprite Editor](image-1.png)
+![Sprite Editor](image-9.png)
 
 The grid can be resized for any dimensions, allowing for the
 creation of odd shaped sprites. The editor is the workarea where pixel editing
