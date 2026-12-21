@@ -489,10 +489,9 @@ export default class Frame extends TrackItem {
     container.addEventListener('click', (e) => {
       this.groupSelection = e.shiftKey;
       if (!this.groupSelection) this.organizer.clearSelections();
-      this.selected = true;
+      this.selected = !this.selected;
       e.stopPropagation();
     });
-
   }
 
   /**
