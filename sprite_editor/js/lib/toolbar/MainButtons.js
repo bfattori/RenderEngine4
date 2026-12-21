@@ -1174,6 +1174,9 @@ class OnionSkinTool extends DefaultToolbarButton {
   enabled() {
     super.enabled();
     this.#toggleOnionSkin();
+    setTimeout(() => {
+      this.spriteEditor.grid.refreshGrid();
+    }, 0);
     if (!this.#skinning)
       this.disabled();
   }

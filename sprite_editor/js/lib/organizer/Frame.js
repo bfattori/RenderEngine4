@@ -1,4 +1,4 @@
-import TrackItem from './Item.js';
+import TrackItem from './TrackItem.js';
 import FrameLayer from './FrameLayer.js';
 
 export default class Frame extends TrackItem {
@@ -247,19 +247,9 @@ export default class Frame extends TrackItem {
    */
   get count() { return 1; }
 
-  /**
-   * Set the selected state of the frame
-   * @param {Event} e - The event object
-   */
-  set selected(e) {
-    super.selected = e;
-    if (e)
-      if (this.group && !e.fromGroup)
-        this.group.selected = e;
-      else
-        this.setSelected(e.shiftKey);
-    else if (this.element)
-      this.element.classList.remove('selected');
+  set selected(state) {
+    super.selected = state;
+    this.setSelected(state);
   }
 
   /**
@@ -347,17 +337,29 @@ export default class Frame extends TrackItem {
    * Set this frame's selected status
    * @param {boolean} shiftHeld - Whether or not the shift key is held down
    */
-  setSelected(shiftHeld) {
+  setSelected(state) {
     if (!this.element) return;
-    this.element.classList.add('selected');
+
+    if (state)
+      this.element.classList.add('selected');
+    else
+      this.element.classList.remove('selected');
+
+    if (this.group)
+      this.organizer.trackIndex = this.group.trackIndex;
+    else
+      this.organizer.trackIndex = this.trackIndex;
 
     // update selection
     this.#layersMgr.spriteEditor.triggerHandler('frameSelection', this.organizer.selected);
 
     // shift allows group selection
-    if (!shiftHeld) {
+    if (!this.groupSelection) {
+
       if (!this.group)
         this.organizer.counterElement.textContent = `"${this.spriteName}" - Track index: ${this.trackIndex + 1}`;
+      else
+        this.organizer.counterElement.textContent = `"${this.spriteName} :: ${this.group.name}" - Frame ${this.trackIndex + 1} of ${this.group.frames.length}`;
 
       // freeze the organizer so it doesn't fire events
       this.organizer.frozen = true;
@@ -373,17 +375,13 @@ export default class Frame extends TrackItem {
       // unfreeze the organizer
       this.organizer.frozen = false;
 
-      // if the frame isn't in a group, set the organizer's
-      // track index to this frame's
-      if (!this.group)
-        this.organizer.trackIndex = this.trackIndex;
-
       // update the layer manager
       this.#layersMgr.update();
 
       // update the grid
       this.organizer.grid.setContentArray(this.organizer.grid.getContentArrayFrom(this.activeLayerImageData));
-    }
+    } else
+      this.organizer.counterElement.textContent = `${this.organizer.selected.length} frame${this.organizer.selected.length > 1 ? 's' : ''} selected`;
   }
 
   /**
@@ -487,6 +485,14 @@ export default class Frame extends TrackItem {
       label.classList.add('frame-spacer');
       container.appendChild(label);
     }
+
+    container.addEventListener('click', (e) => {
+      this.groupSelection = e.shiftKey;
+      if (!this.groupSelection) this.organizer.clearSelections();
+      this.selected = true;
+      e.stopPropagation();
+    });
+
   }
 
   /**

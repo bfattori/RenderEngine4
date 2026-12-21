@@ -1,4 +1,4 @@
-import TrackItem from '../organizer/Item.js';
+import TrackItem from '../organizer/TrackItem.js';
 import Frame from '../organizer/Frame.js';
 import FrameGroup from '../organizer/FrameGroup.js';
 
@@ -28,19 +28,6 @@ export default class WorkspaceOrganizer {
 
     this.#trackEl = document.querySelector('#frames div.scroller');
     this.#counterEl = document.getElementById('frame-number');
-
-
-    document.getElementById('organizer-expand').addEventListener('click', () => {
-      this.#expanded = !this.#expanded;
-      if (this.#expanded) {
-        document.getElementById('editor-workspace').classList.add('expanded');
-        document.getElementById('sheet-organizer').classList.add('expanded');
-      } else {
-        document.getElementById('editor-workspace').classList.remove('expanded');
-        document.getElementById('sheet-organizer').classList.remove('expanded');
-      }
-
-    });
 
     this.wireUI();
 
@@ -377,8 +364,19 @@ export default class WorkspaceOrganizer {
   }
 
   wireUI() {
-    const frames = document.getElementById('frames');
+    document.getElementById('organizer-expand').addEventListener('click', () => {
+      this.#expanded = !this.#expanded;
+      if (this.#expanded) {
+        document.getElementById('editor-workspace').classList.add('expanded');
+        document.getElementById('sheet-organizer').classList.add('expanded');
+      } else {
+        document.getElementById('editor-workspace').classList.remove('expanded');
+        document.getElementById('sheet-organizer').classList.remove('expanded');
+      }
 
+    });
+
+    const frames = document.getElementById('frames');
     frames.addEventListener('mousemove', (e) => { this.#onMouseMove(e); });
     frames.addEventListener('mousedown', (e) => { this.#onMouseDown(e); });
     frames.addEventListener('mouseleave', (e) => { this.#onMouseLeave(e); });

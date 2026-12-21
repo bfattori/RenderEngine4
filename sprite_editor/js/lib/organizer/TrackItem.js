@@ -11,6 +11,7 @@ export default class TrackItem {
   #changed = true;
   #organizer = null;
   #trackColor;
+  #groupSelect = false;
 
   #spriteName = 'Sprite';
 
@@ -48,6 +49,14 @@ export default class TrackItem {
 
   get type() {
     return this.#type;
+  }
+
+  set groupSelection(state) {
+    this.#groupSelect = state;
+  }
+
+  get groupSelection() {
+    return this.#groupSelect;
   }
 
   set selected(state) {
@@ -117,10 +126,6 @@ export default class TrackItem {
   render(organizer) {
     if (!this.#element) {
       this.#element = document.createElement('div');
-      this.#element.addEventListener('click', (e) => {
-        if (!e.shiftKey) organizer.clearSelections();
-        this.selected = e;
-      });
     }
     
     if (this.#changed) {

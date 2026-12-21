@@ -265,7 +265,10 @@ export default class SpriteEditor {
     if (settings.autoSave)
       setTimeout(async () => await this.saveWorkspace(), (settings.autoSaveInterval * 1000));
 
-    this.refreshPreview();
+    setTimeout(() => {
+      this.#organizer.firstTrackItem.selected = true;
+      this.refreshPreview();
+    }, 50);
     this.#fileSystem.initialized = true;
   }
 

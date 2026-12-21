@@ -1,4 +1,4 @@
-import TrackItem from './Item.js';
+import TrackItem from './TrackItem.js';
 import Frame from './Frame.js';
 
 export default class FrameGroup extends TrackItem {
@@ -32,6 +32,7 @@ export default class FrameGroup extends TrackItem {
   #currentFrameIndex = 0;
   #groupFPS;
   #easing = FrameGroup.EASING.linear;
+  #selectedTarget = null;
 
   static #colorIdx = 0;
 
@@ -101,17 +102,22 @@ export default class FrameGroup extends TrackItem {
     return this.#easing;
   }
 
-  set selected(e) {
-    super.selected = e;
-    this.setSelected(e.shiftKey);
-  }
-
-  get selected() {
-    return super.selected;
+  set targetElement(target) {
+    this.#selectedTarget = target;
   }
 
   get selection() {
     return this.#frames.filter(f => f.selected);
+  }
+
+  set selected(state) {
+    super.selected = state;
+    if (state)
+      this.frames[0].selected = true;
+  }
+
+  get selected() {
+    return super.selected;
   }
 
   getSaveState() {
@@ -125,33 +131,6 @@ export default class FrameGroup extends TrackItem {
       frames: this.frames.map(frame => frame.getSaveState())
     };
     return { ...obj, ...group };
-  }
-
-  // loadSaveState(state) {
-  //   this.name = state.name;
-  //   this.color = state.color;
-  //   this.frameIndex = state.frameIndex;
-  //   this.fps = state.fps;
-  //   this.easing = state.easing;
-  //   this.frames = state.frames.map(frame => {
-  //     return Frame.fromSaveState(frame)
-  //   });
-  // }
-
-  setSelected(shiftHeld) {
-    const target = this.selected.target;
-    const frame = this.#frames.find(frame => frame.element.querySelector('canvas') === target);
-
-    if (frame) {
-      frame.selected = { shiftKey: shiftHeld, fromGroup: true };
-      this.frameIndex = frame.trackIndex;
-      frame.element.classList.add('selected');
-    }
-
-    this.organizer.trackIndex = this.trackIndex;
-
-    if (!shiftHeld && frame)
-      this.organizer.counterElement.textContent = `"${this.spriteName} :: ${this.name}" - Frame ${frame.trackIndex + 1} of ${this.#frames.length}`;
   }
 
   addFrame(idx, frame) {

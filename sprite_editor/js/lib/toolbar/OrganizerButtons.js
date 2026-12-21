@@ -1,6 +1,6 @@
 
 import DefaultToolbarButton from './DefaultToolbarButton.js';
-import TrackItem from '../organizer/Item.js';
+import TrackItem from '../organizer/TrackItem.js';
 import Frame from '../organizer/Frame.js';
 import FrameGroup from '../organizer/FrameGroup.js';
 

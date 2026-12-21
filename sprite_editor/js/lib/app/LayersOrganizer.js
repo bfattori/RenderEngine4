@@ -111,6 +111,17 @@ export default class LayersOrganizer {
     event.preventDefault();
   }
 
+  mouseLeave() {
+    if (this.#dragItem && this.#dropAt) { 
+      if (this.#dropAt.frame) {
+        this.workspaceOrganizer.trackElement.querySelectorAll('.drop-here').forEach(e => e.classList.remove('drop-here'));
+      } else if (this.#dropAt.target) {
+        this.#layersEl.querySelectorAll('.layer-row').forEach(e => e.classList.remove('drop-below','drop-above'));
+      }
+      this.#dropAt = null;
+    } 
+  }
+
   mouseMove(event) {
     if (!this.#dragItem && this.#dragLayer && event.target === this.#dragLayer.element) {
       const curPos = [event.clientX, event.clientY];
@@ -146,6 +157,7 @@ export default class LayersOrganizer {
           target: event.target
         }
       } else {
+        this.workspaceOrganizer.trackElement.querySelectorAll('.drop-here').forEach(e => e.classList.remove('drop-here'));
         this.#layersEl.querySelectorAll('.layer-row').forEach(e => e.classList.remove('drop-below', 'drop-above'));
       }
 
@@ -200,8 +212,12 @@ export default class LayersOrganizer {
     document.getElementById('merge-layers').addEventListener('click', () => { this.frame.mergeLayers(); this.update(); });
     document.getElementById('layer-transparency-amt').addEventListener('input', (e) => { this.selectedLayer.transparency = e.target.value; });
 
-    document.getElementById('layer-select').addEventListener('mousedown', (e) => { this.mouseDown(e); });
+    this.#layersEl.addEventListener('mousedown', (e) => { this.mouseDown(e); });
+    this.#layersEl.addEventListener('mouseleave', () => { this.mouseLeave(); });
+
     window.addEventListener('mousemove', (e) => { this.mouseMove(e); });
+    
     this.#editor.addHandler(this, 'mouseUp', (target, ignoreX, ignoreY, e) => { this.mouseUp(e); });
+    this.#editor.addHandler(this, 'smLeave', () => { this.mouseLeave(); });
   }
 }
