@@ -9,8 +9,11 @@ export default class EditorConfig {
     gridX: 32,
     gridY: 32,
     brushSize: 1,
+    eraseSize: 1,
     autoSave: true,
-    autosaveInterval: EditorConfig.AUTOSAVE_INTERVAL
+    autosaveInterval: EditorConfig.AUTOSAVE_INTERVAL,
+    dropperSize: 1,
+    dropperBlendAmount: 1.0
   };
 
   static DB_NAME = 're4SpriteEditor';
@@ -26,11 +29,7 @@ export default class EditorConfig {
   #settingsEl = null;
   #editor = null;
   #db = null;
-  #autoSaveInterval;
-  #doAutosave;
-
   #settings;
-
   #init = true;
   
   constructor(editor) {

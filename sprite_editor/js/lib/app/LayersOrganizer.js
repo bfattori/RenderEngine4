@@ -10,12 +10,21 @@ export default class LayersOrganizer {
   #dragLayer = null;
   #dragPos = [0,0];
   #dragItem = null;
-  #dropAfter = null
+  #dropAt = null
+  #workspaceOrg;
 
   constructor(editor) {
     this.#editor = editor;
     this.#layersEl = document.getElementById('layer-select');
     this.#wireUI();
+  }
+
+  set workspaceOrganizer(org) {
+    this.#workspaceOrg = org;
+  }
+
+  get workspaceOrganizer() {
+    return this.#workspaceOrg;
   }
 
   /**
@@ -116,34 +125,57 @@ export default class LayersOrganizer {
       }
     }
 
-    if (this.#dragItem && event.target.classList.contains('layer-row') && event.target !== this.#dragLayer.element && event.target !== this.#dragItem) {
-      this.#layersEl.querySelectorAll('.layer-row').forEach(e => e.classList.remove('drop-below'));
-      event.target.classList.add('drop-below');
-      this.#dropAfter = event.target;
-    } else {
-      this.#layersEl.querySelectorAll('.layer-row').forEach(e => e.classList.remove('drop-below'));
-    }
-
     if (this.#dragItem) {
+      const posRelWorkspace = this.workspaceOrganizer.trackElement.compareDocumentPosition(event.target);
+      const posRelLayers = this.#layersEl.compareDocumentPosition(event.target);
+      if ((posRelWorkspace & Node.DOCUMENT_POSITION_CONTAINED_BY) > 0) {
+        this.workspaceOrganizer.trackElement.querySelectorAll('.drop-here').forEach(e => e.classList.remove('drop-here'));
+        const targetFrame = this.workspaceOrganizer.frames.find(e => (event.target.compareDocumentPosition(e.element) & Node.DOCUMENT_POSITION_CONTAINS) > 0);
+        if (targetFrame) {
+          targetFrame.element.classList.add('drop-here');
+          this.#dropAt = {
+            frame: targetFrame
+          };
+        }
+      } else if (event.target !== this.#dragLayer.element && (posRelLayers & Node.DOCUMENT_POSITION_CONTAINED_BY) > 0) {
+        this.#layersEl.querySelectorAll('.layer-row').forEach(e => e.classList.remove('drop-below','drop-above'));
+        const posRelTarget = event.target.compareDocumentPosition(this.#dragLayer.element);
+        event.target.classList.add((posRelTarget & Node.DOCUMENT_POSITION_FOLLOWING) > 0 ? 'drop-above' : 'drop-below');
+        this.#dropAt = {
+          pos: posRelTarget,
+          target: event.target
+        }
+      } else {
+        this.#layersEl.querySelectorAll('.layer-row').forEach(e => e.classList.remove('drop-below', 'drop-above'));
+      }
+
       this.#dragItem.style.left = `${event.clientX + 2}px`;
       this.#dragItem.style.top = `${event.clientY + 2}px`;
-     }
+    }
 
     event.stopPropagation();
   }
 
   mouseUp(event) {
-    if (this.#dragItem) {
-      // can we drop here?
-      if (this.#dropAfter === event.target) {
-        // remove the selected layer
-        const layer = this.selectedLayer; 
-        this.frame.deleteLayer(layer);
+    // can we drop here?
+    if (this.#dragItem && this.#dropAt) {
+      // remove the selected layer
+      const layer = this.selectedLayer; 
 
+      if (this.#dropAt.frame) {
+        this.frame.deleteLayer(layer);
+        this.#dropAt.frame.addLayer(layer);
+        this.#dropAt.frame.element.classList.remove('drop-here');
+      } else if (this.#dropAt.target === event.target) {
         // find the layer where to drop at
-        const dropAfter = this.frame.layers.find(layer => layer.element === this.#dropAfter);
-        if (dropAfter) {
-          this.frame.insertLayer(layer, this.frame.layers.indexOf(dropAfter) + 1);
+        const targetLayer = this.frame.layers.find(layer => layer.element === this.#dropAt.target),
+          targetLayerIdx = targetLayer ? this.frame.layers.indexOf(targetLayer) : -1;
+
+        this.frame.deleteLayer(layer);
+        if (targetLayerIdx !== -1 && this.#dropAt.pos === Node.DOCUMENT_POSITION_FOLLOWING) {
+          this.frame.insertLayer(layer, targetLayerIdx);
+        } else if (targetLayer) {
+          this.frame.insertLayer(layer, targetLayerIdx + 1);
         }
       }
 
@@ -154,7 +186,7 @@ export default class LayersOrganizer {
     this.#dragItem = null;
     this.#dragLayer = null;
     this.#dragPos = [0,0];
-    this.#layersEl.querySelectorAll('.layer-row').forEach(e => e.classList.remove('drop-below'));
+    this.#layersEl.querySelectorAll('.layer-row').forEach(e => e.classList.remove('drop-below','drop-above'));
   }
 
   /**

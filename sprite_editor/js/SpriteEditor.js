@@ -455,6 +455,10 @@ export default class SpriteEditor {
     }
   }
 
+  get foregroundColor() {
+    return this.#grid.foregroundColor;
+  }
+
   setFgColor(color) {
     color = ColorUtil.getRGBA(color);
     this.#grid.foregroundColor = color;
@@ -481,6 +485,10 @@ export default class SpriteEditor {
 
     if (prop)
       this.triggerHandler('fgColor', color)
+  }
+
+  get backgroundColor() {
+    return this.#grid.backgroundColor;
   }
 
   /**
@@ -529,7 +537,12 @@ export default class SpriteEditor {
       this.triggerHandler('paletteSwatch', ColorUtil.getRGBA(e.target.style.backgroundColor));
     });
 
+    // no more than 24 in the palette
     this.#previousColors.push(color);
+    if (this.#previousColors.length > 32) {
+      prevColors.firstChild.remove();
+      this.#previousColors.shift();
+    }
   }
 
   #removeColorSwatch(e) {

@@ -52,37 +52,38 @@ export default class ColorUtil {
    * @returns {Array<number>} A four element array containing the RGBA values
    */
   static extractColorChannels(color) {
-      let r = 0, g = 0, b = 0, a = 255;
-      if (isNaN(color)) {
-          if (color.charAt(0) === '#') {
-              // hex short or long (#fff or #ffffff or #ffffffff)
-              const small = color.length <= 5;
-              color = color.substring(1); // remove hash
-              r = parseInt(small ? `${color[0]}${color[0]}` : color.substring(0, 2), 16);
-              g = parseInt(small ? `${color[1]}${color[1]}` : color.substring(2, 4), 16);
-              b = parseInt(small ? `${color[2]}${color[2]}` : color.substring(4, 6), 16);
-              if (color.length > 6) {
-                  a = parseInt(color.substring(6, 8), 16);
-              }
-          } else if (color.startsWith('rgb')) {
-              color = color.split(',');
-              r = parseInt(color[0].includes('a(') ? color[0].substring(5) : color[0].substring(4));
-              g = parseInt(color[1]);
-              b = parseInt(color[2]);
-              a = parseFloat(color[0].includes('a(') ? color[3].substring(0, color[3].length - 1) * 255 : "255");
-          } else if (color.startsWith('hsl')) {
+    if (color === -1) return -1;
+    let r = 0, g = 0, b = 0, a = 255;
+    if (isNaN(color)) {
+        if (color.charAt(0) === '#') {
+            // hex short or long (#fff or #ffffff or #ffffffff)
+            const small = color.length <= 5;
+            color = color.substring(1); // remove hash
+            r = parseInt(small ? `${color[0]}${color[0]}` : color.substring(0, 2), 16);
+            g = parseInt(small ? `${color[1]}${color[1]}` : color.substring(2, 4), 16);
+            b = parseInt(small ? `${color[2]}${color[2]}` : color.substring(4, 6), 16);
+            if (color.length > 6) {
+                a = parseInt(color.substring(6, 8), 16);
+            }
+        } else if (color.startsWith('rgb')) {
             color = color.split(',');
             r = parseInt(color[0].includes('a(') ? color[0].substring(5) : color[0].substring(4));
-            g = parseFloat(color[1]);
-            b = parseFloat(color[2]);
+            g = parseInt(color[1]);
+            b = parseInt(color[2]);
             a = parseFloat(color[0].includes('a(') ? color[3].substring(0, color[3].length - 1) * 255 : "255");
-            const ch = ColorUtil.hslaToRgba(r, g / 100, b / 100, a / 255);
-            r = ch.r; g = ch.g; b = ch.b;
-          } else {
-              throw new RenderEngineError(`Invalid color format ${color} (${r},${g},${b},${a})  - must be #rrggbb[aa] or rgb[a](r,g,b[,a])`);
-          }
-      }
-      return [r,g,b,a];
+        } else if (color.startsWith('hsl')) {
+        color = color.split(',');
+        r = parseInt(color[0].includes('a(') ? color[0].substring(5) : color[0].substring(4));
+        g = parseFloat(color[1]);
+        b = parseFloat(color[2]);
+        a = parseFloat(color[0].includes('a(') ? color[3].substring(0, color[3].length - 1) * 255 : "255");
+        const ch = ColorUtil.hslaToRgba(r, g / 100, b / 100, a / 255);
+        r = ch.r; g = ch.g; b = ch.b;
+        } else {
+            throw new RenderEngineError(`Invalid color format ${color} (${r},${g},${b},${a})  - must be #rrggbb[aa] or rgb[a](r,g,b[,a])`);
+        }
+    }
+    return [r,g,b,a];
   }
 
   static hslaToRgba(h, s, l, a = 1) {

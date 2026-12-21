@@ -63,14 +63,17 @@ class ColorTools extends DefaultAppPlugin {
     this.#headerEl.textContent = 'Color Wheel';
     const color8h = ColorUtil.color8Hex(color);
     const channels = ColorUtil.extractColorChannels(color);
-
+    let hsl = this.#rgbToHsl(channels[0], channels[1], channels[2]);
+    
     this.#containerEl.innerHTML = '';
 
     let group = document.createElement('div');
     group.classList.add('color-wheel-bg', 'bg-checkerboard-24');
-    for (let angle = 0; angle < 359; angle += 28) {
+    let angle = 0;
+    do {
       group.appendChild(this.#makeWedge(this.#getHueComplement(color8h, angle, (channels[3] / 255).toFixed(2)), angle));
-    }
+      angle += 28;
+    } while (angle < 360);
     this.#containerEl.appendChild(group);
 
     // Shades (color and compliment)
@@ -80,7 +83,6 @@ class ColorTools extends DefaultAppPlugin {
     this.#containerEl.appendChild(bOpts);
 
     group = document.createElement('div');
-    let hsl = this.#rgbToHsl(channels[0], channels[1], channels[2]);
     for (let lum = 100; lum > 0; lum -= 14) {
       group.appendChild(this.#makeSwatch(`hsla(${hsl[0].toFixed(1)}, ${hsl[1].toFixed(1)}%, ${lum}%, ${(channels[3] / 255).toFixed(2)})`));
     }

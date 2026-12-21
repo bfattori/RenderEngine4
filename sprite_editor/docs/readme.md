@@ -50,20 +50,39 @@ happens. Tools include painting and erasing pixels, shifting pixels, flipping/mi
 pixels, and both fixed and free rotation. Additionally, onion-skinning can be toggled
 to show the previous and next frames ghosted over the current frame being edited.
 
-### Layers
-Sprites can be comprised of several layers within the editor. Layering gives the ability
-to edit different parts of the same sprite without impacting areas in other layers. You can
-effectively paint _in front of_ or _behind_ pixels in the other layers non-destructively.
-Layers can be copied, reorganized, made transparent, or hidden entirely.
-
-![Layers](image-1.png)
-
-
 ### Tool Effects & Options
 Several tools have their own effects and options to increase the overall range of visuals you can produce.
 
 ![Tool Options](image-6.png)
 
+### Onion Skinning
+To visualize and help with transitioning between movements, turn on onion skinning. The previous frame is shown
+_under the current frame_ in transparent red, while the following frame is shown _over the current frame_ 
+in transparent blue. You can toggle either frame to give you better visibility when overlap makes it
+hard to see.
+
+![Onion Skinning](image-11.png)
+
+### Color Dropper Tool
+The color dropper can precisely select the color at a pixel, or it can blend across several pixels to generate an average. 
+Configuring the amount of blending is adjustable, allowing for more control over the final result. Use in coordination with
+the color palette tools to create colors matching your design aesthetic.
+
+![Color Dropper](image-4.png)
+
+### Layers
+Sprites can be comprised of several layers within the editor. Layering gives the ability
+to edit different parts of the same sprite without impacting the other layers. You can
+effectively paint _in front of_ or _behind_ pixels non-destructively.
+
+There is no restriction on the number of layers in a frame. Layers can be copied, reorganized, 
+made transparent, hidden entirely, or deleted from a frame.
+
+![Layers](image-1.png)
+
+It's also possible to drag a layer from one frame to another, moving it to the target frame.
+
+![Layers 2](image.png)
 
 ### Image & Colorspace Filters
 The editor includes several filters to use on the pixels in a sprite, or

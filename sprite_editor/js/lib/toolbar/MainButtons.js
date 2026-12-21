@@ -5,7 +5,7 @@ import ColorUtil from '../app/ColorUtil.js';
 import Plugins from '../app/Plugins.js';
 import SpriteEditor from '../../SpriteEditor.js';
 
-class DefaultPaint extends DefaultToolbarButton {
+class PaintTool extends DefaultToolbarButton {
   #painting = null;
   #brushSize = 1;
   #brushStyle = 1;
@@ -189,21 +189,22 @@ class DefaultPaint extends DefaultToolbarButton {
    */
   #applyPaint(x, y) {
     if (this.spriteEditor.grid.hoveredX === null || this.#painting === null) return;
+    const half = Math.floor(this.#brushSize / 2);
     for (let xp = 0; xp < this.#brushSize; xp++)
       for (let yp = 0; yp < this.#brushSize; yp++)
-        if (this.inSelection(x + xp, y + yp)) {
+        if (this.inSelection((x + xp) - half, (y + yp) - half)) {
           if (this.#brushStyle === 1)
-            this.spriteEditor.grid.paintCell(x + xp, y + yp, true);
+            this.spriteEditor.grid.paintCell((x + xp) - half, (y + yp) - half, true);
           else if (this.#brushStyle > 1) {
             let fg = this.spriteEditor.grid.foregroundColor;
-            const cc = this.spriteEditor.grid.getCellColor(x + xp, y + yp);
+            const cc = this.spriteEditor.grid.getCellColor((x + xp) - half, (y + yp) - half);
 
             // if (this.#brushStyle === 3) {
             //   this.#smudgeAlpha -= this.#smudgeStep;
             //   fg = ColorUtil.setAlpha(Math.max(0, this.#smudgeAlpha), fg);
             // }
 
-            this.spriteEditor.grid.paintCell(x + xp, y + yp, true, ColorUtil.blendColors(cc, fg, this.#effectAmount));
+            this.spriteEditor.grid.paintCell((x + xp) - half, (y + yp) - half, true, ColorUtil.blendColors(cc, fg, this.#effectAmount));
           }
         }
 
@@ -211,7 +212,7 @@ class DefaultPaint extends DefaultToolbarButton {
   }
 }
 
-class DefaultErase extends DefaultToolbarButton {
+class EraseTool extends DefaultToolbarButton {
   #painting = null;
   #eraseSize = 1;
   
@@ -300,11 +301,11 @@ class DefaultErase extends DefaultToolbarButton {
     if (button === 'left') {
       this.#painting = 'clear';
       this.spriteEditor.grid.action = Grid.ACTIONS.erasing;
+      this.erase(x, y);
     } else {
       this.#painting = null;
       this.spriteEditor.grid.action = Grid.ACTIONS.none;
     }
-    this.#applyErase(x, y);
   }
 
   stop() {
@@ -313,26 +314,19 @@ class DefaultErase extends DefaultToolbarButton {
 
   erase(x, y) {
     // Continue erasing while a button is held down.
-    if (this.#painting !== null) {
+    if (this.spriteEditor.grid.hoveredX !== null && this.#painting !== null) {
+      const half = Math.floor(this.#eraseSize / 2);
       for (let xp = 0; xp < this.#eraseSize; xp++)
         for (let yp = 0; yp < this.#eraseSize; yp++)
-          if (this.inSelection(x + xp, y + yp))
-            this.#applyErase(x + xp, y + yp);
+          if (this.inSelection((x + xp) - half, (y + yp) - half))
+            this.spriteEditor.grid.clearCell((x + xp) - half, (y + yp) - half, true);
 
       this.spriteEditor.grid.refreshGrid();
     }
   }
-
-  /**
-   * Erase the hovered cell.
-   */
-  #applyErase(x, y) {
-    if (this.spriteEditor.grid.hoveredX === null || this.#painting === null || !this.inSelection(x, y)) return;
-    this.spriteEditor.grid.clearCell(x, y, true);
-  }
 }
 
-class DefaultUndo extends DefaultToolbarButton {
+class UndoTool extends DefaultToolbarButton {
   #capturing = false;
   #maxDepth = 10;
   #captures;
@@ -481,7 +475,7 @@ class DefaultUndo extends DefaultToolbarButton {
   }
 }
 
-class DefaultRedo extends DefaultToolbarButton {
+class RedoTool extends DefaultToolbarButton {
   #captures;
 
   constructor() {
@@ -537,7 +531,7 @@ class DefaultRedo extends DefaultToolbarButton {
   }
 }
 
-class DefaultShift extends DefaultToolbarButton {
+class ShiftTool extends DefaultToolbarButton {
   #direction = 'Left';
 
   constructor() {
@@ -682,7 +676,7 @@ class DefaultShift extends DefaultToolbarButton {
   }  
 }
 
-class DefaultFlip extends DefaultToolbarButton {
+class FlipTool extends DefaultToolbarButton {
   #direction = 'Horizontal';
 
   constructor() {
@@ -804,7 +798,7 @@ class DefaultFlip extends DefaultToolbarButton {
   }  
 }
 
-class DefaultSaveSprite extends DefaultToolbarButton {
+class SaveSpriteTool extends DefaultToolbarButton {
   constructor() {
     super('SaveSprite', 'Save the frame to a file');
   }
@@ -840,7 +834,7 @@ class DefaultSaveSprite extends DefaultToolbarButton {
   }  
 }
 
-class DefaultLoadSprite extends DefaultToolbarButton {
+class LoadSpriteTool extends DefaultToolbarButton {
   constructor() {
     super('LoadSprite', 'Load frame from a file');
   }
@@ -874,7 +868,7 @@ class DefaultLoadSprite extends DefaultToolbarButton {
   }  
 }
 
-class DefaultFill extends DefaultToolbarButton {
+class FillTool extends DefaultToolbarButton {
   constructor() {
     super('Fill', 'Fill with foreground color');
   }
@@ -915,7 +909,7 @@ class DefaultFill extends DefaultToolbarButton {
   }
 }
 
-class DefaultSelect extends DefaultToolbarButton {
+class SelectTool extends DefaultToolbarButton {
   #selecting = false;
   #selected = false;
   #selection;
@@ -1049,7 +1043,7 @@ class DefaultSelect extends DefaultToolbarButton {
   }
 }
 
-class DefaultZoomIn extends DefaultToolbarButton {
+class ZoomInTool extends DefaultToolbarButton {
   constructor() {
     super('ZoomIn', 'Increase magnification');
   }
@@ -1072,7 +1066,7 @@ class DefaultZoomIn extends DefaultToolbarButton {
   }
 }
 
-class DefaultZoomOut extends DefaultToolbarButton {
+class ZoomOutTool extends DefaultToolbarButton {
   constructor() {
     super('ZoomOut', 'Decrease magnification');
   }
@@ -1095,7 +1089,7 @@ class DefaultZoomOut extends DefaultToolbarButton {
   }
 }
 
-class DefaultClearGrid extends DefaultToolbarButton {
+class ClearGridTool extends DefaultToolbarButton {
   constructor() {
     super('ClearGrid', 'Clear the current frame');
   }
@@ -1119,7 +1113,7 @@ class DefaultClearGrid extends DefaultToolbarButton {
   }
 }
 
-class DefaultOnionSkin extends DefaultToolbarButton {
+class OnionSkinTool extends DefaultToolbarButton {
   #skinning = false;
 
   constructor() {
@@ -1235,7 +1229,7 @@ class DefaultOnionSkin extends DefaultToolbarButton {
   }
 }
 
-class DefaultRotate extends DefaultToolbarButton {
+class RotateTool extends DefaultToolbarButton {
   #direction = 'Clockwise';
   #rotationCenter = null;
   #startAngle = 0;
@@ -1410,21 +1404,177 @@ class DefaultRotate extends DefaultToolbarButton {
   }
 }
 
+class DropperTool extends DefaultToolbarButton {
+  #color = null;
+  #dropperSize = 1;
+  #blendAmount = 1.0;
+
+  constructor() {
+    super('ColorDropper', 'Select colors');
+  }
+  
+  get icon() {
+    return super.icon + 'color-dropper.png';
+  }
+
+  get options() {
+    return {
+      hotkey: 'C'
+    };
+  }
+
+  get toolOptions() {
+    const toolOpts = super.toolOptions;
+    
+    // dropper size
+    const dirEl = document.createElement('div');
+    dirEl.classList.add('section-title','sub');
+    dirEl.textContent = 'Dropper Size';
+    toolOpts.appendChild(dirEl);
+
+    // add paintbrush types and sizes
+    ['1','3','5','7'].forEach((n, i) => {
+      const d = document.createElement('img');
+      d.classList.add('paint-size',`size-${n}`);
+      if (n === '1')
+        d.classList.add('selected');
+      d.src = `/sprite_editor/img/tools/p_${i + 1}.png`;
+      d.width = 32;
+      d.height = 32;
+      d.title = `${n} x ${n}`;
+
+      d.addEventListener('click', () => {
+        this.setDropperSize(n);
+      });
+
+      toolOpts.appendChild(d);
+    });
+
+    // strength of blending
+    const bOpts = document.createElement('div');
+    bOpts.classList.add('section-title','sub');
+    bOpts.textContent = 'Strength';
+    toolOpts.appendChild(bOpts);
+
+    const amt = document.createElement('input');
+    amt.type = 'range';
+    amt.name = 'dropper-effect-amount';
+    amt.min = 0.1;
+    amt.max = 1.0;
+    amt.step = 0.01;
+    amt.value = this.#blendAmount;
+    toolOpts.appendChild(amt);
+
+    amt.addEventListener('input', (e) => { this.#blendAmount = e.target.value; });
+    amt.addEventListener('change', (e) => { this.spriteEditor.saveSetting('dropperBlendAmount', e.target.value); });
+    return toolOpts;
+  }
+
+  loadSettings(settings) {
+    this.setDropperSize(settings.dropperSize, true);
+    this.#dropperSize = settings.dropperSize;
+    this.#blendAmount = settings.dropperBlendAmount;
+  }
+
+  activate(editor, bar) {
+    super.activate(editor, bar);
+
+    // register to handle events from the grid
+    editor.addHandler(this, 'mouseDown', (button, x, y) => this.getCellColor(button, x, y));
+  }
+
+  enabled() {
+    super.enabled();
+    this.spriteEditor.grid.cursorVisible = true;
+    
+    if (this.spriteEditor.settings.dropperSize)
+      this.setDropperSize(this.spriteEditor.settings.dropperSize);
+    if (this.spriteEditor.settings.dropperBlendAmount)
+      this.#blendAmount = this.spriteEditor.settings.dropperBlendAmount;
+
+  }
+
+  //--------------------------------
+
+  setDropperSize(size, init = false) {
+    size = parseInt(size);
+    this.#dropperSize = size;
+    this.spriteEditor.grid.brushSize = size;
+    if (!init)
+      this.spriteEditor.saveSetting('dropperSize', this.#dropperSize);
+    const toolOpts = document.getElementById('toolOptsContainer');
+    let sel = toolOpts.querySelectorAll('img.selected');
+    if (sel.length > 0) 
+      sel.forEach(e => e.classList.remove('selected'));
+    sel = toolOpts.querySelector(`img.paint-size.size-${size}`);
+    if (sel) 
+      sel.classList.add('selected');
+  }
+
+  getCellColor(button, x, y) {
+    if (button === 'left') {
+      this.spriteEditor.grid.action = Grid.ACTIONS.selecting;
+
+      const cellColor = this.spriteEditor.grid.getCellColor(x, y);
+      if (this.#dropperSize > 1 || cellColor !== -1 ) {
+        const backgroundChannels = ColorUtil.extractColorChannels(this.spriteEditor.backgroundColor);
+        const cellChannels = cellColor === -1 ? backgroundChannels : ColorUtil.extractColorChannels(cellColor);
+
+        let selection;
+        if (this.#dropperSize === 1)
+          selection = [cellChannels];
+        else {
+          selection = new Array(Math.pow(this.#dropperSize, 2)).fill(null);
+          let half = Math.floor(this.#dropperSize / 2);
+          let i = 0;
+          for (let xp = x - half; xp <= x + half; xp++)
+            for (let yp = y - half; yp <= y + half; yp++)
+              selection[i++] = ColorUtil.extractColorChannels(this.spriteEditor.grid.getCellColor(xp, yp));
+        }
+
+        const toolOpts = document.getElementById('toolOptsContainer');
+        const factor = parseFloat(toolOpts.querySelector('input[name=dropper-effect-amount]').value);
+
+        // average all of the cells and apply the factor
+        if (this.#dropperSize === 1) {
+          const blend = selection[0].map(e => e * factor);
+          this.spriteEditor.setFgColor(`rgba(${blend[0]},${blend[1]},${blend[2]},${blend[3] > 1 ? blend[3] / 255 : blend[3]})`);
+        } else {
+          const summedColor = selection.reduce((acc, val) => {
+            if (val === -1)
+              return acc;
+
+            return acc.map((ch, i) => {
+              return ch + val[i];
+            });
+          }, cellChannels);
+
+          const averagedColor = summedColor.map(ch => Math.floor((ch / Math.max(1, (selection.length - 1)) * factor)));
+          const blendedAverage = `rgba(${averagedColor[0]},${averagedColor[1]},${averagedColor[2]},${averagedColor[3] > 1 ? (averagedColor[3] / 255).toFixed(1) : averagedColor[3]})`;
+          this.spriteEditor.setFgColor(blendedAverage);
+        }
+      }
+    }
+
+    this.spriteEditor.grid.action = Grid.ACTIONS.none;
+  }
+}
+
 const mainButtons = () => {
   // Load the buttons into the editor toolbar
-  const selectedButton = new DefaultPaint();
+  const selectedButton = new PaintTool();
   Plugins.getInstance().addButtons(
-    new DefaultLoadSprite(), new DefaultSaveSprite(), new DefaultClearGrid(), 
+    new LoadSpriteTool(), new SaveSpriteTool(), new ClearGridTool(), 
         { spacer: 20 },
-        new DefaultSelect(), new DefaultUndo(), new DefaultRedo(), 
+        new SelectTool(), new UndoTool(), new RedoTool(), 
         { spacer: 20 },
-        selectedButton, new DefaultErase(), new DefaultFill(), 
+        new DropperTool(), selectedButton, new EraseTool(), new FillTool(), 
         { spacer: 15 },
-        new DefaultShift(), new DefaultFlip(), new DefaultRotate(),
+        new ShiftTool(), new FlipTool(), new RotateTool(),
         { spacer: 15 },
-        new DefaultZoomIn(), new DefaultZoomOut(),
+        new ZoomInTool(), new ZoomOutTool(),
         { spacer: 15 },
-        new DefaultOnionSkin()
+        new OnionSkinTool()
   );
 
   // enable painting

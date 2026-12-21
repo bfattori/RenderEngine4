@@ -570,8 +570,9 @@ export default class Grid {
 
     // Hover highlight: a high-contrast double outline.
     if (this.#hoverX !== null && this.#drawCursor) {
-      const hx = this.#hoverX * this.#cellSizeX;
-      const hy = this.#hoverY * this.#cellSizeY;
+      const half = Math.floor(this.#brushSize / 2)
+      const hx = (this.#hoverX - half) * this.#cellSizeX;
+      const hy = (this.#hoverY - half) * this.#cellSizeY;
       ctx.lineWidth = 3;
       ctx.strokeStyle = 'rgba(0, 0, 0, 0.9)';
       ctx.strokeRect(hx + 1.5, hy + 1.5, this.#cellSizeX * this.#brushSize - 3, this.#cellSizeY * this.#brushSize - 3);

@@ -1,0 +1,43 @@
+{
+  "spriteSheet": true,
+  "version": 1,
+  "bitmap": {
+    "image": "./guy.png",
+    "width": 410,
+    "height": 128
+  },
+  "sprites": {
+    "Guy": {
+      "size": [
+        32,
+        32
+      ],
+      "origin": [
+        16,
+        16
+      ],
+      "states": {
+        "Walking": [
+          0,
+          0,
+          6,
+          30,
+          "loop",
+          "linear"
+        ],
+        "Running": [
+          0,
+          37,
+          12,
+          30,
+          "loop",
+          "linear"
+        ],
+        "default": [
+          0,
+          74
+        ]
+      }
+    }
+  }
+}

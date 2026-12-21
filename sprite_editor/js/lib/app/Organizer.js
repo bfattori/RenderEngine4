@@ -24,6 +24,7 @@ export default class WorkspaceOrganizer {
   constructor(editor, layersOrganizer) {
     this.#editor = editor;
     this.#layersOrg = layersOrganizer;
+    layersOrganizer.workspaceOrganizer = this;
 
     this.#trackEl = document.querySelector('#frames div.scroller');
     this.#counterEl = document.getElementById('frame-number');

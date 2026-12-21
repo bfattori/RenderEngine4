@@ -28,6 +28,14 @@ div.layer-row.drop-below {
   border-bottom: 2px solid white;
 }
 
+div.layer-row.drop-above {
+  border-top: 2px solid white;
+}
+
+div.drop-here {
+  outline: 2px dashed yellow;
+}
+
 div.layer-option:hover {
   background: #37373d;
 }
