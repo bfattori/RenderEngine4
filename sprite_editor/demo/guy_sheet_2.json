@@ -1,0 +1,55 @@
+{
+  "spriteSheet": true,
+  "version": 1,
+  "bitmap": {
+    "image": "guy_2.png",
+    "width": 420,
+    "height": 150
+  },
+  "sprites": {
+    "Guy": {
+      "size": [
+        32,
+        32
+      ],
+      "origin": [
+        16,
+        16
+      ],
+      "states": {
+        "Walking Right": [
+          0,
+          0,
+          6,
+          "8",
+          "loop",
+          "linear"
+        ],
+        "Walking Left": [
+          0,
+          37,
+          6,
+          "8",
+          "loop",
+          "linear"
+        ],
+        "Running Right": [
+          0,
+          74,
+          12,
+          "18",
+          "loop",
+          "linear"
+        ],
+        "Running Left": [
+          0,
+          111,
+          12,
+          "18",
+          "loop",
+          "linear"
+        ]
+      }
+    }
+  }
+}

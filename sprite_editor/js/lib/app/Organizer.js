@@ -12,6 +12,7 @@ export default class WorkspaceOrganizer {
   #noUpdate = false;
   #layersOrg = null;
   #expanded = false;
+  #selGroup = null;
 
   #opts = {
     showFrames: true,
@@ -91,7 +92,18 @@ export default class WorkspaceOrganizer {
   }
 
   get firstTrackItem() {
-    return this.getTrackItem(0);
+    return this.#track[0];
+  }
+
+  set selectedGroup(group) {
+    if (this.#selGroup !== null && this.#selGroup.selected === true)
+      this.#selGroup.selected = false;
+      
+    this.#selGroup = group;
+  }
+
+  get selectedGroup() {
+    return this.#selGroup;
   }
 
   /**

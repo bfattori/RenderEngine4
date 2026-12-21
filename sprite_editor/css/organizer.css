@@ -145,6 +145,10 @@ div.frame-group {
   height: 125px;
 }
 
+div.frame-group.selected div.sprite-name {
+  outline: 2px dashed yellow;
+}
+
 div.sprite-name {
   position: absolute !important;
   top: -23px !important;

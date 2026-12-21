@@ -345,9 +345,13 @@ export default class Frame extends TrackItem {
     else
       this.element.classList.remove('selected');
 
-    if (this.group)
+    if (this.organizer.selectedGroup && this.organizer.selectedGroup !== this.group)
+      this.organizer.selectedGroup.selected = false;
+
+    if (this.group) {
       this.organizer.trackIndex = this.group.trackIndex;
-    else
+      this.group.frameIndex = this.trackIndex;
+    } else
       this.organizer.trackIndex = this.trackIndex;
 
     // update selection

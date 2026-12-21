@@ -112,8 +112,15 @@ export default class FrameGroup extends TrackItem {
 
   set selected(state) {
     super.selected = state;
-    if (state)
+    if (state) {
+      this.organizer.selectedGroup = this;
+      this.element.classList.add('selected');
       this.frames[0].selected = true;
+    } else {
+      this.organizer.selectedGroup = null;
+      this.frames[0].selected = false;
+      this.element.classList.remove('selected');
+    }
   }
 
   get selected() {
@@ -152,6 +159,8 @@ export default class FrameGroup extends TrackItem {
 
     this.drawSpriteName(group);
 
+    const spriteName = group.querySelector('div.sprite-name');
+
     const frames = document.createElement('div');
     frames.classList.add('frames');
     
@@ -175,6 +184,13 @@ export default class FrameGroup extends TrackItem {
     group.appendChild(label);
 
     nameSpan.addEventListener('click', (e) => { this.organizer.isEditingText = true; this.#editGroupName(e, this.#name); });
+    fpsSpan.addEventListener('click', (e) => { this.organizer.isEditingText = true; this.#editFps(e, this.#groupFPS); });
+    spriteName.addEventListener('click', (e) => { this.#groupSelected(); e.stopPropagation(); });
+  }
+
+  #groupSelected() {
+    this.organizer.trackElement.querySelectorAll('.frame-group.selected').forEach(e => e.classList.remove('selected'));
+    this.selected = !this.selected;
   }
 
   #editGroupName(e, name) {
@@ -200,4 +216,29 @@ export default class FrameGroup extends TrackItem {
       if (e.target.parentElement) e.target.remove();
     });
   }
+
+  #editFps(e, fps) {
+    e.target.classList.add('hidden');
+    const i = document.createElement('input');
+    i.classList.add('group-name-input');
+    i.value = fps;
+    i.size = 20;
+    e.target.parentElement.appendChild(i);
+    i.select();
+
+    const span = e.target;
+    i.addEventListener('change', (e) => {
+      this.#groupFPS = i.value;
+      span.textContent = ` (${this.#groupFPS} fps)`;
+      this.organizer.isEditingText = false;
+      span.classList.remove('hidden');
+      if (e.target.parentElement) e.target.remove();
+    });
+    i.addEventListener('focusout', (e) => {
+      this.organizer.isEditingText = false;
+      span.classList.remove('hidden');
+      if (e.target.parentElement) e.target.remove();
+    });
+  }
+
 }

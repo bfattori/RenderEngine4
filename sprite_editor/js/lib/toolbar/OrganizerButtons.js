@@ -72,12 +72,15 @@ class DefaultCopy extends DefaultOrganizerButton {
   #copyItems() {
     this.spriteEditor.triggerHandler('trackCopy', this.organizer.selected, this.organizer.trackLength);
 
-    this.organizer.selected.forEach(item => {
-      this.organizer.addTrackItem(item.type, item);
-    });
+    if (this.organizer.selectedGroup)
+      this.organizer.addTrackItem(TrackItem.FrameGroup, this.organizer.selectedGroup);
+    else {
+      this.organizer.selected.forEach(item => {
+        this.organizer.addTrackItem(item.type, item);
+      });
+    }
 
     this.organizer.spriteEditor.layersOrganizer.update();
-
     this.organizer.trackIndex = 0;  
   }
 }
@@ -110,22 +113,30 @@ class DefaultDelete extends DefaultOrganizerButton {
    * Delete the selected track items
    */
   #deleteTrackItems() {
-    if (this.organizer.selected.length === 0) return;
-    if (this.#okayToDelete()) {
-      this.spriteEditor.triggerHandler('trackDelete', this.organizer.selected);
-      let items = this.organizer.selected.toReversed();
-      items.forEach(item => {
-        this.organizer.track.splice(item.trackIndex, 1);
-      });
-
-      this.spriteEditor.triggerHandler('clearUndoBuffer');
-
-      const lowest = items[0].trackIndex;
-      if (lowest > this.organizer.trackLength - 1)
-        this.organizer.getTrackItem(this.organizer.trackLength - 1).selected = true;
-      else 
+    if (this.organizer.selectedGroup) {
+      if (this.#okayToDeleteGroup()) {
+        this.spriteEditor.triggerHandler('trackDelete', this.organizer.selectedGroup);
+        this.organizer.track.splice(this.organizer.selectedGroup.trackIndex, 1);
         this.organizer.firstTrackItem.selected = true;
-        
+      }
+    } else {
+      if (this.organizer.selected.length === 0) return;
+      if (this.#okayToDelete()) {
+        this.spriteEditor.triggerHandler('trackDelete', this.organizer.selected);
+        let items = this.organizer.selected.toReversed();
+        items.forEach(item => {
+          this.organizer.track.splice(item.trackIndex, 1);
+        });
+
+        this.spriteEditor.triggerHandler('clearUndoBuffer');
+
+        const lowest = items[0].trackIndex;
+        if (lowest > this.organizer.trackLength - 1)
+          this.organizer.getTrackItem(this.organizer.trackLength - 1).selected = true;
+        else 
+          this.organizer.firstTrackItem.selected = true;
+          
+      }
     }
   }  
 
@@ -133,6 +144,12 @@ class DefaultDelete extends DefaultOrganizerButton {
     const l = this.organizer.selected.length;
     return window.confirm(`Confirm the removal of ${l} item${l === 1 ? '' : 's'} from the Workspace organizer`);
   }
+
+  #okayToDeleteGroup() {
+    const l = this.organizer.selectedGroup.count;
+    return window.confirm(`Confirm the removal of "${this.organizer.selectedGroup.spriteName} :: ${this.organizer.selectedGroup.name}" ${l} frame${l === 1 ? '' : 's'} from the Workspace organizer`);
+  }
+
 }
 
 class DefaultGroupFrames extends DefaultOrganizerButton {
@@ -396,9 +413,12 @@ class DefaultAddStateToSheet extends DefaultOrganizerButton {
 
 class DefaultPlayPause extends DefaultOrganizerButton {
   #enabled = false;
+  #frameReq = null;
+  #ttl = 0;
+  #nextGen = 0;
   
   constructor() {
-    super('PlayPause', 'Play the selected animation state');
+    super('PlayPause', 'Play or pause the selected animation state');
   }
   
   get icon() {
@@ -431,12 +451,35 @@ class DefaultPlayPause extends DefaultOrganizerButton {
     super.enabled();
 
     if (this.#enabled)
-      this.#addStateToSpriteSheet()
+      this.#playPause()
 
     this.disabled();
   }
 
-  #addStateToSpriteSheet() {
+  #nextFrame() {
+    if (performance.now() > this.#nextGen) {
+      const group = this.organizer.selected[0].group;
+      group.frames[group.frameIndex].selected = false;
+
+      const nextFrame = group.frameIndex + 1 < group.frames.length ? group.frameIndex + 1 : 0;
+      group.frames[nextFrame].selected = true;
+      group.frameIndex = nextFrame;
+
+      this.#nextGen = performance.now() + this.#ttl;
+    }
+
+    this.#frameReq = requestAnimationFrame(() => { this.#nextFrame(); });
+  }
+
+  #playPause() {
+    if (this.#frameReq !== null) {
+      cancelAnimationFrame(this.#frameReq);
+      this.#frameReq = null;
+    } else {
+      this.#ttl = Math.floor(1000 / this.organizer.selected[0].group.fps);
+      this.#nextGen = 0;
+      this.#frameReq = requestAnimationFrame(() => { this.#nextFrame(); });    
+    }
   }
 }
 
@@ -477,15 +520,20 @@ class DefaultStepFrame extends DefaultOrganizerButton {
     super.enabled();
 
     if (this.#enabled)
-      this.#addStateToSpriteSheet()
+      this.#stepFrame()
 
     this.disabled();
   }
 
-  #addStateToSpriteSheet() {
+  #stepFrame() {
+    const group = this.organizer.selected[0].group;
+    group.frames[group.frameIndex].selected = false;
+
+    const nextFrame = group.frameIndex + 1 < group.frames.length ? group.frameIndex + 1 : 0;
+    group.frames[nextFrame].selected = true;
+    group.frameIndex = nextFrame;
   }
 }
-
 
 // add organizer buttons
 const organizerButtons = () => {
