@@ -547,7 +547,6 @@ export default class Grid {
 
     ctx.imageSmoothingEnabled = true;
 
-
     // Grid lines.
     if (this.editor.getSetting('showGridLines')) {
       ctx.save();
@@ -691,6 +690,15 @@ export default class Grid {
     }
   }
 
+  pasteCells(selection, cells) {
+    if (selection === null) {
+      this.setContentArray(cells);
+    } else {
+      for (let y = selection.topLeft[1]; y < selection.bottomRight[1]; y++)
+        for (let x = selection.topLeft[0]; x < selection.bottomRight[0]; x++)
+          this.fillCell(x, y, cells[y - selection.topLeft[1]][x - selection.topLeft[0]], true);
+    }
+  }
 
   // =====================================================================
   // Zoom

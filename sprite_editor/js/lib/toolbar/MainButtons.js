@@ -531,7 +531,164 @@ class RedoTool extends DefaultToolbarButton {
   }
 }
 
-class ShiftTool extends DefaultToolbarButton {
+class CellModifierTool extends DefaultToolbarButton {
+  #allLayers = false;
+  #scratch;
+  #ctx;
+
+  constructor(name, description) {
+    super(name, description);
+    this.#scratch = new OffscreenCanvas(2, 2);
+    this.#ctx = this.#scratch.getContext('2d', {alpha: true, willReadFrequently: true});
+  }
+  
+  get toolOptions() {
+    const toolOpts = super.toolOptions;
+
+    // layers effect
+    const layEl = document.createElement('div');
+    layEl.classList.add('section-title','sub');
+    layEl.textContent = 'Layers';
+    toolOpts.appendChild(layEl);
+
+    const cbLabel = document.createElement('label');
+    cbLabel.htmlFor = `all-layers-${this.options.cellModifier}`;
+    cbLabel.textContent = 'Apply effect to all layers';
+    cbLabel.classList.add('m-right-5','m-left-15');
+    toolOpts.appendChild(cbLabel);
+
+    const cb = document.createElement('input');
+    cb.id = `all-layers-${this.options.cellModifier}`;
+    cb.type = 'checkbox';
+    cb.addEventListener('click', (e) => { 
+      this.affectLayers = e.target.checked; 
+      this.spriteEditor.saveSetting(this.settingName, e.target.checked); 
+    });
+    toolOpts.appendChild(cb);
+
+    return toolOpts;
+  }
+
+  get affectLayers() {
+    return this.#allLayers;
+  }
+
+  set affectLayers(state) {
+    this.#allLayers = state;
+  }
+
+  get settingName() {
+    return `${this.options.cellModifier}AllLayers`;
+  }
+
+  enabled() {
+    const setting = this.spriteEditor.settings[this.settingName];
+    if (setting) {
+      document.getElementById(`all-layers-${this.options.cellModifier}`).checked = true;
+      this.affectLayers = true;
+    } else {
+      document.getElementById(`all-layers-${this.options.cellModifier}`).checked = false;
+      this.affectLayers = false;
+    }
+    super.enabled();
+  }
+
+
+  #preform(left, top, width, height, layer) {
+    const cells = this.subsetOfCells(left, top, width, height, layer);
+    return this.modifyCells(width, height, cells);
+  }
+
+  perform() {
+    this.spriteEditor.triggerHandler('captureUndo');
+
+    let cX = this.spriteEditor.grid.cellsX, 
+        cY = this.spriteEditor.grid.cellsY,
+        left = 0, top = 0;
+
+    if (this.selection !== null) {
+      left = this.selection.topLeft[0];
+      top = this.selection.topLeft[1];
+      cX = this.selection.width;
+      cY = this.selection.height;
+    }
+
+    let frame = this.selection ? this.selection.frame : this.spriteEditor.organizer.currentFrame, layers;
+    if (this.affectLayers) {
+      layers = frame.layers;
+    } else {
+      layers = [frame.activeLayer];
+    }
+
+    layers.forEach(layer => {
+      const cells = this.#preform(left, top, cX, cY, layer);
+      if (layer.isSelected) {
+        if (!this.selection)
+          this.spriteEditor.grid.contentArray = cells;
+        else
+          this.spriteEditor.grid.pasteCells(this.selection, cells);
+      } else {
+        let imgData = this.imageFromCells(cX, cY, cells);
+        if (this.selection) {
+          imgData = this.mergeImages(left, top, imgData, layer.rawImageData);
+        }
+
+        layer.setThumbnail(imgData);
+      }
+    });
+    setTimeout(() => {
+      this.spriteEditor.refreshPreview();
+      this.spriteEditor.grid.refreshGrid();
+    }, 0);
+  }  
+
+  subsetOfCells(left, top, width, height, layer) {
+    const gridCells = this.spriteEditor.grid.getContentArrayFrom(layer.rawImageData);    
+    if (!this.selection) return gridCells;
+
+    let contentArray = Array.from({ length: height }, () =>
+      new Array(width).fill(Grid.BACKGROUND_COLOR)
+    );
+
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        contentArray[y][x] = gridCells[top + y][left + x];
+      }
+    }
+    return contentArray;
+  }
+
+  imageFromCells(width, height, cells) {
+    this.#scratch.width = width;
+    this.#scratch.height = height;
+    this.#ctx.clearRect(0,0,width,height);
+
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        let fill = cells[y][x];
+        if (fill === Grid.BACKGROUND_COLOR) fill = this.spriteEditor.backgroundColor;
+        this.#ctx.fillStyle = fill;
+        this.#ctx.fillRect(x, y, 1, 1);
+      }
+    }
+    // image is sized to the selection
+    return this.#ctx.getImageData(0, 0, width, height);
+  }
+
+  mergeImages(left, top, overlay, base) {
+    // the thumbnail is the full sprite size
+    this.#scratch.width = this.spriteEditor.grid.cellsX;
+    this.#scratch.height = this.spriteEditor.grid.cellsY;
+
+    this.#ctx.clearRect(0, 0, this.#scratch.width, this.#scratch.height);
+    this.#ctx.putImageData(base, 0, 0);
+    this.#ctx.putImageData(overlay, left, top);
+    return this.#ctx.getImageData(0, 0, this.#scratch.width, this.#scratch.height);
+  }
+
+}
+
+class ShiftTool extends CellModifierTool {
   #direction = 'Left';
 
   constructor() {
@@ -544,7 +701,8 @@ class ShiftTool extends DefaultToolbarButton {
 
   get options() {
     return {
-      hotkey: 'S'
+      hotkey: 'Shift+S',
+      cellModifier: 'shift'
     };
   }
 
@@ -577,13 +735,12 @@ class ShiftTool extends DefaultToolbarButton {
       d.addEventListener('click', () => {
         this.setDirection(n);
       });
-
     });
 
     const b = document.createElement('button');
     b.classList.add('secondary','m-left-15');
     b.textContent = 'Shift';
-    b.addEventListener('click', () => { this.#doShift(); });
+    b.addEventListener('click', () => { this.perform(); });
     toolOpts.appendChild(b);
 
     return toolOpts;
@@ -600,10 +757,10 @@ class ShiftTool extends DefaultToolbarButton {
 
   #pressedKey(key) {
     switch (key) {
-      case 'ArrowLeft': this.setDirection('Left'); this.#doShift(); break;
-      case 'ArrowRight': this.setDirection('Right'); this.#doShift(); break;
-      case 'ArrowDown': this.setDirection('Down'); this.#doShift(); break;
-      case 'ArrowUp': this.setDirection('Up'); this.#doShift(); break;
+      case 'ArrowLeft': this.setDirection('Left'); this.perform(); break;
+      case 'ArrowRight': this.setDirection('Right'); this.perform(); break;
+      case 'ArrowDown': this.setDirection('Down'); this.perform(); break;
+      case 'ArrowUp': this.setDirection('Up'); this.perform(); break;
     }
   }
 
@@ -612,71 +769,45 @@ class ShiftTool extends DefaultToolbarButton {
     document.getElementById('toolOptsContainer').querySelector(`input[type=radio][value=${dir}]`).checked = true;
   }
 
-  #doShift() {
-    this.spriteEditor.triggerHandler('captureUndo');
-
-    let cX, cY, cells;
-
-    if (this.selection !== null) {
-      cX = this.selection.width;
-      cY = this.selection.height;
-      cells = this.selection.cells;
-    } else {
-      cX = this.spriteEditor.grid.cellsX,
-      cY = this.spriteEditor.grid.cellsY;
-      cells = this.spriteEditor.grid.contentArray;
-    }
-
+  modifyCells(width, height, cells) {
     let temp;
 
     switch (this.#direction) {
       case 'Left':
-        for (let i = 0; i < cY - 1; i++) {
+        for (let i = 0; i < height - 1; i++) {
           const row = cells[i];
           temp = row.shift();
           row.push(temp);
         }
         break;
       case 'Right':
-        for (let i = 0; i < cY - 1; i++) {
+        for (let i = 0; i < height - 1; i++) {
           const row = cells[i];
-          temp = row[cX - 1];
+          temp = row[width - 1];
           row.unshift(temp);
-          row.length = cX;
+          row.length = width;
         }
         break;
       case 'Up':
         const topRow = cells[0];
-        for (let i = 1; i < cY; i++) {
+        for (let i = 1; i < height; i++) {
           cells[i - 1] = cells[i];
         }
-        cells[cY - 1] = topRow;
+        cells[height - 1] = topRow;
         break;
       case 'Down':
-        const bottomRow = cells[cY - 1];
-        for (let i = cY - 2; i >= 0; i--) {
+        const bottomRow = cells[height - 1];
+        for (let i = height - 2; i >= 0; i--) {
           cells[i + 1] = cells[i];
         }
         cells[0] = bottomRow;
         break;
     }
-    
-    if (this.selection !== null) {
-      const clipboard = {
-        copy: SpriteEditor.toSelection(this.selection.width, this.selection.height, cells),
-        width: this.selection.width,
-        height: this.selection.height
-      }      
-      this.spriteEditor.grid.pasteSelection(clipboard, this.selection.topLeft[0], this.selection.topLeft[1]);
-    } else {
-      this.spriteEditor.grid.contentArray = cells;
-    }
-
-    this.spriteEditor.refreshPreview();
-  }  
+    return cells;
+  }
 }
 
-class FlipTool extends DefaultToolbarButton {
+class FlipTool extends CellModifierTool {
   #direction = 'Horizontal';
 
   constructor() {
@@ -689,7 +820,8 @@ class FlipTool extends DefaultToolbarButton {
 
   get options() {
     return {
-      hotkey: 'F'
+      hotkey: 'Shift+F',
+      cellModifier: 'flip'
     };
   }
 
@@ -727,10 +859,10 @@ class FlipTool extends DefaultToolbarButton {
     const b = document.createElement('button');
     b.classList.add('secondary', 'm-left-15');
     b.textContent = 'Mirror';
-    b.addEventListener('click', () => { this.#doFlip(); });
-      toolOpts.appendChild(b);
-      return toolOpts;
-    }  
+    b.addEventListener('click', () => { this.perform(); });
+    toolOpts.appendChild(b);
+    return toolOpts;
+  }
 
   activate(editor, bar) {
     super.activate(editor, bar);
@@ -744,9 +876,9 @@ class FlipTool extends DefaultToolbarButton {
   #pressedKey(key) {
     switch (key) {
       case 'ArrowLeft': 
-      case 'ArrowRight': this.setDirection('Horizontal'); this.#doFlip(); break;
+      case 'ArrowRight': this.setDirection('Horizontal'); this.perform(); break;
       case 'ArrowUp':
-      case 'ArrowDown': this.setDirection('Vertical'); this.#doFlip(); break;
+      case 'ArrowDown': this.setDirection('Vertical'); this.perform(); break;
     }
   }
 
@@ -756,24 +888,10 @@ class FlipTool extends DefaultToolbarButton {
   }
 
 
-  #doFlip() {
-    this.spriteEditor.triggerHandler('captureUndo');
-
-    let cX, cY, cells;
-
-    if (this.selection !== null) {
-      cX = this.selection.width;
-      cY = this.selection.height;
-      cells = this.selection.cells;
-    } else {
-      cX = this.spriteEditor.grid.cellsX,
-      cY = this.spriteEditor.grid.cellsY;
-      cells = this.spriteEditor.grid.contentArray;
-    }
-
+  modifyCells(width, height, cells) {
     switch (this.#direction) {
       case 'Horizontal':
-        for (let i = 0; i < cY; i++) {
+        for (let i = 0; i < height; i++) {
           let row = cells[i];
           row = row.reverse();
         }
@@ -782,20 +900,183 @@ class FlipTool extends DefaultToolbarButton {
         cells = cells.reverse();
         break;
     }
-
-    if (this.selection !== null) {
-      const clipboard = {
-        copy: SpriteEditor.toSelection(this.selection.width, this.selection.height, cells),
-        width: this.selection.width,
-        height: this.selection.height
-      }      
-      this.spriteEditor.grid.pasteSelection(clipboard, this.selection.topLeft[0], this.selection.topLeft[1]);
-    } else {
-      this.spriteEditor.grid.contentArray = cells;
-    }
-
-    this.spriteEditor.refreshPreview();
+    return cells;
   }  
+}
+
+class RotateTool extends DefaultToolbarButton {
+  #direction = 'Clockwise';
+  #rotationCenter = null;
+  #startAngle = 0;
+  #prevColor = null;
+  #scratch = null;
+  #scratchCtx = null;
+  #width;
+  #height;
+
+  constructor() {
+    super('RotatePixels', 'Rotate pixels in the frame');
+  }
+  
+  get icon() {
+    return super.icon + 'rotate.png';
+  }
+
+  get options() {
+    return {
+      hotkey: 'Shift+R'
+    };
+  }
+
+  get toolOptions() {
+    const toolOpts = super.toolOptions;
+    
+    // fixed rotation directions
+    const fixedDirEl = document.createElement('div');
+    fixedDirEl.classList.add('section-title','sub');
+    fixedDirEl.textContent = 'Fixed Rotation';
+    toolOpts.appendChild(fixedDirEl);
+
+    ['90° CW', '90° CCW'].forEach(n => {
+      const s = document.createElement('span');
+      s.classList.add('radio-option');
+      s.textContent = n;
+      toolOpts.appendChild(s);
+
+      const d = document.createElement('input');
+      d.classList.add(`rotate-${n.split(' ')[1]}`);
+      d.type = 'radio';
+      d.name = 'rotate-dir';
+      d.value = n;
+      if (n === '90° CW')
+        d.checked = true;
+
+      toolOpts.appendChild(d);
+
+      d.addEventListener('click', () => {
+        this.#setFixedDirection(n);
+      });
+
+    });
+
+    const b = document.createElement('button');
+    b.classList.add('secondary', 'm-left-15');
+    b.textContent = 'Rotate';
+    b.addEventListener('click', () => { this.#doFixedRotatation(); });
+    toolOpts.appendChild(b);
+
+    const freeOptsEl = document.createElement('div');
+    freeOptsEl.classList.add('section-title','sub');
+    freeOptsEl.textContent = 'Free Rotation';
+    toolOpts.appendChild(freeOptsEl);
+
+    const s = document.createElement('span');
+    s.classList.add('radio-option');
+    s.textContent = 'Image smoothing';
+    toolOpts.appendChild(s);
+
+    const d = document.createElement('input');
+    d.id = 'freeRotateSmoothing';
+    d.type = 'checkbox';
+    d.name = 'img-smooth';
+    d.value = 'smooth';
+    d.checked = true;
+    d.enabled = false;
+
+    toolOpts.appendChild(d);
+
+    return toolOpts;
+  }  
+
+  activate(editor, bar) {
+    super.activate(editor, bar);
+
+    // register to handle events
+    editor.addHandler(this, 'mouseDown', (button, x, y) => { if (button === 'left') this.#startRotate(x, y); });
+    editor.addHandler(this, 'mouseUp', (target) => { if (target === this.spriteEditor.grid.mainCanvas) this.#clearCenter(); });
+    editor.addHandler(this, 'mouseMove', (x, y) => { if (this.#rotationCenter !== null) this.#rotate(x, y); });
+  }
+
+  //--------------------------------
+
+  #setupCanvas() {
+    const w = this.spriteEditor.grid.cellsX, h = this.spriteEditor.grid.cellsY;
+    if (!this.#scratch || !(this.#width === w && this.#height === h)) {
+      this.#width = w;
+      this.#height = h;
+      
+      this.#scratch = document.createElement('canvas');
+      this.#scratch.classList.add('hidden','scratchCanvas');
+      this.#scratch.width = this.#width;
+      this.#scratch.height = this.#height;
+      document.getElementById('grid-view').appendChild(this.#scratch);
+
+      this.#scratchCtx = this.#scratch.getContext('2d', {
+        alpha: true,
+        colorType: 'unorm8',
+        willReadFrequently: true
+      });
+    }
+  }
+
+  #setFixedDirection(dir) {
+    this.#direction = dir;
+    document.getElementById('toolOptsContainer').querySelector(`input[type=radio][value='${dir}']`).checked = true;
+  }
+
+  #doFixedRotatation() {
+    this.spriteEditor.triggerHandler('captureUndo');
+    if (this.#direction === '90° CW')
+      this.spriteEditor.grid.rotate90CW();
+    else
+      this.spriteEditor.grid.rotate90CCW();
+  }  
+
+  #startRotate(x, y) {
+    this.#setupCanvas();
+    
+    this.#rotationCenter = [x, y];
+    this.#startAngle = 0;
+
+    this.spriteEditor.triggerHandler('captureUndo');
+    this.#scratchCtx.imageSmoothingEnabled = document.getElementById('freeRotateSmoothing').checked;
+    //this.#scratchCtx.drawImage()
+
+    const e = document.getElementById('editor').style;
+    this.#scratch.classList.remove('hidden');
+    this.#prevColor = e.backgroundColor;
+    e.backgroundColor = 'transparent';
+    this.#draw(0);
+  }
+
+  #clearCenter() {
+    const g = this.spriteEditor.grid;
+    const arr = g.getContentArrayFrom(this.#scratchCtx.getImageData(0, 0, g.cellsX, g.cellsY));
+    g.contentArray = arr;
+
+    this.#rotationCenter = null;
+    this.#scratch.classList.add('hidden');
+    document.getElementById('editor').style.backgroundColor = this.#prevColor;
+  }
+
+  #rotate(x, y) {
+    const pos = [x, y];
+    const neg = x - this.#rotationCenter[0] >= 0 ? 1 : -1;
+    const amount = ColorUtil.distance(this.#rotationCenter, pos) * (5 * neg);
+    this.#draw(amount);
+  }  
+
+  #draw(angle) {
+    const g = this.spriteEditor.grid;
+    const ctx = this.#scratchCtx;
+    const rc = this.#rotationCenter;
+    ctx.clearRect(0, 0, g.cellsX, g.cellsY);
+    ctx.save();
+    ctx.translate(rc[0], rc[1]);
+    ctx.rotate(0.01745 * (this.#startAngle + angle));
+    ctx.drawImage(this.spriteEditor.organizer.currentFrame.activeLayerImageBitmap, -rc[0], -rc[1], g.cellsX, g.cellsY);
+    ctx.restore();
+  }
 }
 
 class SaveSpriteTool extends DefaultToolbarButton {
@@ -879,7 +1160,7 @@ class FillTool extends DefaultToolbarButton {
 
   get options() {
     return {
-      hotkey: 'Ctrl+F'
+      hotkey: 'F'
     };
   }
 
@@ -997,7 +1278,7 @@ class SelectTool extends DefaultToolbarButton {
     if (!this.#selecting) return;
     this.#selected = true;
     this.updateSelection(x, y);
-    this.spriteEditor.triggerHandler('selection', this.#selection.topLeft, this.#selection.bottomRight, this.spriteEditor.grid.copySelection());
+    this.spriteEditor.triggerHandler('selection', this.#selection.topLeft, this.#selection.bottomRight);
   }
 
   updateSelection(x, y) {
@@ -1229,181 +1510,6 @@ class OnionSkinTool extends DefaultToolbarButton {
       await this.spriteEditor.grid.setNextOnionSkin(nextFrame.workspaceImage);
     else
       await this.spriteEditor.grid.setNextOnionSkin(null);
-  }
-}
-
-class RotateTool extends DefaultToolbarButton {
-  #direction = 'Clockwise';
-  #rotationCenter = null;
-  #startAngle = 0;
-  #prevColor = null;
-  #scratch = null;
-  #scratchCtx = null;
-  #width;
-  #height;
-
-  constructor() {
-    super('RotatePixels', 'Rotate pixels in the frame');
-  }
-  
-  get icon() {
-    return super.icon + 'rotate.png';
-  }
-
-  get options() {
-    return {
-      hotkey: 'Shift+R'
-    };
-  }
-
-  get toolOptions() {
-    const toolOpts = super.toolOptions;
-    
-    // fixed rotation directions
-    const fixedDirEl = document.createElement('div');
-    fixedDirEl.classList.add('section-title','sub');
-    fixedDirEl.textContent = 'Fixed Rotation';
-    toolOpts.appendChild(fixedDirEl);
-
-    ['90° CW', '90° CCW'].forEach(n => {
-      const s = document.createElement('span');
-      s.classList.add('radio-option');
-      s.textContent = n;
-      toolOpts.appendChild(s);
-
-      const d = document.createElement('input');
-      d.classList.add(`rotate-${n.split(' ')[1]}`);
-      d.type = 'radio';
-      d.name = 'rotate-dir';
-      d.value = n;
-      if (n === '90° CW')
-        d.checked = true;
-
-      toolOpts.appendChild(d);
-
-      d.addEventListener('click', () => {
-        this.#setFixedDirection(n);
-      });
-
-    });
-
-    const b = document.createElement('button');
-    b.classList.add('secondary', 'm-left-15');
-    b.textContent = 'Rotate';
-    b.addEventListener('click', () => { this.#doFixedRotatation(); });
-    toolOpts.appendChild(b);
-
-    const freeOptsEl = document.createElement('div');
-    freeOptsEl.classList.add('section-title','sub');
-    freeOptsEl.textContent = 'Free Rotation';
-    toolOpts.appendChild(freeOptsEl);
-
-    const s = document.createElement('span');
-    s.classList.add('radio-option');
-    s.textContent = 'Image smoothing';
-    toolOpts.appendChild(s);
-
-    const d = document.createElement('input');
-    d.id = 'freeRotateSmoothing';
-    d.type = 'checkbox';
-    d.name = 'img-smooth';
-    d.value = 'smooth';
-    d.checked = true;
-    d.enabled = false;
-
-    toolOpts.appendChild(d);
-
-    return toolOpts;
-  }  
-
-  activate(editor, bar) {
-    super.activate(editor, bar);
-
-    // register to handle events
-    editor.addHandler(this, 'mouseDown', (button, x, y) => { if (button === 'left') this.#startRotate(x, y); });
-    editor.addHandler(this, 'mouseUp', (target) => { if (target === this.spriteEditor.grid.mainCanvas) this.#clearCenter(); });
-    editor.addHandler(this, 'mouseMove', (x, y) => { if (this.#rotationCenter !== null) this.#rotate(x, y); });
-  }
-
-  //--------------------------------
-
-  #setupCanvas() {
-    const w = this.spriteEditor.grid.cellsX, h = this.spriteEditor.grid.cellsY;
-    if (!this.#scratch || !(this.#width === w && this.#height === h)) {
-      this.#width = w;
-      this.#height = h;
-      
-      this.#scratch = document.createElement('canvas');
-      this.#scratch.classList.add('hidden','scratchCanvas');
-      this.#scratch.width = this.#width;
-      this.#scratch.height = this.#height;
-      document.getElementById('grid-view').appendChild(this.#scratch);
-
-      this.#scratchCtx = this.#scratch.getContext('2d', {
-        alpha: true,
-        colorType: 'unorm8',
-        willReadFrequently: true
-      });
-    }
-  }
-
-  #setFixedDirection(dir) {
-    this.#direction = dir;
-    document.getElementById('toolOptsContainer').querySelector(`input[type=radio][value='${dir}']`).checked = true;
-  }
-
-  #doFixedRotatation() {
-    this.spriteEditor.triggerHandler('captureUndo');
-    if (this.#direction === '90° CW')
-      this.spriteEditor.grid.rotate90CW();
-    else
-      this.spriteEditor.grid.rotate90CCW();
-  }  
-
-  #startRotate(x, y) {
-    this.#setupCanvas();
-    
-    this.#rotationCenter = [x, y];
-    this.#startAngle = 0;
-
-    this.spriteEditor.triggerHandler('captureUndo');
-    this.#scratchCtx.imageSmoothingEnabled = document.getElementById('freeRotateSmoothing').checked;
-    //this.#scratchCtx.drawImage()
-
-    const e = document.getElementById('editor').style;
-    this.#scratch.classList.remove('hidden');
-    this.#prevColor = e.backgroundColor;
-    e.backgroundColor = 'transparent';
-    this.#draw(0);
-  }
-
-  #clearCenter() {
-    const g = this.spriteEditor.grid;
-    const arr = g.getContentArrayFrom(this.#scratchCtx.getImageData(0, 0, g.cellsX, g.cellsY));
-    g.contentArray = arr;
-
-    this.#rotationCenter = null;
-    this.#scratch.classList.add('hidden');
-    document.getElementById('editor').style.backgroundColor = this.#prevColor;
-  }
-
-  #rotate(x, y) {
-    const pos = [x, y];
-    const neg = x - this.#rotationCenter[0] >= 0 ? 1 : -1;
-    const amount = ColorUtil.distance(this.#rotationCenter, pos) * (5 * neg);
-    this.#draw(amount);
-  }  
-
-  #draw(angle) {
-    const g = this.spriteEditor.grid;
-    const ctx = this.#scratchCtx;
-    const rc = this.#rotationCenter;
-    ctx.clearRect(0, 0, g.cellsX, g.cellsY);
-    ctx.save();
-    ctx.translate(rc[0], rc[1]);
-    ctx.rotate(0.01745 * (this.#startAngle + angle));
-    ctx.drawImage(this.spriteEditor.organizer.currentFrame.activeLayerImageBitmap, -rc[0], -rc[1], g.cellsX, g.cellsY);
-    ctx.restore();
   }
 }
 

@@ -258,17 +258,45 @@
         </div>
         <div class="layout">
           <div class="row settings">
+
+            <!-- Workspace Settings -->
+            <div class="section-title">Workspace</div>
             <div class="option">
-              <div class="section-title">Workspace</div>
-              <label for="s-autosave"><input id="s-autosave" name="s-autosave" type="checkbox" checked>Auto-save Workspace</label>
-              <label for="s-autosaveInterval">Interval <input id="s-autosaveInterval" name="s-autosaveInterval" type="input" value="5"> (seconds)</label>
-              <div class="option workspace">
-                <button id="s-exportWorkspace" name="s-exportWorkspace">Export Workspace</button>
-                <button id="s-importWorkspace" name="s-importWorkspace">Import Workspace</button>
-                <div class="spacer width-20"></div>
-                <button id="s-resetWorkspace" name="s-resetWorkspace" class="warning">Reset Workspace</button>
+              <div class="flex">
+                <label for="s-autosave"><input id="s-autosave" name="s-autosave" type="checkbox" checked>Backup internally to IndexedDB</label>
+                <label for="s-autosaveInterval" class="m-left-25">Interval <input id="s-autosaveInterval" name="s-autosaveInterval" type="input" value="5"> (seconds)</label>
+                <div class="option flex ws-options">
+                  <button id="s-exportWorkspace" name="s-exportWorkspace">Export Workspace</button>
+                  <button id="s-importWorkspace" name="s-importWorkspace">Import Workspace</button>
+                  <div class="spacer width-20"></div>
+                  <button id="s-resetWorkspace" name="s-resetWorkspace" class="warning">Reset Workspace</button>
+                </div>
+              </div>
+              <div class="row settings">
+                <label for="s-saveToFile"><input id="s-saveToFile" name="s-saveToFile" type="checkbox">Auto-save to file</label>
+                <label for="s-saveFileName" class="m-left-5">Filename <input id="s-saveFileName" name="s-saveFileName" value="" type="input" placeholder="backup-[spriteName].json" disabled size="25"></label>
+                <label for="s-saveInterval" class="m-left-5">Every <input id="s-saveInterval" name="s-saveInterval" type="number" value="1" min="1" max="24" disabled> hours</label>
               </div>
             </div>
+
+          </div>
+          <div class="row settings">
+
+            <!-- Workspace Settings -->
+            <div class="section-title">Colors &amp; Palette</div>
+            <div class="option">
+              <div class="option flex no-border">
+                <label for="s-autoAddColors"><input id="s-autoAddColors" name="s-autoAddColors" type="checkbox" checked> Add colors to palette automatically</label>
+                <label for="s-maxPaletteColors">Maximum Palette Colors <input id="s-maxPaletteColors" name="s-maxPaletteColors" type="number" value="32" min="1" max="32"></label>
+              </div>
+              <div class="flex">
+                <label for="s-colorWheelOffset">Color wheel angle <input id="s-colorWheelOffset" name="s-colorWheelOffset" type="number" value="28" min="1" max="359">degrees</label>
+                <label class="m-left-20" for="s-shadeStep">Shading <input id="s-shadeStep" name="s-shadeStep" type="number" value="13" min="8" max="100"> shades</label>
+                <label class="m-left-20" for="s-transparencyStep">Transparency <input id="s-transparencyStep" name="s-transparencyStep" type="number" value="13" min="8" max="100"> steps</label>
+              </div>
+            </div>
+          </div>
+
           </div>
           <div id="sprite-list" class="row"></div>
         </div>

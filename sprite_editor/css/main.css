@@ -28,7 +28,11 @@ div.notice {
 }
 h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
 p.hint { margin: 0 0 20px; color: #9a9aa5; font-size: 13px; }
-.layout { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; height: 780px; }
+.layout { 
+  display: flex; 
+  flex-wrap: wrap; 
+  height: 780px; 
+}
 canvas#editor {
   background: #000;
   border: 1px solid #3c3c46;
@@ -267,6 +271,7 @@ div.spacer.width-20 { width: 20px; }
 .m-left-10 { margin-left: 10px; }
 .m-left-15 { margin-left: 15px; }
 .m-left-20 { margin-left: 20px; }
+.m-left-25 { margin-left: 20px; }
 
 .m-right-5 { margin-right: 5px; }
 .m-right-10 { margin-right: 10px; }
@@ -278,4 +283,8 @@ div.spacer.width-20 { width: 20px; }
   opacity: 0.75;
   font-size: 10pt;
   z-index: 10000;
+}
+
+.flex {
+  display: flex;
 }

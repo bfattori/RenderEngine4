@@ -146,7 +146,7 @@ div.frame-group {
 }
 
 div.frame-group.selected div.sprite-name {
-  outline: 2px dashed yellow;
+  outline: 1px dotted yellow;
 }
 
 div.sprite-name {

@@ -83,7 +83,7 @@ class ColorTools extends DefaultAppPlugin {
     this.#containerEl.appendChild(bOpts);
 
     group = document.createElement('div');
-    for (let lum = 100; lum > 0; lum -= 14) {
+    for (let lum = 100; lum > 0; lum -= 13) {
       group.appendChild(this.#makeSwatch(`hsla(${hsl[0].toFixed(1)}, ${hsl[1].toFixed(1)}%, ${lum}%, ${(channels[3] / 255).toFixed(2)})`));
     }
     this.#containerEl.appendChild(group);

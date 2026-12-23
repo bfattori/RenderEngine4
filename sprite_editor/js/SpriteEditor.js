@@ -43,18 +43,6 @@ export default class SpriteEditor {
     return SpriteEditor.#instance;
   }
 
-  static toCells(width, height, selection) {
-    let cells = Array.from({ length: height }, () =>
-      new Array(width).fill(-1)
-    );
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        cells[y][x] = selection[y * width + x];
-      }
-    }
-    return cells;
-  }
-
   static toSelection(width, height, cells) {
     let selection = new Array(width * height).fill(-1);
     for (let y = 0; y < height; y++) {
@@ -416,16 +404,13 @@ export default class SpriteEditor {
   // Private methods
   //-------------------------------------------------------------
 
-  storeGridSelection(topLeft, bottomRight, selection) {
-    const tl = [topLeft[0], topLeft[1]], br = [bottomRight[0], bottomRight[1]];
-    const cells = SpriteEditor.toCells((br[0] + 1) - tl[0], (br[1] + 1) - tl[1], selection);
+  storeGridSelection(topLeft, bottomRight) {
     this.#gridSelection = {
       topLeft: topLeft,
       bottomRight: bottomRight,
       width: (bottomRight[0] + 1) - topLeft[0],
       height: (bottomRight[1] + 1) - topLeft [1],
-      copy: selection,
-      cells: cells
+      frame: this.organizer.currentFrame
     };
   }
 

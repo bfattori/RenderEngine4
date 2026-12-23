@@ -1,3 +1,8 @@
+#sprite-editor .layout {
+  gap: 24px; 
+  align-items: flex-start; 
+}
+
 /* Sprite editor specific styles */
 
 #editor-area {
