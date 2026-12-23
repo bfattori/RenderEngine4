@@ -3,7 +3,6 @@ import Grid from '../app/Grid.js';
 import ColorUtil from '../app/ColorUtil.js';
 
 import Plugins from '../app/Plugins.js';
-import SpriteEditor from '../../SpriteEditor.js';
 
 class PaintTool extends DefaultToolbarButton {
   #painting = null;
