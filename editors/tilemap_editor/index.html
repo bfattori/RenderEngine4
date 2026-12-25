@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tile Map Editor — Demo</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/map_editor.css" />
+  <link rel="stylesheet" href="css/tile_browser.css" />
+  <link rel="stylesheet" href="css/windows.css" />
+  <link rel="stylesheet" href="css/toolbars.css" />
+
+  <script type="module">
+    // create the Tile Map Editor
+    import TileMapEditor from './src/TileMapEditor.js';
+    const tileMapEditor = TileMapEditor.getInstance(document.getElementById('editorContainer'), document.getElementById('main'), document.getElementById('dialogLayer'));
+  </script>
+</head>
+<body>
+  <div id="app">
+    <header id="toolbar">
+    </header>
+
+    <main id="main">
+      <div id="editorContainer"></div>
+      <div id="dialogLayer"></div>
+    </main>
+  </div>
+</body>
+</html>

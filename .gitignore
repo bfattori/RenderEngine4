@@ -8,4 +8,5 @@ RenderEngine4.code-workspace
 /editors/sprite_editor/agent_results
 /editors/sprite_editor/js/lib/js-color/jscolor.js
 /editors/sprite_editor/js/lib/js-color/jscolor-examples.html
-/editors/tilemap_editor
+/editors/tilemap_editor/agent_work
+/editors/tilemap_editor/scratch

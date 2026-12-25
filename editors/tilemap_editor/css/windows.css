@@ -1,0 +1,74 @@
+/* ----------------------------- dialogs ----------------------------- */
+#dialogLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.tm-dialog {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+  background: #1b1e28;
+  border: 1px solid #3a4152;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  min-width: 160px;
+  min-height: 100px;
+  overflow: hidden;
+}
+.tm-dialog.tm-docking { outline: 2px solid #2f7bff; }
+
+.tm-dialog.tm-minimized {
+  width: 130px !important;
+  height: 30px !important;
+  min-width: 130px;
+  min-height: 30px;
+  border-radius: 4px 4px 0 0;
+  cursor: pointer;
+}
+.tm-dialog.tm-minimized .tm-dialog-content,
+.tm-dialog.tm-minimized .tm-resize { display: none; }
+.tm-dialog.tm-minimized .tm-dialog-min { display: none; }
+.tm-dialog.tm-minimized .tm-dialog-title { cursor: pointer; }
+
+.tm-dialog-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  background: #242a38;
+  border-bottom: 1px solid #3a4152;
+  cursor: move;
+  user-select: none;
+  flex: 0 0 auto;
+}
+.tm-dialog-title {
+  flex: 1;
+  font-weight: 600;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tm-dialog-titlebar button {
+  padding: 0 8px;
+  line-height: 20px;
+}
+
+.tm-dialog-content {
+  flex: 1;
+  overflow: auto;
+  padding: 8px;
+  min-height: 0;
+}
+
+/* resize handles */
+.tm-resize { position: absolute; z-index: 5; }
+.tm-resize-n { top: -3px; left: 8px; right: 8px; height: 6px; cursor: n-resize; }
+.tm-resize-s { bottom: -3px; left: 8px; right: 8px; height: 6px; cursor: s-resize; }
+.tm-resize-w { left: -3px; top: 8px; bottom: 8px; width: 6px; cursor: w-resize; }
+.tm-resize-e { right: -3px; top: 8px; bottom: 8px; width: 6px; cursor: e-resize; }
+.tm-resize-se { right: -4px; bottom: -4px; width: 12px; height: 12px; cursor: nwse-resize; }

@@ -1,0 +1,21 @@
+{
+   "tileSheet": true,
+   "version": 1,
+   "name": "Super Mario Tiles",
+   "bitmap": {
+      "image": "/editors/tilemap_editor/samples/tiles/smbtiles.png",
+      "width": 320,
+      "height": 320
+   },
+   "tileSize": [32, 32],
+   "tiles": {
+    "mario": [0, 0],
+    "green_shell": [64, 192],
+    "red_shell": [64, 224],
+    "coin": [224, 0],
+    "q_block": [224, 33],
+    "brick": [160, 96],
+    "steel": [259, 33],
+    "mushroom": [160, 64]
+   }
+}

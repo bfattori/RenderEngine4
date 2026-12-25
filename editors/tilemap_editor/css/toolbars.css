@@ -1,0 +1,101 @@
+/* ------------------------------ toolbar ------------------------------ */
+#toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  padding: 6px 10px;
+  background: #181b23;
+  border-bottom: 1px solid #2a2f3c;
+}
+
+.tb-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tb-group label { color: #8b93a5; }
+
+input[type="text"], select {
+  background: #232733;
+  color: #dfe3ea;
+  border: 1px solid #343a49;
+  border-radius: 4px;
+  padding: 4px 6px;
+}
+
+button {
+  background: #2a3040;
+  color: #dfe3ea;
+  border: 1px solid #3a4152;
+  border-radius: 4px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+button:hover { background: #343c50; }
+button:active { background: #3d4761; }
+
+/* Icon buttons */
+
+.toolbar-button {
+  padding: 4px 10px;
+  font-size: 12px;
+  margin: 5px 2px;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  cursor: pointer;
+  width: 30px;
+  height: 30px;
+}
+
+.icon-btn.anim {
+  width: 36px;
+  height: 36px;
+  padding: 8px 15px;
+}
+
+.icon-btn.small {
+  width: 24px;
+  height: 24px;
+  padding: 2px 4%;
+}
+
+.icon-btn.small img {
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+}
+
+.icon-btn.enabled {
+  background-color: #95aaff;
+}
+
+.icon-btn img {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin-left: -11px;
+}
+
+.icon-btn.anim img {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin-left: -9px;
+}
+
+div.spacer {
+  position: relative;
+  display: inline-flex;
+}
+
+div.spacer.width-5 { width: 5px; }
+div.spacer.width-10 { width: 10px; }
+div.spacer.width-15 { width: 15px; }
+div.spacer.width-20 { width: 20px; }

@@ -111,7 +111,7 @@ export default class Plugins {
   /**
    * Get a plugin by name
    * @param {String} pluginName - The plugin name
-   * @returns 
+   * @returns
    */
   getPlugin(pluginName) {
     return this.#appPlugins.get(pluginName);
@@ -120,7 +120,7 @@ export default class Plugins {
   /**
    * Get a toolbar button by name
    * @param {String} buttonName - The button name
-   * @returns 
+   * @returns
    */
   getButton(buttonName) {
     return this.#toolbarButtons.get(buttonName);
@@ -129,7 +129,7 @@ export default class Plugins {
   /**
    * Get an organizer toolbar button by name
    * @param {String} buttonName - The button name
-   * @returns 
+   * @returns
    */
   getOrganizerButton(buttonName) {
     return this.#organizerButtons.get(buttonName);
@@ -163,7 +163,7 @@ export default class Plugins {
   }
 
   /**
-   * 
+   *
    * @param {Function} handler - The function to handle the hotkey
    */
   addHotkey(handler) {
@@ -178,7 +178,7 @@ export default class Plugins {
     if (this.spriteEditor.isEditingText) return;
 
     let preventDefaultEvents = false;
-    
+
     this.#hotkeys.forEach(hkHandler => {
       preventDefaultEvents |= hkHandler(e);
     });

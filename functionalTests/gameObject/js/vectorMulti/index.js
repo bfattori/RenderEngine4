@@ -7,12 +7,12 @@ import Transform2dPart from '../../../../src/engine/parts/transform/Transform2dP
 import CompiledRenderPart from '../../../../src/engine/parts/render/CompiledRenderPart.js';
 
 import $Math from '../../../../src/engine/core/lang/Math.js';
-import ColorUtil from '../../../../src/engine/core/ColorUtil.js';
+import ColorUtil from '../../../../src/engine/core/util/ColorUtil.js';
 
 // number of objects to create
 const numObjects = 200;
 
-// create a double-buffered canvas 
+// create a double-buffered canvas
 // renderer with the compiler enabled
 await RenderEngine.init(import.meta.url, {
     flags: {
@@ -22,14 +22,14 @@ await RenderEngine.init(import.meta.url, {
     world: {
         renderContext: new RenderContext(
             CanvasRenderer.build(
-                document.getElementById("context"), 
+                document.getElementById("context"),
                 {
                     doubleBuffered: true,
                     useCompiler: true
                 }
             ),
-            { 
-                enableCulling: false, 
+            {
+                enableCulling: false,
                 text: {
                     forceUpperCase: true
                 }
@@ -49,7 +49,7 @@ for (let i = 0; i < numObjects; i++) {
     const scale = $Math.randomRange(0.25, 1.5);
     gameObject
         .addComponentParts(
-            new Transform2dPart("transform"), 
+            new Transform2dPart("transform"),
             new CompiledRenderPart("renderer"));
 
     // add the object to the world - before making any modifications to it
@@ -75,6 +75,6 @@ for (let i = 0; i < numObjects; i++) {
     };
 }
 
-// Start the render loop   
+// Start the render loop
 RenderEngine.start();
 

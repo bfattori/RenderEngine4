@@ -1,0 +1,48 @@
+{
+  "tileMap": true,
+  "version": 1,
+  "definition": {
+    "name": "platformTest",
+    "type": "platformer",
+    "sizes": {
+      "world": [50, 18],
+      "viewport": [25, 18]
+    },
+    "config": {
+      "tileSize": [32, 32],
+      "tileSheets": ["Platformer Floor Tiles"]
+    },
+    "triggers": [
+      {
+        "type": "onTileEnter",
+        "event": "specialItem",
+        "triggers": ["player"],
+        "tiles": [[10, 15], [36, 17]]
+      },
+      {
+        "type": "onTileExit",
+        "event": "whisper",
+        "triggers": ["player", "npc"],
+        "tiles": [[16, 10]]
+      }
+    ],
+    "actions": [],
+    "states": [],
+    "scripts": [],
+    "map": {
+      "tileSize": [32, 32],
+      "tiles": {
+        "steel": [[0,17],[1,17],[2,17],[3,17],[4,17],[5,17],[6,17],[7,17],[8,17],[9,17],[10,17],[11,17],[12,17],[13,17],[14,17],[15,17],[16,17],[17,17],[18,17],[19,17],[20,17],[21,17],[22,17],[23,17],[24,17]],
+        "glassMid": [[1,8],[2,8],[3,8],[4,8]],
+        "glassLeft": [[0,8]],
+        "glassRight": [[5,8]],
+        "redMid": [[22,8]],
+        "redLeft": [[21,8]],
+        "redRight": [[23,8]],
+        "wires": [[0,3],[1,3],[7,16],[21,16]],
+        "rivets": [[6,3],[20,3],[24,3],[2,16],[14,16],[15,16]],
+        "vent": [[17,7],[21,7]]
+      }
+    }
+  }
+}

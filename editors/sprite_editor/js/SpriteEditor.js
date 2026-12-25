@@ -63,7 +63,7 @@ export default class SpriteEditor {
     this.#previewEl = previewEl;
     this.#previewCtx = previewEl.getContext('2d', {
       alpha: true,
-      colorType: 'float16'     
+      colorType: 'float16'
     });
 
     new Promise((res) => {
@@ -73,7 +73,7 @@ export default class SpriteEditor {
     });
 
     this.#previewCtx.imageSmoothingEnabled = false;
-    
+
     this.#setupEvents();
 
     // initialize the layers organizer
@@ -84,7 +84,7 @@ export default class SpriteEditor {
 
     // filters
     this.#filters = new Filters(this);
-    
+
     // initialize the storage in IndexedDB
     this.#fileSystem = new EditorConfig(this);
 
@@ -100,7 +100,7 @@ export default class SpriteEditor {
     return !this.#fileSystem.isInitializing;
   }
 
-/**
+  /**
    * Static method to get the grid associated with the SpriteEditor instance
    */
   static get grid() {
@@ -128,8 +128,8 @@ export default class SpriteEditor {
 
   get layersOrganizer() {
     return this.#layers;
-  } 
-  
+  }
+
   set spriteSheetEditor(editor) {
     this.#sheetEditor = editor;
   }
@@ -241,7 +241,7 @@ export default class SpriteEditor {
     } else {
       // force an initial palette entry of the foreground color
       this.#setForegroundColor(document.getElementById('fg').value, document.getElementById('fg-alpha').value);
-      
+
       // add an empty frame
       this.#organizer.addTrackItem();
 
@@ -273,7 +273,7 @@ export default class SpriteEditor {
     try {
       if (!workspace)
         workspace = await this.#fileSystem.loadWorkspace();
-      
+
       if (workspace) {
         this.#grid.fromWorkspace(workspace.gridContent);
         this.#organizer.fromWorkspace(workspace.frameOrganizer);
@@ -322,17 +322,17 @@ export default class SpriteEditor {
   #setupEvents() {
     [ /* general */
       'cut', 'copy', 'paste', 'undo', 'redo', 'captureUndo', 'frame',
-      'mouseDown', 'mouseUp', 'mouseLeave', 'mouseMove', 'contextMenu', 
+      'mouseDown', 'mouseUp', 'mouseLeave', 'mouseMove', 'contextMenu',
       'keyDown', 'keyUp', 'keyPress', 'preDraw', 'selection', 'clearSelection',
       'loadSettings', 'saveSettings', 'clearUndoBuffer',
 
       /* editor actions */
       'zoomIn', 'zoomOut', 'zoomReset', 'clearGrid', 'updatePreview',
       'loadSprite', 'spriteLoaded', 'saveSprite', 'spriteSaved', 'gridResized',
-      
+
       /* filters */
-      'beforeFilter', 'filtered', 
-      
+      'beforeFilter', 'filtered',
+
       /* organizer */
       'trackAdd', 'trackCopy', 'trackDelete', 'trackInsert', 'group', 'ungroup',
       'smMove', 'smLeave', 'smContextMenu', 'smUp', 'smDown', 'frameSelection',
@@ -362,9 +362,9 @@ export default class SpriteEditor {
     const handlers = this.#actionHandlers.get(handlerName);
     if (obj instanceof DefaultToolbarButton)
       handlers.push({ t:'b', p: obj, f: fn });
-    else 
+    else
       handlers.push({ t:'a', p: obj, f: fn });
-    
+
     handlers.sort((a, b) => {
       if (a.t === 'a' || b.t === 'a') { return 0; }
       return ((b.p.options.priority || 0.5) - (a.p.options.priority || 0.5))
@@ -392,8 +392,8 @@ export default class SpriteEditor {
     if (handlers) {
       handlers.forEach(h => {
         if ((h.t === 'a') ||
-          (['selection', 'loadSettings', 'saveSettings'].includes(handlerName) || h.p.isEnabled || (h.p.options.always && h.p.options.always.includes(handlerName)))) 
-            prevent = prevent || !!h.f(...args); 
+          (['selection', 'loadSettings', 'saveSettings'].includes(handlerName) || h.p.isEnabled || (h.p.options.always && h.p.options.always.includes(handlerName))))
+            prevent = prevent || !!h.f(...args);
       });
 
       return prevent;
@@ -417,7 +417,7 @@ export default class SpriteEditor {
   /**
    * Load a sprite into the Grid
    * @param {Event} e - File event
-   * @returns 
+   * @returns
    */
   async #loadSprite(e) {
     const file = e.target.files[0];
@@ -494,9 +494,9 @@ export default class SpriteEditor {
   }
 
   /**
-   * 
+   *
    * @param {String} color - The color value
-   * @returns 
+   * @returns
    */
   #makePreviousColorBox(color) {
     if (this.#previousColors.includes(color)) return;
@@ -574,7 +574,7 @@ export default class SpriteEditor {
   #switchTab(label, tab, saveSetting = true) {
     const tabHeaders = label.parentElement;
     const tabs = tabHeaders.parentElement;
-    
+
     const visTabs = tabs.querySelectorAll(':scope > div.tab.visible');
     visTabs.forEach(visTab => {
       if (visTab.parentElement === tab) {
@@ -683,13 +683,13 @@ export default class SpriteEditor {
       if (this.triggerHandler('keyDown', e.key, e.code, { ctrl: e.ctrlKey, shift: e.shiftKey, alt: e.altKey }))
         e.preventDefault();
     });
-    window.addEventListener('keyup', (e) => { 
+    window.addEventListener('keyup', (e) => {
       if (this.isEditingText) return;
 
       if (this.triggerHandler('keyUp', e.key, e.code))
         e.preventDefault();
     });
-    window.addEventListener('keypress', (e) => { 
+    window.addEventListener('keypress', (e) => {
       if (this.isEditingText) return;
 
       if (this.triggerHandler('keyPress', e.key, e.code))

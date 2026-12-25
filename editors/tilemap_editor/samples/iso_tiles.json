@@ -1,0 +1,19 @@
+{
+  "tileSheet": true,
+  "version": 1,
+  "name": "Isometric Terrain",
+  "bitmap": {
+    "image": "/editors/tilemap_editor/samples/tiles/isotiles.png",
+    "width": 384,
+    "height": 32
+  },
+  "tileSize": [64, 32],
+  "tiles": {
+    "grass": [0,0],
+    "dirt": [64,0],
+    "water": [128,0],
+    "sand": [192,0],
+    "stone": [256,0],
+    "road": [320,0]
+  }
+}

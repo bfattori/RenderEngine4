@@ -1,0 +1,114 @@
+/* ============================ page chrome ============================ */
+:root { color-scheme: dark; }
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  color: #dfe3ea;
+  background: #0e1015;
+  overflow: hidden;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* ------------------------------- main ------------------------------- */
+#main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+#editorContainer {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+button {
+  background: #34343e;
+  color: #e8e8ec;
+  border: 1px solid #4a4a56;
+  border-radius: 5px;
+  padding: 6px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+button:hover { background: #3e3e4a; }
+button.primary { background: #4a6cf7; border-color: #4a6cf7; color: #fff; }
+button.primary:hover { background: #5a7cff; }
+button.secondary { background: #3e33a1; border-color: #4a6cf7; color: #ddd;}
+button.secondary:hover { background: #554ba7;}
+button.tertiary { background: #185518; border-color: #4a6cf7; color: #ddd;}
+button.tertiary:hover { background: #236e23;}
+button.warning { background: #ff0000; border-color: #ffff00; color: #fff; font-weight: bold; }
+button.warning:hover { background: #a30000;}
+
+.hidden {
+  display: none
+}
+
+.visible {
+  display: block;
+}
+
+.section-title {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #77778a;
+  margin: 6px 0 -6px;
+}
+
+.section-title.sub {
+  font-size: 11px;
+  margin-left: 10px;
+  margin-bottom: 4px;
+  margin-top: 6px;
+}
+
+/* ------------ Checkerboard Backgrounds --------------- */
+
+.bg-checkerboard-8 {
+  image-rendering: pixelated;
+  background:
+    repeating-conic-gradient(#555555 0% 25%, #26262d 0% 50%) 0 0 / 8px 8px;
+}
+
+.bg-checkerboard-16 {
+  image-rendering: pixelated;
+  background:
+    repeating-conic-gradient(#3f3f3f 0% 25%, #26262d 0% 50%) 0 0 / 16px 16px;
+}
+
+.bg-checkerboard-24 {
+  image-rendering: pixelated;
+  background:
+    repeating-conic-gradient(#454545 0% 25%, #26262d 0% 50%) 0 0 / 24px 24px;
+}
+
+.bg-checkerboard-32 {
+  image-rendering: pixelated;
+  background:
+    repeating-conic-gradient(#454545 0% 25%, #26262d 0% 50%) 0 0 / 32px 32px;
+}
+
+.m-left-5 { margin-left: 5px; }
+.m-left-10 { margin-left: 10px; }
+.m-left-15 { margin-left: 15px; }
+.m-left-20 { margin-left: 20px; }
+.m-left-25 { margin-left: 20px; }
+
+.m-right-5 { margin-right: 5px; }
+.m-right-10 { margin-right: 10px; }
+.m-right-15 { margin-right: 15px; }
+.m-right-20 { margin-right: 20px; }

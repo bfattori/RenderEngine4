@@ -1,0 +1,27 @@
+{
+  "tileSheet": true,
+  "version": 1,
+  "name": "Platformer Floor Tiles",
+  "bitmap": {
+    "image": "/editors/tilemap_editor/samples/tiles/floortiles.png",
+    "width": 448,
+    "height": 32
+  },
+  "tileSize": [32, 32],
+  "tiles": {
+    "wires": [0,0],
+    "glassblock": [32,0],
+    "glassLeft": [64,0],
+    "glassMid": [96,0],
+    "glassRight": [128,0],
+    "redLeft": [160,0],
+    "redMid": [192,0],
+    "redRight": [224,0],
+    "blueLeft": [256,0],
+    "blueMid": [288,0],
+    "blueRight": [320,0],
+    "steel": [352,0],
+    "rivets": [384,0],
+    "vent": [416,0]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "tileMap": true,
+  "version": 1,
+  "definition": {
+    "name": "isoTest",
+    "type": "isometric",
+    "sizes": {
+      "world": [24, 24],
+      "viewport": [25, 18]
+    },
+    "config": {
+      "tileSize": [64, 32],
+      "tileSheets": ["Isometric Terrain"]
+    },
+    "triggers": [
+      {
+        "type": "onTileNear",
+        "event": "growl",
+        "triggers": ["player"],
+        "tiles": [[10, 10], [20, 20]]
+      }
+    ],
+    "actions": [],
+    "states": [],
+    "scripts": [],
+    "map": {
+      "tileSize": [64, 32],
+      "tiles": {
+        "grass": [[4,4],[5,4],[6,4],[4,5],[5,5],[6,5],[7,5],[8,8],[9,8],[10,8]],
+        "water": [[14,2],[15,2],[14,3],[15,3]],
+        "sand": [[12,12],[13,12],[14,12],[12,13],[13,13]],
+        "stone": [[2,18],[3,18],[3,19],[4,19]],
+        "road": [[8,16],[9,16],[10,16],[11,16]]
+      }
+    }
+  }
+}
