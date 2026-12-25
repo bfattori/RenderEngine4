@@ -18,7 +18,7 @@
     // create the Sprite Editor
     import SpriteEditor from './js/SpriteEditor.js';
     import SpriteSheetEditor from './js/SpriteSheetEditor.js';
-    
+
     const spriteEditor = SpriteEditor.getInstance(document.getElementById('editor'), document.getElementById('preview'));
     const sheetEditor = SpriteSheetEditor.getInstance(spriteEditor);
   </script>
@@ -67,12 +67,12 @@
                 <div id="recent-colors"></div>
               </div>
             </div>
-            
+
             <div id="editor-workspace">
               <div id="frame-organizer" class="panel">
                 <div id="organizer-toolbar"></div>
                 <div id="organizer-expand"></div>
-                
+
                 <div id="workspace-organizer">
                   <div id="frames">
                     <div class="scroller">
@@ -80,7 +80,7 @@
                     </div>
                   </div>
                 </div>
-                
+
                 <div class="organizer-status-bar">
                   <div id="org-options">
                     <input type="checkbox" name="orgFrames" checked value="frames">&nbsp;Frames
@@ -109,16 +109,16 @@
                 <!-- Layers -->
                 <div class="layer-toolbar">
                   <button id="add-layer" class="icon-btn small">
-                    <img src="/sprite_editor/img/icons/add-layer.png" width="18" height="18" title="Add Layer">
+                    <img src="./img/icons/add-layer.png" width="18" height="18" title="Add Layer">
                   </button>
                   <button id="remove-layer" class="icon-btn small">
-                    <img src="/sprite_editor/img/icons/delete-layer.png" width="18" height="18" title="Delete Layer">
+                    <img src="./img/icons/delete-layer.png" width="18" height="18" title="Delete Layer">
                   </button>
                   <button id="copy-layer" class="icon-btn small">
-                    <img src="/sprite_editor/img/icons/copy-layer.png" width="18" height="18" title="Copy Layer">
+                    <img src="./img/icons/copy-layer.png" width="18" height="18" title="Copy Layer">
                   </button>
                   <button id="merge-layers" class="icon-btn small">
-                    <img src="/sprite_editor/img/icons/merge-layers.png" width="18" height="18" title="Merge Layers">
+                    <img src="./img/icons/merge-layers.png" width="18" height="18" title="Merge Layers">
                   </button>
                   <label for="layer-transparency-amt" class="m-left-20 transparency">Transparency: <input type="range" id="layer-transparency-amt" min="0" max="100" step="1" value="100" class="layer-slider">
                 </div>
@@ -142,7 +142,7 @@
 
               <!-- Colors & Palette Tab -->
               <div id="colors-palette" class="tab">
-              
+
                 <!-- Color Palette -->
                 <div class="section-title">Palette</div>
                 <div id="previous-colors" class="row"></div>
@@ -167,7 +167,7 @@
                   <div id="editor-filters">
                     <div class="filter-selection">
                       <label for="filter-list">Filter: <select id="filter-list"></select>
-                      <button id="apply-filter" class="secondary visible m-left-5">Apply</button> 
+                      <button id="apply-filter" class="secondary visible m-left-5">Apply</button>
                     </div>
                     <div class="filter-options">
                       <label for="filter-sprite">Apply to: <input type="radio" id="filter-sprite" checked name="apply-filter-to"/> all layers <input type="radio" id="filter-layer" name="apply-filter-to"> selected layer</label><br/>

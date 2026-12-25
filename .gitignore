@@ -4,7 +4,8 @@ RenderEngine4.code-workspace
 /node_modules
 /docs
 /experiments
-/sprite_editor/agent_work
-/sprite_editor/agent_results
-/sprite_editor/js/lib/js-color/jscolor.js
-/sprite_editor/js/lib/js-color/jscolor-examples.html
+/editors/sprite_editor/agent_work
+/editors/sprite_editor/agent_results
+/editors/sprite_editor/js/lib/js-color/jscolor.js
+/editors/sprite_editor/js/lib/js-color/jscolor-examples.html
+/editors/tilemap_editor

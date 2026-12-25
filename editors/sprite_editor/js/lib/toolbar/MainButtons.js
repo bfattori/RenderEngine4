@@ -15,7 +15,7 @@ class PaintTool extends DefaultToolbarButton {
   constructor() {
     super('PaintBrush', 'Paint with foreground color');
   }
-  
+
   get icon() {
     return super.icon + 'paintbrush.png';
   }
@@ -28,7 +28,7 @@ class PaintTool extends DefaultToolbarButton {
 
   get toolOptions() {
     const toolOpts = super.toolOptions;
-    
+
     // brush size
     const dirEl = document.createElement('div');
     dirEl.classList.add('section-title','sub');
@@ -41,7 +41,7 @@ class PaintTool extends DefaultToolbarButton {
       d.classList.add('paint-size',`size-${n}`);
       if (n === '1')
         d.classList.add('selected');
-      d.src = `/sprite_editor/img/tools/p_${n}.png`;
+      d.src = `./img/tools/p_${n}.png`;
       d.width = 32;
       d.height = 32;
       d.title = `${n} x ${n}`;
@@ -137,10 +137,10 @@ class PaintTool extends DefaultToolbarButton {
       this.spriteEditor.saveSetting('brushSize', this.#brushSize);
     const toolOpts = document.getElementById('toolOptsContainer');
     let sel = toolOpts.querySelectorAll('img.selected');
-    if (sel.length > 0) 
+    if (sel.length > 0)
       sel.forEach(e => e.classList.remove('selected'));
     sel = toolOpts.querySelector(`img.paint-size.size-${size}`);
-    if (sel) 
+    if (sel)
       sel.classList.add('selected');
   }
 
@@ -158,7 +158,7 @@ class PaintTool extends DefaultToolbarButton {
   }
 
   stop() {
-    this.#painting = null;  
+    this.#painting = null;
     this.spriteEditor.grid.action = Grid.ACTIONS.none;
   }
 
@@ -214,11 +214,11 @@ class PaintTool extends DefaultToolbarButton {
 class EraseTool extends DefaultToolbarButton {
   #painting = null;
   #eraseSize = 1;
-  
+
   constructor() {
     super('Eraser', 'Erase with background color');
   }
-  
+
   get icon() {
     return super.icon + 'eraser.png';
   }
@@ -231,7 +231,7 @@ class EraseTool extends DefaultToolbarButton {
 
   get toolOptions() {
     const toolOpts = super.toolOptions;
-    
+
     // brush size
     const dirEl = document.createElement('div');
     dirEl.classList.add('section-title','sub');
@@ -244,7 +244,7 @@ class EraseTool extends DefaultToolbarButton {
       d.classList.add('erase-size',`size-${n}`);
       if (n === '1')
         d.classList.add('selected');
-      d.src = `/sprite_editor/img/tools/p_${n}.png`;
+      d.src = `./img/tools/p_${n}.png`;
       d.width = 32;
       d.height = 32;
       d.title = `${n} x ${n}`;
@@ -289,7 +289,7 @@ class EraseTool extends DefaultToolbarButton {
     this.spriteEditor.grid.brushSize = size;
     const toolOpts = document.getElementById('toolOptsContainer');
     let sel = toolOpts.querySelectorAll('img.selected');
-    if (sel.length > 0) 
+    if (sel.length > 0)
       sel.forEach(e => e.classList.remove('selected'));
     sel = toolOpts.querySelector(`img.erase-size.size-${size}`);
     if (sel)
@@ -308,7 +308,7 @@ class EraseTool extends DefaultToolbarButton {
   }
 
   stop() {
-    this.#painting = null;  
+    this.#painting = null;
   }
 
   erase(x, y) {
@@ -342,11 +342,11 @@ class UndoTool extends DefaultToolbarButton {
     super('Undo', 'Undo');
     this.#captures = [];
   }
-  
+
   get icon() {
     return super.icon + 'undo.png';
   }
-  
+
   get buffer() {
     return this.#undoBuffer;
   }
@@ -368,10 +368,10 @@ class UndoTool extends DefaultToolbarButton {
     super.activate(editor, bar);
 
     // register to handle events from the grid
-    editor.addHandler(this, 'mouseDown', (button, x, y) => { 
-      if (button === 'left') { 
+    editor.addHandler(this, 'mouseDown', (button, x, y) => {
+      if (button === 'left') {
         this.capturing = true;
-        this.#capture(x, y); 
+        this.#capture(x, y);
       }
     });
     editor.addHandler(this, 'mouseMove', (x, y) => { this.#capture(x, y); });
@@ -398,7 +398,7 @@ class UndoTool extends DefaultToolbarButton {
       return;
     }
     this.#undoBuffer.length = 0;
-    this.#captures = []; 
+    this.#captures = [];
   }
 
   async #captureAll() {
@@ -481,11 +481,11 @@ class RedoTool extends DefaultToolbarButton {
     super('Redo', 'Redo');
     this.#captures = [];
   }
-  
+
   get icon() {
     return super.icon + 'redo.png';
   }
-  
+
   get captures() {
     return this.#captures;
   }
@@ -540,7 +540,7 @@ class CellModifierTool extends DefaultToolbarButton {
     this.#scratch = new OffscreenCanvas(2, 2);
     this.#ctx = this.#scratch.getContext('2d', {alpha: true, willReadFrequently: true});
   }
-  
+
   get toolOptions() {
     const toolOpts = super.toolOptions;
 
@@ -559,9 +559,9 @@ class CellModifierTool extends DefaultToolbarButton {
     const cb = document.createElement('input');
     cb.id = `all-layers-${this.options.cellModifier}`;
     cb.type = 'checkbox';
-    cb.addEventListener('click', (e) => { 
-      this.affectLayers = e.target.checked; 
-      this.spriteEditor.saveSetting(this.settingName, e.target.checked); 
+    cb.addEventListener('click', (e) => {
+      this.affectLayers = e.target.checked;
+      this.spriteEditor.saveSetting(this.settingName, e.target.checked);
     });
     toolOpts.appendChild(cb);
 
@@ -601,7 +601,7 @@ class CellModifierTool extends DefaultToolbarButton {
   perform() {
     this.spriteEditor.triggerHandler('captureUndo');
 
-    let cX = this.spriteEditor.grid.cellsX, 
+    let cX = this.spriteEditor.grid.cellsX,
         cY = this.spriteEditor.grid.cellsY,
         left = 0, top = 0;
 
@@ -639,10 +639,10 @@ class CellModifierTool extends DefaultToolbarButton {
       this.spriteEditor.refreshPreview();
       this.spriteEditor.grid.refreshGrid();
     }, 0);
-  }  
+  }
 
   subsetOfCells(left, top, width, height, layer) {
-    const gridCells = this.spriteEditor.grid.getContentArrayFrom(layer.rawImageData);    
+    const gridCells = this.spriteEditor.grid.getContentArrayFrom(layer.rawImageData);
     if (!this.selection) return gridCells;
 
     let contentArray = Array.from({ length: height }, () =>
@@ -693,7 +693,7 @@ class ShiftTool extends CellModifierTool {
   constructor() {
     super('Shift', 'Shift pixels in frame');
   }
-  
+
   get icon() {
     return super.icon + 'shift.png';
   }
@@ -812,7 +812,7 @@ class FlipTool extends CellModifierTool {
   constructor() {
     super('Flip', 'Mirror pixels in the frame');
   }
-  
+
   get icon() {
     return super.icon + 'flip.png';
   }
@@ -874,7 +874,7 @@ class FlipTool extends CellModifierTool {
 
   #pressedKey(key) {
     switch (key) {
-      case 'ArrowLeft': 
+      case 'ArrowLeft':
       case 'ArrowRight': this.setDirection('Horizontal'); this.perform(); break;
       case 'ArrowUp':
       case 'ArrowDown': this.setDirection('Vertical'); this.perform(); break;
@@ -900,7 +900,7 @@ class FlipTool extends CellModifierTool {
         break;
     }
     return cells;
-  }  
+  }
 }
 
 class RotateTool extends DefaultToolbarButton {
@@ -916,7 +916,7 @@ class RotateTool extends DefaultToolbarButton {
   constructor() {
     super('RotatePixels', 'Rotate pixels in the frame');
   }
-  
+
   get icon() {
     return super.icon + 'rotate.png';
   }
@@ -929,7 +929,7 @@ class RotateTool extends DefaultToolbarButton {
 
   get toolOptions() {
     const toolOpts = super.toolOptions;
-    
+
     // fixed rotation directions
     const fixedDirEl = document.createElement('div');
     fixedDirEl.classList.add('section-title','sub');
@@ -985,7 +985,7 @@ class RotateTool extends DefaultToolbarButton {
     toolOpts.appendChild(d);
 
     return toolOpts;
-  }  
+  }
 
   activate(editor, bar) {
     super.activate(editor, bar);
@@ -1003,7 +1003,7 @@ class RotateTool extends DefaultToolbarButton {
     if (!this.#scratch || !(this.#width === w && this.#height === h)) {
       this.#width = w;
       this.#height = h;
-      
+
       this.#scratch = document.createElement('canvas');
       this.#scratch.classList.add('hidden','scratchCanvas');
       this.#scratch.width = this.#width;
@@ -1029,11 +1029,11 @@ class RotateTool extends DefaultToolbarButton {
       this.spriteEditor.grid.rotate90CW();
     else
       this.spriteEditor.grid.rotate90CCW();
-  }  
+  }
 
   #startRotate(x, y) {
     this.#setupCanvas();
-    
+
     this.#rotationCenter = [x, y];
     this.#startAngle = 0;
 
@@ -1063,7 +1063,7 @@ class RotateTool extends DefaultToolbarButton {
     const neg = x - this.#rotationCenter[0] >= 0 ? 1 : -1;
     const amount = ColorUtil.distance(this.#rotationCenter, pos) * (5 * neg);
     this.#draw(amount);
-  }  
+  }
 
   #draw(angle) {
     const g = this.spriteEditor.grid;
@@ -1082,7 +1082,7 @@ class SaveSpriteTool extends DefaultToolbarButton {
   constructor() {
     super('SaveSprite', 'Save the frame to a file');
   }
-  
+
   get icon() {
     return super.icon + 'save.png';
   }
@@ -1111,14 +1111,14 @@ class SaveSpriteTool extends DefaultToolbarButton {
       a.download = fileName;
       a.click();
     }
-  }  
+  }
 }
 
 class LoadSpriteTool extends DefaultToolbarButton {
   constructor() {
     super('LoadSprite', 'Load frame from a file');
   }
-  
+
   get icon() {
     return super.icon + 'open.png';
   }
@@ -1145,14 +1145,14 @@ class LoadSpriteTool extends DefaultToolbarButton {
       const e = new MouseEvent('click', { bubbles: true });
       document.getElementById("load").dispatchEvent(e);
     }
-  }  
+  }
 }
 
 class FillTool extends DefaultToolbarButton {
   constructor() {
     super('Fill', 'Fill with foreground color');
   }
-  
+
   get icon() {
     return super.icon + 'bucket.png';
   }
@@ -1194,11 +1194,11 @@ class SelectTool extends DefaultToolbarButton {
   #selected = false;
   #selection;
   #clipboard = null;
-  
+
   constructor() {
     super('SelectArea', 'Select pixels in the frame');
   }
-  
+
   get icon() {
     return super.icon + 'select.png';
   }
@@ -1226,7 +1226,7 @@ class SelectTool extends DefaultToolbarButton {
     super.activate(editor, bar);
 
     // register to handle events from the grid
-    editor.addHandler(this, 'mouseDown', (button, x, y) => this.start(button, x, y)); 
+    editor.addHandler(this, 'mouseDown', (button, x, y) => this.start(button, x, y));
     editor.addHandler(this, 'mouseUp', (target, x, y) => { if (this.isSelecting && target === this.spriteEditor.grid.mainCanvas) this.finish(x, y); });
     editor.addHandler(this, 'mouseMove', (x, y) => { if (this.isSelecting && !this.#selected) this.updateSelection(x, y); });
     editor.addHandler(this, 'mouseLeave', () => { if (!this.#selected && this.isSelecting) this.stop(); });
@@ -1327,7 +1327,7 @@ class ZoomInTool extends DefaultToolbarButton {
   constructor() {
     super('ZoomIn', 'Increase magnification');
   }
-  
+
   get icon() {
     return super.icon + 'zoom-in.png';
   }
@@ -1350,7 +1350,7 @@ class ZoomOutTool extends DefaultToolbarButton {
   constructor() {
     super('ZoomOut', 'Decrease magnification');
   }
-  
+
   get icon() {
     return super.icon + 'zoom-out.png';
   }
@@ -1373,7 +1373,7 @@ class ClearGridTool extends DefaultToolbarButton {
   constructor() {
     super('ClearGrid', 'Clear the current frame');
   }
-  
+
   get icon() {
     return super.icon + 'clear.png';
   }
@@ -1399,7 +1399,7 @@ class OnionSkinTool extends DefaultToolbarButton {
   constructor() {
     super('OnionSkin', 'Display surrounding frames for comparison');
   }
-  
+
   get icon() {
     return super.icon + 'onion.png';
   }
@@ -1472,12 +1472,12 @@ class OnionSkinTool extends DefaultToolbarButton {
 
   #toggleOnionSkin() {
     this.#skinning = !this.#skinning;
-    if (this.#skinning) 
+    if (this.#skinning)
       this.spriteEditor.grid.onionSkin = this.spriteEditor.organizer.currentFrame;
     else  {
       this.element.remove();
       this.spriteEditor.grid.onionSkin = null;
-    } 
+    }
   }
 
   async #update() {
@@ -1502,7 +1502,7 @@ class OnionSkinTool extends DefaultToolbarButton {
 
     if ((showPrevious && showPrevious.checked) && prevFrame && prevFrame.workspaceImage)
       await this.spriteEditor.grid.setPreviousOnionSkin(prevFrame.workspaceImage);
-    else 
+    else
       await this.spriteEditor.grid.setPreviousOnionSkin(null);
 
     if ((showNext && showNext.checked) && nextFrame && nextFrame.workspaceImage)
@@ -1520,7 +1520,7 @@ class DropperTool extends DefaultToolbarButton {
   constructor() {
     super('ColorDropper', 'Select colors');
   }
-  
+
   get icon() {
     return super.icon + 'color-dropper.png';
   }
@@ -1533,7 +1533,7 @@ class DropperTool extends DefaultToolbarButton {
 
   get toolOptions() {
     const toolOpts = super.toolOptions;
-    
+
     // dropper size
     const dirEl = document.createElement('div');
     dirEl.classList.add('section-title','sub');
@@ -1546,7 +1546,7 @@ class DropperTool extends DefaultToolbarButton {
       d.classList.add('paint-size',`size-${n}`);
       if (n === '1')
         d.classList.add('selected');
-      d.src = `/sprite_editor/img/tools/p_${i + 1}.png`;
+      d.src = `./img/tools/p_${i + 1}.png`;
       d.width = 32;
       d.height = 32;
       d.title = `${n} x ${n}`;
@@ -1594,7 +1594,7 @@ class DropperTool extends DefaultToolbarButton {
   enabled() {
     super.enabled();
     this.spriteEditor.grid.cursorVisible = true;
-    
+
     if (this.spriteEditor.settings.dropperSize)
       this.setDropperSize(this.spriteEditor.settings.dropperSize);
     if (this.spriteEditor.settings.dropperBlendAmount)
@@ -1612,10 +1612,10 @@ class DropperTool extends DefaultToolbarButton {
       this.spriteEditor.saveSetting('dropperSize', this.#dropperSize);
     const toolOpts = document.getElementById('toolOptsContainer');
     let sel = toolOpts.querySelectorAll('img.selected');
-    if (sel.length > 0) 
+    if (sel.length > 0)
       sel.forEach(e => e.classList.remove('selected'));
     sel = toolOpts.querySelector(`img.paint-size.size-${size}`);
-    if (sel) 
+    if (sel)
       sel.classList.add('selected');
   }
 
@@ -1672,11 +1672,11 @@ const mainButtons = () => {
   // Load the buttons into the editor toolbar
   const selectedButton = new PaintTool();
   Plugins.getInstance().addButtons(
-    new LoadSpriteTool(), new SaveSpriteTool(), new ClearGridTool(), 
+    new LoadSpriteTool(), new SaveSpriteTool(), new ClearGridTool(),
         { spacer: 20 },
-        new SelectTool(), new UndoTool(), new RedoTool(), 
+        new SelectTool(), new UndoTool(), new RedoTool(),
         { spacer: 20 },
-        new DropperTool(), selectedButton, new EraseTool(), new FillTool(), 
+        new DropperTool(), selectedButton, new EraseTool(), new FillTool(),
         { spacer: 15 },
         new ShiftTool(), new FlipTool(), new RotateTool(),
         { spacer: 15 },

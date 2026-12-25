@@ -12,7 +12,7 @@ label.transparency {
   padding: 6px 10px;
   min-width: 220px;
   cursor: pointer;
-  font-size: 12px;  
+  font-size: 12px;
   height: 335px;
   overflow-y: auto;
 }
@@ -46,7 +46,7 @@ div.layer-row.selected {
 
 .show-layer {
   display: inline-block;
-  content: url('/sprite_editor/img/icons/layer-visible.png');
+  content: url('../img/icons/layer-visible.png');
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -56,7 +56,7 @@ div.layer-row.selected {
 }
 
 .show-layer.hidden {
-  content: url('/sprite_editor/img/icons/layer-hidden.png');
+  content: url('../img/icons/layer-hidden.png');
 }
 
 canvas.swatch {

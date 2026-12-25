@@ -3,7 +3,7 @@ import Grid from '../app/Grid.js';
 export default class DefaultToolbarButton {
   #name;
   #description;
-  
+
   #loaded = false;
   #enabled = false;
   #editor;
@@ -26,14 +26,14 @@ export default class DefaultToolbarButton {
     this.#button.title = `${this.description}${this.options.hotkey ? '\n(Shortcut: ' + this.options.hotkey + ')' : ''}`;
     const img = document.createElement('img');
     img.src=`${this.icon}`;
-    img.alt=`${this.name}`; 
+    img.alt=`${this.name}`;
     img.width='24';
     img.height='24';
     this.#button.appendChild(img);
     this.#button.addEventListener('click', () => {
       this.spriteEditor.plugins.enableButton(this);
     });
-    
+
     this.#setHotkey();
     bar.appendChild(this.#button);
   }
@@ -63,7 +63,7 @@ export default class DefaultToolbarButton {
    * @return {String}
    */
   get icon() {
-    return '/sprite_editor/img/icons/';
+    return '/editors/sprite_editor/img/icons/';
   }
 
   /**
@@ -189,7 +189,7 @@ export default class DefaultToolbarButton {
             btn = this.spriteEditor.plugins.getOrganizerButton($name);
           prevent = this.spriteEditor.plugins.enableButton(btn);
         }
-        
+
         return prevent;
       });
     }
@@ -204,7 +204,7 @@ export default class DefaultToolbarButton {
     this.#editor = editor;
 
     editor.addHandler(this, 'loadSettings', settings => this.loadSettings(settings));
-    
+
     this.#addToToolbar(bar);
   }
 
