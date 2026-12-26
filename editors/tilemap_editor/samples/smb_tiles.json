@@ -2,6 +2,7 @@
    "tileSheet": true,
    "version": 1,
    "name": "Super Mario Tiles",
+   "mapId": "smb32",
    "bitmap": {
       "image": "/editors/tilemap_editor/samples/tiles/smbtiles.png",
       "width": 320,

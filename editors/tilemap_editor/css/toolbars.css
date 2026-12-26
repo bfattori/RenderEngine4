@@ -2,7 +2,7 @@
 #toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 3px;
   align-items: center;
   padding: 6px 10px;
   background: #181b23;
@@ -50,14 +50,8 @@ button:active { background: #3d4761; }
   gap: 8px;
   padding: 0 16px;
   cursor: pointer;
-  width: 30px;
-  height: 30px;
-}
-
-.icon-btn.anim {
-  width: 36px;
-  height: 36px;
-  padding: 8px 15px;
+  width: 48px;
+  height: 48px;
 }
 
 .icon-btn.small {
@@ -77,8 +71,8 @@ button:active { background: #3d4761; }
 }
 
 .icon-btn img {
-  width: 24px;
-  height: 24px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   margin-left: -11px;
 }

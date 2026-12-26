@@ -1,4 +1,5 @@
 import TileDrawing from './TileDrawing.js';
+import MapSerializers from './Serializers.js';
 
 /**
  * MapEditor
@@ -77,6 +78,7 @@ export default class MapEditor {
    */
   constructor(tileMapEditor, options = {}) {
     this.#editor = tileMapEditor;
+    MapSerializers.editor = this;
 
     const {
       name = 'Untitled Map',
@@ -133,6 +135,10 @@ export default class MapEditor {
 
   get tileMapEditor() {
     return this.#editor;
+  }
+
+  get filesLocation() {
+    return 'samples/';
   }
 
   get viewportWidth() {
@@ -241,18 +247,29 @@ export default class MapEditor {
     return this.#tileSheets;
   }
 
+  set dropTile(tile) {
+    this.#pendingDropTile = tile;
+  }
+
+  get dropTile() {
+    return this.#pendingDropTile;
+  }
+
   /**
    * Register a TileSheet (parsed JSON). Loads its bitmap and indexes its tiles.
    * @param {object} sheetJson a tileSheet:true document
    * @returns {Promise<object>} the registered sheet record
    */
-  async addTileSheet(sheetJson) {
+  async addTileSheet(fileName, sheetJson) {
     if (!sheetJson || sheetJson.tileSheet !== true) {
       throw new Error('Not a tile sheet: missing "tileSheet": true');
     }
+    const sheetName = sheetJson.name || `sheet_${this.#tileSheets.size}`;
     const record = {
       json: sheetJson,
-      name: sheetJson.name || `sheet_${this.#tileSheets.size}`,
+      name: sheetName,
+      file: `${this.tileMapEditor.editorUrl}${this.filesLocation}${fileName}`,
+      mapId: sheetJson.mapId || sheetName,
       image: null,
       tiles: new Map(),
     };
@@ -265,18 +282,21 @@ export default class MapEditor {
     record.image = img;
     const [tw, th] = sheetJson.tileSize;
     for (const [tileName, [sx, sy]] of Object.entries(sheetJson.tiles)) {
+      const tileId = `${record.mapId}.${tileName}`;
       const descriptor = {
+        id: tileId,
         name: tileName,
         sheet: record.name,
+        sheetId: record.mapId,
         sx, sy,
         w: tw, h: th,
         cellW: tw / this.#tileSize[0],
         cellH: th / this.#tileSize[1],
       };
       record.tiles.set(tileName, descriptor);
-      this.#tilesByName.set(tileName, descriptor);
+      this.#tilesByName.set(tileId, descriptor);
     }
-    this.#tileSheets.set(record.name, record);
+    this.#tileSheets.set(record.mapId, record);
     this.#notify();
     return record;
   }
@@ -290,7 +310,7 @@ export default class MapEditor {
   #resolveTileImage(tileName) {
     const descriptor = this.#tilesByName.get(tileName);
     if (!descriptor) return null;
-    const sheet = this.#tileSheets.get(descriptor.sheet);
+    const sheet = this.#tileSheets.get(descriptor.sheetId);
     if (!sheet || !sheet.image) return null;
     return { img: sheet.image, sx: descriptor.sx, sy: descriptor.sy, w: descriptor.w, h: descriptor.h };
   }
@@ -321,7 +341,7 @@ export default class MapEditor {
    * @param {object|string} tile tile descriptor or tile name
    * @returns {boolean} whether the tile was placed
    */
-  addTile(tile, cellX, cellY) {
+  addTile(tile, cellX, cellY, noCommit = false) {
     this.#dirty = true;
     const descriptor = typeof tile === 'string' ? this.resolveTile(tile) : tile;
     if (!descriptor) {
@@ -342,8 +362,10 @@ export default class MapEditor {
         this.#world[y + dy][x + dx] = descriptor;
       }
     }
-    this.#status(`Placed "${descriptor.name}" at (${x}, ${y}).`);
-    this.#notify();
+    if (!noCommit) {
+      this.#status(`Placed "${descriptor.name}" at (${x}, ${y}).`);
+      this.#notify();
+    }
     return true;
   }
 
@@ -366,6 +388,15 @@ export default class MapEditor {
     }
     this.#notify();
     return true;
+  }
+
+  fillWithTile(tile, region) {
+    for (let y = region.y; y < region.y + region.h; y++)
+      for (let x = region.x; x < region.x + region.w; x++)
+        this.addTile(tile, x, y, true);
+
+    this.#status(`Created "${tile.name}" in area (${region.x}, ${region.y}, ${region.x + region.w}, ${region.y + region.h}).`);
+    this.#notify();
   }
 
   getTileAt(cellX, cellY) {
@@ -414,6 +445,7 @@ export default class MapEditor {
       world = [MapEditor.DEFAULT_CELLS_X, MapEditor.DEFAULT_CELLS_Y],
       viewport = [MapEditor.DEFAULT_CELLS_X, MapEditor.DEFAULT_CELLS_Y],
     } = options;
+    this.#dirty = false;
     this.#name = name;
     this.#type = MapEditor.MAP_TYPES.includes(type) ? type : 'platformer';
     this.#tileSize = [tileSize[0], tileSize[1]];
@@ -425,7 +457,6 @@ export default class MapEditor {
     this.#updateWorld();
     this.#status('New map.');
     this.#notify();
-    this.#dirty = false;
   }
 
   // ============================================================ selection
@@ -448,8 +479,10 @@ export default class MapEditor {
   }
 
   /** Replace the selection with a rectangle (used when a drag ends). */
-  selectRegion(region) {
+  selectRegion(ctrlKey, region) {
     this.#selection = [region];
+    if (ctrlKey)
+      this.fillWithTile(this.getTileAt(this.#dragStart.x, this.#dragStart.y), region);
     this.#drawing.setSelectionRegions(this.#selection);
     this.#notify();
   }
@@ -547,18 +580,14 @@ export default class MapEditor {
    * `map.tiles` layout ({tileName: [[x,y], ...]}).
    */
   toJSON() {
-    const layout = {};
-    for (let y = 0; y < this.worldHeight; y++) {
-      for (let x = 0; x < this.worldWidth; x++) {
-        const tile = this.#world[y][x];
-        if (!tile) continue;
-        // Only record anchors (top-left cell of each tile instance).
-        const left = this.getTileAt(x - 1, y);
-        const above = this.getTileAt(x, y - 1);
-        if (left === tile || above === tile) continue;
-        (layout[tile.name] ||= []).push([x, y]);
-      }
-    }
+    // serialize the layout
+    const serializer = MapSerializers.get(this.#type);
+    const layout = serializer.generateLayout(this.worldWidth, this.worldHeight, this.#world);
+    const sheets = {};
+    this.#tileSheets.forEach((v, k) => {
+      sheets[k] = this.tileMapEditor.getRelativeUrl(v.file);
+    });
+
     return {
       tileMap: true,
       version: MapEditor.VERSION,
@@ -571,16 +600,13 @@ export default class MapEditor {
         },
         config: {
           tileSize: this.#tileSize,
-          tileSheets: [...this.#tileSheets.keys()],
+          tileSheets: sheets
         },
         triggers: this.#triggers,
         actions: this.#actions,
         states: this.#states,
         scripts: this.#scripts,
-        map: {
-          tileSize: this.#tileSize,
-          tiles: layout,
-        },
+        map: layout
       },
     };
   }
@@ -688,7 +714,7 @@ export default class MapEditor {
         const y1 = Math.max(this.#dragStart.y, cy);
         if (!this.#dragging && (x1 !== x0 || y1 !== y0)) this.#dragging = true;
         if (this.#dragging) {
-          this.#drawing.setDragRegion({ x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 });
+          this.#drawing.setDragRegion(e.ctrlKey, { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 });
           this.#drawing.draw(this.#world);
         }
       }
@@ -702,7 +728,7 @@ export default class MapEditor {
         const y0 = Math.min(this.#dragStart.y, cy);
         const x1 = Math.max(this.#dragStart.x, cx);
         const y1 = Math.max(this.#dragStart.y, cy);
-        this.selectRegion({ x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 });
+        this.selectRegion(e.ctrlKey, { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 });
       } else if (e.shiftKey) {
         this.selectCell(cx, cy, true);
       }
@@ -740,19 +766,21 @@ export default class MapEditor {
 
     canvas.addEventListener('drop', (e) => {
       e.preventDefault();
+      let payload = null;
       this.#drawing.setHover(null);
       this.#drawing.draw(this.#world);
-      let payload = null;
       try {
         payload = JSON.parse(e.dataTransfer.getData('application/x-tilemap-tile'));
       } catch { /* not a tile drag */ }
-      if (!payload || !payload.tile) {
+      if (!payload)
+        payload = this.dropTile;
+      if (!payload || !payload.id) {
         this.#status('Dropped item is not a tile.', true);
         return;
       }
-      const descriptor = this.resolveTile(payload.tile);
+      const descriptor = this.resolveTile(payload.id);
       if (!descriptor) {
-        this.#status(`Unknown tile "${payload.tile}".`, true);
+        this.#status(`Unknown tile "${payload.id}".`, true);
         return;
       }
       const fit = this.checkTileFit(descriptor);
@@ -763,6 +791,7 @@ export default class MapEditor {
       const [cx, cy] = this.#cellFromEvent(e);
       this.addTile(descriptor, cx, cy);
       this.#drawing.draw(this.#world);
+      this.dropTile = null;
     });
 
     // --- delete key ---

@@ -10,6 +10,7 @@ import mapEditorButtons from './lib/toolbar/MapEditorButtons.js';
 
 export default class TileMapEditor {
   static #instance = null;
+  static #editorUrl;
 
   #editorEl;
   #browserEl;
@@ -25,12 +26,16 @@ export default class TileMapEditor {
 
   #actionHandlers = new Map();
 
-
-  static getInstance(editorEl, browserEl, windowsEl) {
+  static getInstance(editorBaseURL, editorEl, browserEl, windowsEl) {
+    TileMapEditor.#editorUrl = editorBaseURL;
     if (TileMapEditor.#instance === null)
       TileMapEditor.#instance = new TileMapEditor(editorEl, browserEl, windowsEl);
 
     return TileMapEditor.#instance;
+  }
+
+  static get editorUrl() {
+    return TileMapEditor.#editorUrl;
   }
 
   constructor(editorContainer, tileBrowserContainer, windowsContainer) {
@@ -48,6 +53,14 @@ export default class TileMapEditor {
     this.#windowsEl = windowsContainer;
 
     this.#setupEvents()
+  }
+
+  get editorUrl() {
+    return TileMapEditor.#editorUrl;
+  }
+
+  getRelativeUrl(url) {
+    return url.replace(TileMapEditor.editorUrl, './');
   }
 
   get dbReady() {

@@ -13,7 +13,7 @@
   <script type="module">
     // create the Tile Map Editor
     import TileMapEditor from './src/TileMapEditor.js';
-    const tileMapEditor = TileMapEditor.getInstance(document.getElementById('editorContainer'), document.getElementById('main'), document.getElementById('dialogLayer'));
+    const tileMapEditor = TileMapEditor.getInstance(import.meta.url, document.getElementById('editorContainer'), document.getElementById('main'), document.getElementById('dialogLayer'));
   </script>
 </head>
 <body>

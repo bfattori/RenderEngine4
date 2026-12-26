@@ -1,0 +1,18 @@
+{
+   "tileSheet": true,
+   "version": 1,
+   "name": "Super Mario Tiles",
+   "mapId": "smb64",
+   "bitmap": {
+      "image": "/editors/tilemap_editor/samples/tiles/smbtiles.png",
+      "width": 320,
+      "height": 320
+   },
+   "tileSize": [32, 64],
+   "tiles": {
+    "superMario": [0, 64],
+    "green_koopa": [0, 192],
+    "red_koopa": [96, 192],
+    "princess": [128, 64]
+   }
+}

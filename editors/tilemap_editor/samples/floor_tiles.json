@@ -2,6 +2,7 @@
   "tileSheet": true,
   "version": 1,
   "name": "Platformer Floor Tiles",
+  "mapId": "floor1",
   "bitmap": {
     "image": "/editors/tilemap_editor/samples/tiles/floortiles.png",
     "width": 448,

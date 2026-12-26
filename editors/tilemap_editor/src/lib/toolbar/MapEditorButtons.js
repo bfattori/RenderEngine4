@@ -2,6 +2,114 @@ import DefaultToolbarButton from './DefaultToolbarButton.js';
 
 import Plugins from '../app/Plugins.js';
 
+class EditorTool extends DefaultToolbarButton {
+  constructor(name, description) {
+    super(name, description);
+  }
+
+  enabled() {
+    super.enabled();
+    this.open();
+    this.disabled();
+  }
+
+  //--------------------------------
+
+  openEditor(id, title, content = null) {
+    const dialog = this.tileMapEditor.windowManager.open(id, title);
+    if (content === null) {
+      const note = document.createElement('p');
+      note.style.color = '#8b93a5';
+      note.textContent = `${title} dialog (content to be implemented).`;
+      dialog.setContent(note);
+    }
+  }
+}
+
+class TriggersEditor extends EditorTool {
+  constructor() {
+    super('TriggerEditor', 'Triggers editor');
+  }
+
+  get icon() {
+    return super.icon + 'triggers.png';
+  }
+
+  get options() {
+    return {
+      hotkey: 'T',
+      momentary: true
+    };
+  }
+
+  open() {
+    this.openEditor('triggersEd', 'Triggers Editor');
+  }
+}
+
+class StatesEditor extends EditorTool {
+  constructor() {
+    super('StatesEditor', 'States editor');
+  }
+
+  get icon() {
+    return super.icon + 'states.png';
+  }
+
+  get options() {
+    return {
+      hotkey: 'S',
+      momentary: true
+    };
+  }
+
+  open() {
+    this.openEditor('statesEd', 'States Editor');
+  }
+}
+
+class ActorsEditor extends EditorTool {
+  constructor() {
+    super('ActorsEditor', 'Actors editor');
+  }
+
+  get icon() {
+    return super.icon + 'actors.png';
+  }
+
+  get options() {
+    return {
+      hotkey: 'A',
+      momentary: true
+    };
+  }
+
+  open() {
+    this.openEditor('actorsEd', 'Actors Editor');
+  }
+}
+
+class ScriptingEditor extends EditorTool {
+  constructor() {
+    super('ScriptingEditor', 'Scripting editor');
+  }
+
+  get icon() {
+    return super.icon + 'scripting.png';
+  }
+
+  get options() {
+    return {
+      hotkey: 'C',
+      momentary: true
+    };
+  }
+
+  open() {
+    this.openEditor('scriptingEd', 'Scripting Editor');
+  }
+}
+
 class NewMapTool extends DefaultToolbarButton {
   constructor() {
     super('NewMap', 'New map');
@@ -185,7 +293,7 @@ class ZoomOutTool extends DefaultToolbarButton {
 
 class FitToWindowTool extends DefaultToolbarButton {
   constructor() {
-    super('FitZoom', 'Fit to window');
+    super('FitZoom', 'Fit map to window');
   }
 
   get icon() {
@@ -210,14 +318,45 @@ class FitToWindowTool extends DefaultToolbarButton {
   }
 }
 
+class RotateTool extends DefaultToolbarButton {
+  constructor() {
+    super('RotateTool', 'Rotate selection 90°');
+  }
+
+  get icon() {
+    return super.icon + 'rotate.png';
+  }
+
+  get options() {
+    return {
+      momentary: true,
+      hotkey: 'R'
+    };
+  }
+
+  enabled() {
+    super.enabled();
+    this.#rotateTiles();
+    this.disabled();
+  }
+
+  #rotateTiles() {
+
+  }
+}
+
 const mapEditorButtons = () => {
   // Load the buttons into the editor toolbar
   Plugins.getInstance().addButtons(
     new NewMapTool(), new LoadMapTool(), new SaveMapTool(),
-        { spacer: 20 },
+        //{ spacer: 10 },
         //new UndoTool(), new RedoTool(),
+        { spacer: 20 },
+        new TriggersEditor(), new StatesEditor(), new ActorsEditor(), new ScriptingEditor(),
         { spacer: 15 },
-        new ZoomInTool(), new ZoomOutTool(), new FitToWindowTool()
+        new ZoomInTool(), new ZoomOutTool(), new FitToWindowTool(),
+        { spacer: 20 },
+        new RotateTool()
   );
 };
 

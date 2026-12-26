@@ -26,6 +26,7 @@ export default class TileDrawing {
   #selection = [];            // committed selection regions: {x, y, w, h}
   #dragRegion = null;         // in-progress drag rectangle {x, y, w, h}
   #hover = null;              // {cells: [[x,y], ...], valid: bool}
+  #isCreateRun = false;
 
   #tileResolver = null;       // (tileName) => {img, sx, sy, w, h} | null
 
@@ -75,7 +76,8 @@ export default class TileDrawing {
   }
 
   /** In-progress drag rectangle (cells), or null. */
-  setDragRegion(region) {
+  setDragRegion(ctrlKey, region) {
+    this.#isCreateRun = ctrlKey;
     this.#dragRegion = region;
   }
 
@@ -319,7 +321,7 @@ export default class TileDrawing {
    */
   #drawTileAtCell(ctx, tile, cellX, cellY, anchorTopLeft) {
     const [tw, th] = this.#tileSize;
-    const resolved = this.#tileResolver ? this.#tileResolver(tile.name) : null;
+    const resolved = this.#tileResolver ? this.#tileResolver(tile.id) : null;
     const dstX = cellX * tw * this.#zoom;
     const dstY = cellY * th * this.#zoom;
     const dstW = tile.cellW * tw * this.#zoom;

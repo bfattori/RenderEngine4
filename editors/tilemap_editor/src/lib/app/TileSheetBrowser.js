@@ -92,7 +92,7 @@ export default class TileSheetBrowser {
   async #loadTileSheetFile(file) {
     try {
       const text = await file.text();
-      await this.addTileSheet(JSON.parse(text));
+      await this.addTileSheet(file.name, JSON.parse(text));
     } catch (err) {
       this.#renderError(`Failed to load "${file.name}": ${err.message}`);
     }
@@ -101,9 +101,9 @@ export default class TileSheetBrowser {
   /**
    * Load a tile sheet document. Accepts a parsed JSON object.
    */
-  async addTileSheet(sheetJson) {
+  async addTileSheet(fileName, sheetJson) {
     try {
-      const record = await this.#editor.addTileSheet(sheetJson);
+      const record = await this.#editor.addTileSheet(fileName, sheetJson);
       this.#renderSheet(record);
       return record;
     } catch (err) {
@@ -126,11 +126,11 @@ export default class TileSheetBrowser {
 
     const section = document.createElement('section');
     section.className = 'tsb-sheet';
-    section.dataset.sheet = record.name;
+    section.dataset.sheet = record.sheet;
 
     const header = document.createElement('h3');
     header.className = 'tsb-sheet-name';
-    header.textContent = record.name;
+    header.textContent = `${record.name} (${record.json.tileSize[0]}×${record.json.tileSize[1]})`;
     section.appendChild(header);
 
     const grid = document.createElement('div');
@@ -147,7 +147,7 @@ export default class TileSheetBrowser {
     const wrap = document.createElement('div');
     wrap.className = 'tsb-tile';
     wrap.draggable = true;
-    wrap.title = `Drag "${tileName}" into the grid`;
+    wrap.title = `Drag "${descriptor.name}" into the grid`;
 
     // Thumbnail drawn from the sheet bitmap.
     const thumb = document.createElement('canvas');
@@ -168,21 +168,22 @@ export default class TileSheetBrowser {
     wrap.append(thumb, label);
 
     wrap.addEventListener('dragstart', (e) => {
+      this.tileMapEditor.mapEditor.dropTile = descriptor;
       e.dataTransfer.setData('application/x-tilemap-tile',
-        JSON.stringify({ sheet: record.name, tile: tileName }));
+        JSON.stringify({ tileId: descriptor.id }));
       e.dataTransfer.effectAllowed = 'copy';
-      this.#selectTile(tileName, descriptor, record);
+      this.#selectTile(descriptor, record);
     });
 
-    wrap.addEventListener('click', () => this.#selectTile(tileName, descriptor, record));
+    wrap.addEventListener('click', () => this.#selectTile(descriptor, record));
 
     return wrap;
   }
 
-  #selectTile(tileName, descriptor, record) {
+  #selectTile(descriptor, record) {
     this.#info.innerHTML = '';
     const rows = [
-      ['Name', tileName],
+      ['Name', descriptor.id],
       ['Top-left', `[${descriptor.sx}, ${descriptor.sy}]`],
       ['Size', `${descriptor.w} × ${descriptor.h} px`],
       ['Tile sheet', record.name],
@@ -196,7 +197,7 @@ export default class TileSheetBrowser {
       dl.append(dt, dd);
     }
     this.#info.appendChild(dl);
-    if (this.#onTileSelected) this.#onTileSelected(tileName, descriptor);
+    if (this.#onTileSelected) this.#onTileSelected(descriptor.name, descriptor);
   }
 
   hide() {

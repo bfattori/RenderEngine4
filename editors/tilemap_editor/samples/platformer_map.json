@@ -10,7 +10,10 @@
     },
     "config": {
       "tileSize": [32, 32],
-      "tileSheets": ["Platformer Floor Tiles"]
+      "tileSheets": [{
+        "floor1": "./floor_tiles.json",
+        "floor2": "./floor_tiles_gen.json"
+      }]
     },
     "triggers": [
       {
@@ -30,18 +33,48 @@
     "states": [],
     "scripts": [],
     "map": {
-      "tileSize": [32, 32],
-      "tiles": {
-        "steel": [[0,17],[1,17],[2,17],[3,17],[4,17],[5,17],[6,17],[7,17],[8,17],[9,17],[10,17],[11,17],[12,17],[13,17],[14,17],[15,17],[16,17],[17,17],[18,17],[19,17],[20,17],[21,17],[22,17],[23,17],[24,17]],
-        "glassMid": [[1,8],[2,8],[3,8],[4,8]],
-        "glassLeft": [[0,8]],
-        "glassRight": [[5,8]],
-        "redMid": [[22,8]],
-        "redLeft": [[21,8]],
-        "redRight": [[23,8]],
-        "wires": [[0,3],[1,3],[7,16],[21,16]],
-        "rivets": [[6,3],[20,3],[24,3],[2,16],[14,16],[15,16]],
-        "vent": [[17,7],[21,7]]
+      "runs": [
+        {
+          "tile": "floor1.steel",
+          "horiz": [
+            [0, 24, 3],
+            [17, 21, 6],
+            [0, 11, 16],
+            [14, 24, 16]
+          ]
+        },
+        {
+          "tile": "floor2.glassMid",
+          "caps": {
+            "start": "floor2.glassLeft",
+            "end": "floor2.glassRight"
+          },
+          "horiz": [
+            [1, 5, 8]
+          ],
+          "vert": [
+            [1, 4, 7],
+            [5, 4, 7]
+          ],
+          "vRotate": true
+        },
+        {
+            "tile": "floor2.redMid",
+            "caps": {
+              "start": "floor2.redLeft",
+              "end": "floor2.redRight"
+            },
+            "vert": [
+              [22, 4, 7]
+            ],
+            "vRotate": true
+        }
+      ],
+      "static": {
+        "floor1.wires": [[0, 3], [1, 3], [7, 16], [21, 16]],
+        "floor1.rivets": [[6, 3], [20, 3], [21, 3], [24, 3], [2, 16], [14, 16], [15, 16]],
+        "floor2.vent": [[17, 7], [21, 7]],
+        "floor2.redMid": [[19, 7]]
       }
     }
   }
