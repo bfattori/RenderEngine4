@@ -34,6 +34,32 @@ html, body {
   overflow: hidden;
 }
 
+.panel {
+  display: block;
+  position: relative;
+  min-width: 280px;
+  padding: 16px;
+  background: #232329;
+  border: 1px solid #3c3c46;
+  border-radius: 6px;
+}
+
+.panel.flex {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+div.window-content-container .panel {
+  margin-bottom: 8px;
+}
+
+.panel label {
+  display: block;
+  margin-bottom: 8px;
+  margin-left: 18px;
+}
+
 button {
   background: #34343e;
   color: #e8e8ec;
@@ -66,7 +92,8 @@ button.warning:hover { background: #a30000;}
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: #77778a;
-  margin: 6px 0 -6px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #77778a;
 }
 
 .section-title.sub {
@@ -74,6 +101,11 @@ button.warning:hover { background: #a30000;}
   margin-left: 10px;
   margin-bottom: 4px;
   margin-top: 6px;
+}
+
+#world-editor {
+  width: 320px;
+  height: 280px;
 }
 
 /* ------------ Checkerboard Backgrounds --------------- */
@@ -112,3 +144,6 @@ button.warning:hover { background: #a30000;}
 .m-right-10 { margin-right: 10px; }
 .m-right-15 { margin-right: 15px; }
 .m-right-20 { margin-right: 20px; }
+
+.r-align { text-align: right; }
+.l-align { text-align: left; }

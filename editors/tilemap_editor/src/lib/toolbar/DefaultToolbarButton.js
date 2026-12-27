@@ -29,8 +29,8 @@ export default class DefaultToolbarButton {
     img.width='24';
     img.height='24';
     this.#button.appendChild(img);
-    this.#button.addEventListener('click', () => {
-      this.tileMapEditor.pluginManager.enableButton(this);
+    this.#button.addEventListener('click', async () => {
+      await this.tileMapEditor.pluginManager.enableButton(this);
     });
 
     this.#setHotkey('hotkey');
@@ -209,7 +209,7 @@ export default class DefaultToolbarButton {
    * the method to prevent default browser event handlers.
    * @returns {boolean} `true` if a default event handler tied to the hotkey should be prevented
    */
-  enabled() {
+  async enabled() {
     //this.tileMapEditor.grid.cursorVisible = false;
     this.#button.classList.add('enabled');
     this.#enabled = true;

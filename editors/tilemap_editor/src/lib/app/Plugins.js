@@ -104,7 +104,7 @@ export default class Plugins {
    * @param {DefaultToolbarButton} button - The toolbar button
    * @returns {boolean} `true` to prevent a default event handler from firing
    */
-  enableButton(button) {
+  async enableButton(button) {
     if (!button.options.momentary) {
       // if the plugin should stay on, replace the previous plugin
       this.#enabledButton?.disabled();
@@ -119,7 +119,7 @@ export default class Plugins {
       toc.appendChild(toolOpts);
     }
 
-    return !!button.enabled();
+    return await !!button.enabled();
   }
 
   secondaryHotkey(button) {

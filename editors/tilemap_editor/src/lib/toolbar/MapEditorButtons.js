@@ -3,26 +3,72 @@ import DefaultToolbarButton from './DefaultToolbarButton.js';
 import Plugins from '../app/Plugins.js';
 
 class EditorTool extends DefaultToolbarButton {
+  #editors = new Map();
+
   constructor(name, description) {
     super(name, description);
   }
 
-  enabled() {
+  async enabled() {
     super.enabled();
-    this.open();
+    await this.open();
     this.disabled();
   }
 
+  async open() {}
+
   //--------------------------------
 
-  openEditor(id, title, content = null) {
-    const dialog = this.tileMapEditor.windowManager.open(id, title);
+  async openEditor(id, title, content = null, width, height, maxWidth, maxHeight) {
+    const dialog = this.tileMapEditor.windowManager.open(id, title, width, height, maxWidth, maxHeight);
     if (content === null) {
       const note = document.createElement('p');
       note.style.color = '#8b93a5';
       note.textContent = `${title} dialog (content to be implemented).`;
       dialog.setContent(note);
+    } else {
+      let editorState = this.#editors.get(id);
+      if (!editorState) {
+        const clazz = await import(new URL(content, this.tileMapEditor.libUrl));
+        const editor = new clazz.default(dialog);
+        const {default: urlContent} = await import(new URL(editor.contentLocation, this.tileMapEditor.libUrl), { with: { type: 'text' } });
+        this.#editors.set(id, {
+          editorClass: editor,
+          windowContent: urlContent
+        });
+        editorState = this.#editors.get(id);
+      } else {
+        editorState.editorClass.window = dialog;
+      }
+
+      // render out the state
+      const d = document.createElement('div');
+      d.classList.add('window-content-container');
+      d.innerHTML = editorState.windowContent;
+      dialog.setContent(d);
+      editorState.editorClass.initializeWindow();
     }
+  }
+}
+
+class WorldEditor extends EditorTool {
+  constructor() {
+    super('WorldEditor', 'World editor');
+  }
+
+  get icon() {
+    return super.icon + 'world.png';
+  }
+
+  get options() {
+    return {
+      hotkey: 'W',
+      momentary: true
+    };
+  }
+
+  async open() {
+    await this.openEditor('worldEd', 'World Editor', './editors/world/WorldEditor.js', 340, 425, 340, 425);
   }
 }
 
@@ -42,8 +88,8 @@ class TriggersEditor extends EditorTool {
     };
   }
 
-  open() {
-    this.openEditor('triggersEd', 'Triggers Editor');
+  async open() {
+    await this.openEditor('triggersEd', 'Triggers Editor');
   }
 }
 
@@ -63,8 +109,8 @@ class StatesEditor extends EditorTool {
     };
   }
 
-  open() {
-    this.openEditor('statesEd', 'States Editor');
+  async open() {
+    await this.openEditor('statesEd', 'States Editor');
   }
 }
 
@@ -84,8 +130,8 @@ class ActorsEditor extends EditorTool {
     };
   }
 
-  open() {
-    this.openEditor('actorsEd', 'Actors Editor');
+  async open() {
+    await this.openEditor('actorsEd', 'Actors Editor');
   }
 }
 
@@ -105,8 +151,8 @@ class ScriptingEditor extends EditorTool {
     };
   }
 
-  open() {
-    this.openEditor('scriptingEd', 'Scripting Editor');
+  async open() {
+    await this.openEditor('scriptingEd', 'Scripting Editor');
   }
 }
 
@@ -349,14 +395,14 @@ const mapEditorButtons = () => {
   // Load the buttons into the editor toolbar
   Plugins.getInstance().addButtons(
     new NewMapTool(), new LoadMapTool(), new SaveMapTool(),
-        //{ spacer: 10 },
-        //new UndoTool(), new RedoTool(),
-        { spacer: 20 },
-        new TriggersEditor(), new StatesEditor(), new ActorsEditor(), new ScriptingEditor(),
-        { spacer: 15 },
-        new ZoomInTool(), new ZoomOutTool(), new FitToWindowTool(),
-        { spacer: 20 },
-        new RotateTool()
+    //{ spacer: 10 },
+    //new UndoTool(), new RedoTool(),
+    { spacer: 20 },
+    new WorldEditor(), new TriggersEditor(), new StatesEditor(), new ActorsEditor(), new ScriptingEditor(),
+    { spacer: 15 },
+    new ZoomInTool(), new ZoomOutTool(), new FitToWindowTool(),
+    { spacer: 20 },
+    new RotateTool()
   );
 };
 

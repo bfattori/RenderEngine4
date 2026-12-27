@@ -1,0 +1,24 @@
+<div id="world-editor">
+  <div class="panel">
+    <div class="section-title">World</div>
+    <label for="wo-name">Map Name: <input id="wo-name" type="text" placeholder="Untitled Map"></label>
+    <label for="wo-defaultTileSize">Basis Tile Size: <input id="wo-defaultTileSize" type="text" value="32"></label>
+    <label for="wo-type">Type: <select id="wo-type">
+        <option value="overhead">Overhead (top-down)</option>
+        <option value="platformer" selected>Platformer (side-scroller)</option>
+        <option value="isometric">Isometric (2.5D)</option>
+      </select>
+    </label>
+    <label for="wo-worldWidth">Width: <input id="wo-worldWidth" type="number" min="1" value="125" max="10000"></label>
+    <label for="wo-worldHeight">Height: <input id="wo-worldHeight" type="number" min="1" value="18" max="10000"></label>
+  </div>
+  <div class="panel">
+    <div class="section-title">Viewport</div>
+    <label for="wo-viewportWidth">Width: <input id="wo-viewportWidth" type="number" min="1" value="25" max="5000"></label>
+    <label for="wo-viewportHeight">Height: <input id="wo-viewportHeight" type="number" min="1" value="18" max="5000"></label>
+  </div>
+  <div class="r-align">
+    <button id="wo-cancel" class="secondary">Cancel</button>
+    <button id="wo-save" class="primary">Save</button>
+  </div>
+</div>

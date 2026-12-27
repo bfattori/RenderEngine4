@@ -135,9 +135,13 @@ export default class EditorConfig {
     return new Promise((res, rej) => {
       const workspace = this.#getTransaction('readonly').get(EditorConfig.TYPE_CONFIG);
       workspace.onsuccess = () => {
-        let workspaceConfig = structuredClone(workspace.result);
-        delete workspaceConfig[EditorConfig.PRIMARY_KEY];
-        res(workspaceConfig);
+        if (workspace.result) {
+          let workspaceConfig = structuredClone(workspace.result);
+          delete workspaceConfig[EditorConfig.PRIMARY_KEY];
+          res(workspaceConfig);
+        } else {
+          rej();
+        }
       }
       workspace.onerror = (e) => rej(e);
     });
@@ -149,8 +153,8 @@ export default class EditorConfig {
       ... this.#collectWorkspace()
     };
 
-    // if (this.#settings.autoSave)
-    //   setTimeout(async () => await this.saveWorkspace(), (this.#settings.autosaveInterval * 1000));
+    if (this.#settings.autoSave)
+       setTimeout(async () => await this.saveWorkspace(), (this.#settings.autosaveInterval * 1000));
 
     return new Promise((res, rej) => {
       const transaction = this.#getTransaction('readwrite');
@@ -182,11 +186,9 @@ export default class EditorConfig {
 
   #collectWorkspace() {
     const mapEditor = this.tileMapEditor.mapEditor;
-    const tileBrowser = this.tileMapEditor.tileBrowser;
 
     return {
-      map: mapEditor.saveWorkspace(),
-      tiles: tileBrowser.saveWorkspace()
+      mapEditor: mapEditor.saveWorkspace()
     };
   }
 

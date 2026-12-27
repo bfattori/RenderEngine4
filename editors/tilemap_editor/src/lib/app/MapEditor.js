@@ -58,6 +58,7 @@ export default class MapEditor {
 
   #triggers = [];
   #actions = [];
+  #actors = [];
   #states = [];
   #scripts = [];
 
@@ -253,6 +254,31 @@ export default class MapEditor {
 
   get dropTile() {
     return this.#pendingDropTile;
+  }
+
+  saveWorkspace() {
+    return {
+      name: this.#name,
+      type: this.#type,
+      viewport: this.#viewport,
+      tileSize: this.#tileSize,
+      tileSheets: this.#simplify(),
+      map: {
+        tiles: this.#world,
+        triggers: this.#triggers,
+        actors: this.#actors,
+        states: this.#states,
+        scripts: this.#scripts
+      }
+    };
+  }
+
+  #simplify() {
+    const simplified = {}, rel = this.tileMapEditor.editorUrl + 'samples/';
+    for (let name of this.#tileSheets.keys()) {
+      simplified[name] = this.#tileSheets.get(name).file.replace(rel, '');
+    }
+    return simplified;
   }
 
   /**

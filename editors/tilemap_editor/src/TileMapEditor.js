@@ -26,12 +26,18 @@ export default class TileMapEditor {
 
   #actionHandlers = new Map();
 
-  static getInstance(editorBaseURL, editorEl, browserEl, windowsEl) {
-    TileMapEditor.#editorUrl = editorBaseURL;
+  static getInstance() {
+    return self.mapEditor;
+  }
+
+  static start(editorEl, browserEl, windowsEl, editorBaseURL = null) {
+    if (editorBaseURL !== null)
+      TileMapEditor.#editorUrl = editorBaseURL;
+
     if (TileMapEditor.#instance === null)
       TileMapEditor.#instance = new TileMapEditor(editorEl, browserEl, windowsEl);
 
-    return TileMapEditor.#instance;
+    self.mapEditor = TileMapEditor.#instance;
   }
 
   static get editorUrl() {
@@ -59,8 +65,25 @@ export default class TileMapEditor {
     return TileMapEditor.#editorUrl;
   }
 
-  getRelativeUrl(url) {
-    return url.replace(TileMapEditor.editorUrl, './');
+  getRelativeUrl(url, rel = TileMapEditor.editorUrl) {
+    if (url.startsWith('./')) return url;
+    return url.replace(rel, './');
+  }
+
+  getLibUrl(url) {
+    return `${TileMapEditor.editorUrl}src/lib/${url}`;
+  }
+
+  get libUrl() {
+    return `${TileMapEditor.editorUrl}src/lib/`;
+  }
+
+  getSrcUrl(url) {
+    return `${TileMapEditor.editorUrl}src/${url}`;
+  }
+
+  getAbsoluteUrl(url) {
+    return `${TileMapEditor.editorUrl}${url}`;
   }
 
   get dbReady() {
@@ -72,7 +95,7 @@ export default class TileMapEditor {
   }
 
   get settings() {
-    return this.#editorConfig.settings;
+    return this.#editorConfig.getSettings();
   }
 
   get mapEditorElement() {
@@ -132,12 +155,14 @@ export default class TileMapEditor {
 
   async #initialize() {
     const settings = await this.#editorConfig.loadSettings();
+    const edSettings = settings.worldEditor;
+    const dtz = parseInt(edSettings?.defaultTileSize || 32);
     this.#mapEditor = new MapEditor(this, {
-      name: 'Untitled Map',
-      type: 'platformer',
-      tileSize: [32, 32],
-      world: [50, 18],
-      viewport: [25, 18],
+      name: edSettings?.name || 'Untitled Map',
+      type: edSettings?.type || 'platformer',
+      tileSize: [dtz, dtz],
+      world: [parseInt(edSettings?.worldWidth) || 50, parseInt(edSettings?.worldHeight) || 18],
+      viewport: [parseInt(edSettings?.viewportWidth) || 25, parseInt(edSettings?.viewportHeight) || 18],
       container: editorContainer
     });
 
@@ -154,6 +179,19 @@ export default class TileMapEditor {
 
     // wire up the user interface
     this.#bindUI();
+
+    if (settings.loadWorkspaceOnStartup) {
+      await this.restoreWorkspace();
+    } else {
+      // init workspace restore on first run for next time around
+      this.saveSetting('loadWorkspaceOnStartup', true);
+    }
+
+    // start the autosave timer
+    if (settings.autoSave)
+      setTimeout(async () => await this.saveWorkspace(), (settings.autoSaveInterval * 1000));
+
+    this.#editorConfig.initialized = true;
   }
 
   async saveWorkspace() {
@@ -161,7 +199,7 @@ export default class TileMapEditor {
   }
 
  /**
-   * Called after the SpriteEditor has been constructed, to load the workspace
+   * Called after the TileMapEditor has been constructed, to load the workspace
    * from IndexedDB. If no workspace is found, it will start empty.
    * @param {Object} workspace - The workspace to restore from (defaults to the internal storage)
    */
@@ -170,10 +208,16 @@ export default class TileMapEditor {
       if (!workspace)
         workspace = await this.#editorConfig.loadWorkspace();
 
-      if (workspace) {
-        this.#mapEditor.fromWorkspace(workspace.map);
-        this.#tileBrowser.fromWorkspace(workspace.tiles);
+      if (workspace.mapEditor && workspace.mapEditor.tileSheets) {
+        const keys = Object.keys(workspace.mapEditor.tileSheets);
+        const rel = TileMapEditor.editorUrl + 'samples/';
+        keys.forEach(async (key) => {
+          const sheetUrl = workspace.mapEditor.tileSheets[key];
+          const {default: tileSheet} = await import(new URL(sheetUrl, rel), {with: {type: 'text'}});
+          await this.#tileBrowser.addTileSheet(sheetUrl, JSON.parse(tileSheet));
+        })
       }
+
       return workspace;
     } catch (ex) {
       console.info('No workspace saved', ex);
@@ -188,14 +232,9 @@ export default class TileMapEditor {
   }
 
   #bindUI() {
-    // document.getElementById('btnZoom100').addEventListener('click', () => { editor.zoom = 1; });
-
-    // document.getElementById('btnLoadPlatformer').addEventListener('click', () => {
-    //   loadPlatformerSample().catch(console.error);
-    // });
-    // document.getElementById('btnLoadIso').addEventListener('click', () => {
-    //   loadIsoSample().catch(console.error);
-    // });
+    this.#editorEl.addEventListener('mousedown', () => {
+      this.isEditingText = false;
+    });
 
     //=======================
     // Keyboard handlers

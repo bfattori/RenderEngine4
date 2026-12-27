@@ -26,7 +26,7 @@ class EditorWindow {
   #closed = false;
   #dock = null; // 'left' | 'right' | 'top' | 'bottom' | null
 
-  constructor(manager, id, title) {
+  constructor(manager, id, title, width = 320, height = 220, maxWidth = 1024, maxHeight = 768) {
     this.#manager = manager;
     this.#id = id;
 
@@ -35,8 +35,10 @@ class EditorWindow {
     this.#el.dataset.dialog = id;
     this.#el.style.left = `${40 + manager.dialogs.size * 24}px`;
     this.#el.style.top = `${40 + manager.dialogs.size * 24}px`;
-    this.#el.style.width = '320px';
-    this.#el.style.height = '220px';
+    this.#el.style.width = `${width}px`;
+    this.#el.style.height = `${height}px`;
+    this.#el.style.maxWidth = `${maxWidth}px`;
+    this.#el.style.maxHeight = `${maxHeight}px`;
 
     this.#titleBar = document.createElement('header');
     this.#titleBar.className = 'tm-dialog-titlebar';
@@ -243,14 +245,14 @@ export default class WindowManager {
   get dialogs() { return this.#dialogs; }
 
   /** Open (or focus) a dialog. Returns the Dialog. */
-  open(id, title) {
+  open(id, title, width, height, maxWidth, maxHeight) {
     let dialog = this.#dialogs.get(id);
     if (dialog && !dialog.closed) {
       if (dialog.minimized) dialog.restore();
       this.bringToFront(dialog);
       return dialog;
     }
-    dialog = new EditorWindow(this, id, title || id);
+    dialog = new EditorWindow(this, id, title || id, width, height, maxWidth, maxHeight);
     this.#dialogs.set(id, dialog);
     this.#layer.appendChild(dialog.element);
     this.bringToFront(dialog);
@@ -270,6 +272,7 @@ export default class WindowManager {
   bringToFront(dialog) {
     this.#z += 1;
     dialog.element.style.zIndex = String(this.#z);
+    self.mapEditor.isEditingText = true;
   }
 
   /** Line minimized dialogs up along the bottom of the workspace. */
