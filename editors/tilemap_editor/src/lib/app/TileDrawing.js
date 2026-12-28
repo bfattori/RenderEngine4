@@ -15,6 +15,8 @@
 export default class TileDrawing {
   static MAP_TYPES = ['platformer', 'overhead', 'isometric'];
 
+  #bgCanvas;
+  #bgCtx;
   #canvas;
   #ctx;
 
@@ -27,7 +29,9 @@ export default class TileDrawing {
   #dragRegion = null;         // in-progress drag rectangle {x, y, w, h}
   #hover = null;              // {cells: [[x,y], ...], valid: bool}
   #isCreateRun = false;
+  #editor = null;
 
+  #bgTile = null;
   #tileResolver = null;       // (tileName) => {img, sx, sy, w, h} | null
 
   #backgroundColor = '#14161d';
@@ -39,9 +43,13 @@ export default class TileDrawing {
   #hoverValidColor = 'rgba(64, 220, 96, 0.35)';
   #hoverInvalidColor = 'rgba(235, 64, 64, 0.40)';
 
-  constructor(canvas) {
+  constructor(mapEditor, canvas) {
+    this.#editor = mapEditor;
     this.#canvas = canvas;
+    this.#bgCanvas = new OffscreenCanvas(canvas.width, canvas.height);
+
     this.#ctx = canvas.getContext('2d');
+    this.#bgCtx = this.#bgCanvas.getContext('2d', { willReadFrequently: true });
   }
 
   // ---------------------------------------------------------------- config
@@ -66,6 +74,14 @@ export default class TileDrawing {
 
   get type() {
     return this.#type;
+  }
+
+  setBackgroundTile(world, tile) {
+    if (this.#type !== 'isometric') {
+      this.#bgTile = tile;
+      this.#updateOrthoBackground(world, this.#bgTile);
+      this.draw(world);
+    }
   }
 
   // ------------------------------------------------------- transient state
@@ -148,18 +164,21 @@ export default class TileDrawing {
     if (this.#canvas.width !== Math.ceil(cw) || this.#canvas.height !== Math.ceil(ch)) {
       this.#canvas.width = Math.ceil(cw);
       this.#canvas.height = Math.ceil(ch);
+      this.#bgCanvas.width = Math.ceil(cw);
+      this.#bgCanvas.height = Math.ceil(ch);
     }
+
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.#canvas.width, this.#canvas.height);
-    ctx.fillStyle = this.#backgroundColor;
-    ctx.fillRect(0, 0, this.#canvas.width, this.#canvas.height);
     ctx.imageSmoothingEnabled = false;
+    this.#bgCtx.imageSmoothingEnabled = false;
 
     if (this.#type === 'isometric') {
       this.#drawIsoGrid(ctx);
       this.#drawIsoTiles(ctx, world);
       this.#drawIsoSelection(ctx);
     } else {
+      this.#drawOrthoBg(ctx, this.#bgCtx);
       this.#drawOrthoGrid(ctx);
       this.#drawOrthoTiles(ctx, world);
       this.#drawOrthoSelection(ctx);
@@ -167,6 +186,10 @@ export default class TileDrawing {
   }
 
   // ----- orthogonal (platformer / overhead) -----
+
+  #drawOrthoBg(ctx, bgCtx) {
+    ctx.putImageData(bgCtx.getImageData(0,0,ctx.canvas.width,ctx.canvas.height), 0, 0);
+  }
 
   #drawOrthoGrid(ctx) {
     const [tw, th] = this.#tileSize;
@@ -188,6 +211,19 @@ export default class TileDrawing {
       ctx.lineTo(cols * tw * this.#zoom, py);
       ctx.stroke();
     }
+  }
+
+  async #updateOrthoBackground(world, bgTile) {
+    if (bgTile) {
+      const rows = world.length;
+      for (let y = 0; y < rows; y++) {
+        const row = world[y];
+        for (let x = 0; x < row.length; x++)
+          this.#drawTileAtCell(this.#bgCtx, bgTile, x, y, /* anchorTopLeft */ true);
+      }
+    } else
+      this.#bgCtx.clearRect(0,0,this.#bgCtx.canvas.width,this.#bgCtx.canvas.height);
+
   }
 
   #drawOrthoTiles(ctx, world) {

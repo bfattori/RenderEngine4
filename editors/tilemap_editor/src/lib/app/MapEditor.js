@@ -62,6 +62,8 @@ export default class MapEditor {
   #states = [];
   #scripts = [];
 
+  #backgroundTile = null;
+
   #onChange = null;      // () => void, fired after any mutation
   #onStatus = null;      // (message, isError) => void
 
@@ -120,9 +122,12 @@ export default class MapEditor {
     this.#grid.appendChild(this.#statusBar);
     container.appendChild(this.#grid);
 
-    this.#drawing = new TileDrawing(this.#canvas);
+    this.#drawing = new TileDrawing(this, this.#canvas);
     this.#drawing.setTileResolver((tileName) => this.#resolveTileImage(tileName));
     this.#syncDrawingConfig();
+
+    // give the main editor access to the tiles in the map editor
+    this.#editor.setTileResolver((tileName) => this.#resolveTileImage(tileName));
 
     this.#bindEvents();
     this.#updateWorld();
@@ -140,6 +145,15 @@ export default class MapEditor {
 
   get filesLocation() {
     return 'samples/';
+  }
+
+  set backgroundTile(tileId) {
+    this.#backgroundTile = this.resolveTile(tileId);
+    this.#drawing.setBackgroundTile(this.#world, this.#backgroundTile);
+  }
+
+  get backgroundTile() {
+    return this.#backgroundTile;
   }
 
   get viewportWidth() {
@@ -800,13 +814,13 @@ export default class MapEditor {
       } catch { /* not a tile drag */ }
       if (!payload)
         payload = this.dropTile;
-      if (!payload || !payload.id) {
+      if (!payload || !payload.tileId) {
         this.#status('Dropped item is not a tile.', true);
         return;
       }
-      const descriptor = this.resolveTile(payload.id);
+      const descriptor = this.resolveTile(payload.tileId);
       if (!descriptor) {
-        this.#status(`Unknown tile "${payload.id}".`, true);
+        this.#status(`Unknown tile "${payload.tileId}".`, true);
         return;
       }
       const fit = this.checkTileFit(descriptor);

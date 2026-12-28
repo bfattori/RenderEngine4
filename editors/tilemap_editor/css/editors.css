@@ -1,0 +1,60 @@
+#world-editor {
+  width: 320px;
+  height: 280px;
+}
+
+#world-editor div.width-height,
+#world-editor div.bg-tile {
+  width: 45%;
+  display: inline-block;
+}
+
+div.tile-and-name {
+  position: relative;
+  width: 92px;
+}
+
+div.tile-and-name div.clear {
+  background: #f00;
+  color: white;
+  font-size: 10pt;
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  border: 1px solid white;
+  position: absolute;
+  top: -2px;
+  right: -5px;
+  z-index: 10000;
+  text-align: center;
+  font-weight: bold;
+  line-height: 9pt;
+  cursor: pointer;
+}
+
+div.world-options {
+  display: flex;
+  gap: 10px;
+}
+
+#wo-backgroundTile {
+  border: 1px solid #77778a;
+  width: 62px;
+  height: 62px;
+  padding: 1px;
+  border-radius: 4px;
+  left: 30px;
+  position: relative;
+}
+
+#wo-backgroundTile.hover {
+  border: 2px solid yellow;
+}
+
+#wo-bgTileName {
+  position: relative;
+  font-size: 9pt;
+  text-align: center;
+  display: block;
+  height: 16px;
+}

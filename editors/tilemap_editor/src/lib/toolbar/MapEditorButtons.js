@@ -1,6 +1,7 @@
 import DefaultToolbarButton from './DefaultToolbarButton.js';
 
 import Plugins from '../app/Plugins.js';
+import Util from '../app/Util.js';
 
 class EditorTool extends DefaultToolbarButton {
   #editors = new Map();
@@ -19,35 +20,21 @@ class EditorTool extends DefaultToolbarButton {
 
   //--------------------------------
 
-  async openEditor(id, title, content = null, width, height, maxWidth, maxHeight) {
-    const dialog = this.tileMapEditor.windowManager.open(id, title, width, height, maxWidth, maxHeight);
-    if (content === null) {
-      const note = document.createElement('p');
-      note.style.color = '#8b93a5';
-      note.textContent = `${title} dialog (content to be implemented).`;
-      dialog.setContent(note);
-    } else {
-      let editorState = this.#editors.get(id);
-      if (!editorState) {
-        const clazz = await import(new URL(content, this.tileMapEditor.libUrl));
-        const editor = new clazz.default(dialog);
-        const {default: urlContent} = await import(new URL(editor.contentLocation, this.tileMapEditor.libUrl), { with: { type: 'text' } });
-        this.#editors.set(id, {
-          editorClass: editor,
-          windowContent: urlContent
-        });
-        editorState = this.#editors.get(id);
-      } else {
-        editorState.editorClass.window = dialog;
-      }
-
-      // render out the state
-      const d = document.createElement('div');
-      d.classList.add('window-content-container');
-      d.innerHTML = editorState.windowContent;
-      dialog.setContent(d);
-      editorState.editorClass.initializeWindow();
+  async openEditor(id, title, classFile, width, height, max, min) {
+    let editorState = this.#editors.get(id);
+    if (!editorState) {
+      const clazz = await import(new URL(classFile, this.tileMapEditor.libUrl));
+      const editor = new clazz.default();
+      const {default: urlContent} = await import(new URL(editor.contentLocation, this.tileMapEditor.libUrl), { with: { type: 'text' } });
+      this.#editors.set(id, {
+        editorClass: editor,
+        windowContent: urlContent
+      });
+      editorState = this.#editors.get(id);
     }
+
+    editorState.editorClass.window = Util.openWindow(id, title, editorState.windowContent, width, height, max, min);
+    editorState.editorClass.initializeWindow();
   }
 }
 
@@ -68,7 +55,7 @@ class WorldEditor extends EditorTool {
   }
 
   async open() {
-    await this.openEditor('worldEd', 'World Editor', './editors/world/WorldEditor.js', 340, 425, 340, 425);
+    await this.openEditor('worldEd', 'World Editor', './editors/world/WorldEditor.js', 340, 465, [340, 465]);
   }
 }
 
@@ -257,6 +244,7 @@ class LoadMapTool extends DefaultToolbarButton {
   get options() {
     return {
       hotkey: 'Ctrl+O',
+      secondaryHotkey: 'Ctrl+L',
       momentary: true
     };
   }
@@ -265,6 +253,12 @@ class LoadMapTool extends DefaultToolbarButton {
     super.enabled();
     this.#loadMap();
     this.disabled();
+    return true;
+  }
+
+  secondaryHotkey() {
+    this.#openFrom();
+    return true;
   }
 
   //--------------------------------
@@ -280,6 +274,10 @@ class LoadMapTool extends DefaultToolbarButton {
       // const e = new MouseEvent('click', { bubbles: true });
       // document.getElementById("load").dispatchEvent(e);
     }
+  }
+
+  #openFrom() {
+    const dialog = this.tileMapEditor.windowManager.open('openWin', 'Open from...');
   }
 }
 

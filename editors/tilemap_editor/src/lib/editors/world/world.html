@@ -9,8 +9,20 @@
         <option value="isometric">Isometric (2.5D)</option>
       </select>
     </label>
-    <label for="wo-worldWidth">Width: <input id="wo-worldWidth" type="number" min="1" value="125" max="10000"></label>
-    <label for="wo-worldHeight">Height: <input id="wo-worldHeight" type="number" min="1" value="18" max="10000"></label>
+    <div class="world-options align-top">
+      <div class="width-height">
+        <label for="wo-worldWidth">Width: <input id="wo-worldWidth" type="number" min="1" value="125" max="10000"></label>
+        <label for="wo-worldHeight">Height: <input id="wo-worldHeight" type="number" min="1" value="18" max="10000"></label>
+      </div>
+      <div class="bg-tile">
+        <div class="section-title sub m-top-0">Default Background Tile</div>
+        <div class="tile-and-name">
+          <div id="wo-clearBgTile" class="clear">x</div>
+          <canvas id="wo-backgroundTile" class="bg-checkerboard-24" width="62" height="62"></canvas>
+        </div>
+        <div id="wo-bgTileName"></div>
+      </div>
+    </div>
   </div>
   <div class="panel">
     <div class="section-title">Viewport</div>

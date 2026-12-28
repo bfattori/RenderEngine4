@@ -52,6 +52,7 @@ html, body {
 
 div.window-content-container .panel {
   margin-bottom: 8px;
+  padding-bottom: 6px;
 }
 
 .panel label {
@@ -103,11 +104,6 @@ button.warning:hover { background: #a30000;}
   margin-top: 6px;
 }
 
-#world-editor {
-  width: 320px;
-  height: 280px;
-}
-
 /* ------------ Checkerboard Backgrounds --------------- */
 
 .bg-checkerboard-8 {
@@ -145,5 +141,15 @@ button.warning:hover { background: #a30000;}
 .m-right-15 { margin-right: 15px; }
 .m-right-20 { margin-right: 20px; }
 
+.m-top-0 { margin-top: 0px !important; }
+.m-top-5 { margin-top: 5px !important; }
+.m-top-10 { margin-top: 10px !important; }
+.m-top-15 { margin-top: 15px !important; }
+
 .r-align { text-align: right; }
 .l-align { text-align: left; }
+.c-align { text-align: center; }
+
+.align-top { vertical-align: top; }
+.align-middle { vertical-align: middle; }
+.align-bottom { vertical-align: bottom; }

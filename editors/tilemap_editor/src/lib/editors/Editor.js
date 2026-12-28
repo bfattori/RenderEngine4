@@ -1,11 +1,10 @@
-import TileMapEditor from '../../TilemapEditor.js';
+import TileMapEditor from '../../TileMapEditor.js';
 
 export default class Editor {
   #window;
   #mapEditor;
 
-  constructor(editorWindow) {
-    this.#window = editorWindow;
+  constructor() {
     this.#mapEditor = TileMapEditor.getInstance();
   }
 

@@ -34,8 +34,7 @@ export default class DefaultToolbarButton {
     });
 
     this.#setHotkey('hotkey');
-    if (this.options.secondaryHotkey)
-      this.#setHotkey(this.options.secondaryHotkey);
+    this.#setHotkey('secondaryHotkey');
 
     bar.appendChild(this.#button);
   }
@@ -172,7 +171,7 @@ export default class DefaultToolbarButton {
 
       const $name = this.name;
       this.tileMapEditor.pluginManager.addHotkey((e) => {
-        let activate = key && key === e.key.toLowerCase(), mod = 0, prevent = false;
+        let activate = key && (key === e.key.toLowerCase() || key === e.key), mod = 0, prevent = false;
         if (e.ctrlKey) mod += CONTROL;
         if (e.altKey) mod += ALT;
         if (e.shiftKey) mod += SHIFT;

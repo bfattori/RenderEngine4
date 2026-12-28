@@ -23,6 +23,7 @@ export default class TileMapEditor {
   #editorConfig;
   #readyPromise;
   #editingText = false;
+  #tileResolver = null;
 
   #actionHandlers = new Map();
 
@@ -132,6 +133,14 @@ export default class TileMapEditor {
 
   set isEditingText(state) {
     this.#editingText = state;
+  }
+
+  setTileResolver(resolver) {
+    this.#tileResolver = resolver;
+  }
+
+  getTile(tileId) {
+    return this.#tileResolver ? this.#tileResolver(tileId) : null;
   }
 
   /**

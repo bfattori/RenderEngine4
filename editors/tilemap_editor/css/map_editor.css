@@ -14,9 +14,27 @@
   cursor: crosshair;
 }
 
-.editor-canvas {
+.editor-sizer {
+  overflow: clip;
+}
+
+.bgTile-canvas {
+  position: absolute;
   display: block;
+  top: 0;
+  left: 0;
   image-rendering: pixelated;
+  z-index: 0;
+}
+
+.editor-canvas {
+  position: relative;
+  display: block;
+  top: 0;
+  left: 0;
+  image-rendering: pixelated;
+  background: transparent;
+  z-index: 2;
 }
 
 .editor-status {
