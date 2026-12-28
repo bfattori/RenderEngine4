@@ -166,6 +166,7 @@ export default class TileDrawing {
       this.#canvas.height = Math.ceil(ch);
       this.#bgCanvas.width = Math.ceil(cw);
       this.#bgCanvas.height = Math.ceil(ch);
+      this.#updateOrthoBackground(world, this.#bgTile);
     }
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
