@@ -219,7 +219,11 @@ export default class MapEditor {
   }
 
   set defaultTileSize(size) {
-    this.#tileSize = [size[0], size[1]];
+    if (Array.isArray(size))
+      this.#tileSize = [size[0], size[1]];
+    else
+      this.#tileSize = [size, size];
+
     this.#syncDrawingConfig();
     this.#updateWorld();
     this.#notify();
@@ -271,20 +275,7 @@ export default class MapEditor {
   }
 
   saveWorkspace() {
-    return {
-      name: this.#name,
-      type: this.#type,
-      viewport: this.#viewport,
-      tileSize: this.#tileSize,
-      tileSheets: this.#simplify(),
-      map: {
-        tiles: this.#world,
-        triggers: this.#triggers,
-        actors: this.#actors,
-        states: this.#states,
-        scripts: this.#scripts
-      }
-    };
+    return this.toJSON();
   }
 
   #simplify() {
@@ -640,7 +631,8 @@ export default class MapEditor {
         },
         config: {
           tileSize: this.#tileSize,
-          tileSheets: sheets
+          tileSheets: sheets,
+          backgroundTile: this.#backgroundTile?.id
         },
         triggers: this.#triggers,
         actions: this.#actions,
@@ -667,11 +659,25 @@ export default class MapEditor {
     return json;
   }
 
+  async loadTileSheets(config) {
+    // re-load tile sheets
+    const keys = Object.keys(config.tileSheets);
+    const rel = this.tileMapEditor.editorUrl + 'samples/';
+    const sheets = [];
+    for (let key of keys) {
+      const sheetPath = config.tileSheets[key].split('/');
+      const sheetUrl = sheetPath[sheetPath.length - 1];
+      const {default: tileSheet} = await import(new URL(sheetUrl, rel), {with: {type: 'text'}});
+      sheets.push(this.tileMapEditor.tileBrowser.addTileSheet(sheetUrl, JSON.parse(tileSheet)));
+    }
+    return await Promise.all(sheets);
+  }
+
   /**
    * Load a tile map document (parsed JSON). Tiles are placed by name, so the
    * referenced tile sheets must be loaded first (addTileSheet).
    */
-  load(json) {
+  async load(json) {
     if (!json || json.tileMap !== true) throw new Error('Not a tile map document.');
     const def = json.definition || {};
     this.#name = def.name || this.#name;
@@ -683,6 +689,11 @@ export default class MapEditor {
       );
     }
     if (sizes.viewport) this.#viewport = [sizes.viewport[0], sizes.viewport[1]];
+
+    await this.loadTileSheets(def.config);
+    if (def.config.backgroundTile)
+      this.backgroundTile = def.config.backgroundTile;
+
     const map = def.map || {};
     if (map.tileSize) this.#tileSize = [map.tileSize[0] ?? map.tileSize, map.tileSize[1] ?? map.tileSize];
     this.#syncDrawingConfig();

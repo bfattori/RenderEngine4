@@ -23,30 +23,26 @@ export default class WorldEditor extends Editor {
 
     this.byId('wo-backgroundTile').addEventListener('drop', (e) => { this.setBackgroundTile(JSON.parse(e.dataTransfer.getData('application/x-tilemap-tile'))); });
     this.byId('wo-clearBgTile').addEventListener('click', () => { this.clearBackgroundTile(); });
-  }
 
-  activate(settings) {
-    if (settings && settings.worldEditor) {
-      const s = settings.worldEditor;
-      for (let i = 0, k = Object.keys(s); i < k.length; i++) {
-        this.byId(`wo-${k[i]}`).value = s[k[i]];
-      }
+    Object.keys(this.configuration).forEach(key => {
+      this.byId(`wo-${key}`).value = this.configuration[key];
+    });
 
-      if (settings.worldEditor.backgroundTile) {
-        this.setBackgroundTile({ tileId: settings.worldEditor.backgroundTile});
-      }
-    }
+    if (this.configuration.backgroundTile)
+      this.setBackgroundTile({ tileId: this.configuration.backgroundTile});
   }
 
   setBackgroundTile(tile) {
     const resolved = this.tileMapEditor.getTile(tile.tileId);
-    const ctx = this.byId('wo-backgroundTile').getContext('2d');
-    ctx.drawImage(
-      resolved.img,
-      resolved.sx, resolved.sy, resolved.w, resolved.h,
-      0, 0, 62, 62
-    );
-    this.byId('wo-bgTileName').textContent = tile.tileId;
+    if (this.window && resolved) {
+      const ctx = this.byId('wo-backgroundTile').getContext('2d');
+      ctx.drawImage(
+        resolved.img,
+        resolved.sx, resolved.sy, resolved.w, resolved.h,
+        0, 0, 62, 62
+      );
+      this.byId('wo-bgTileName').textContent = tile.tileId;
+    }
     this.#backgroundTile = tile.tileId;
   }
 
@@ -57,24 +53,34 @@ export default class WorldEditor extends Editor {
     this.#backgroundTile = null;
   }
 
-  saveAndClose() {
-    const settings = {};
+  #saveSettings() {
+    const config = {};
     ['name','defaultTileSize','type','worldWidth','worldHeight','viewportWidth','viewportHeight'].forEach(el => {
-      settings[el] = this.byId(`wo-${el}`).value;
-      let newValue = settings[el];
+      config[el] = this.byId(`wo-${el}`).value;
+      let newValue = config[el];
       if (el === 'defaultTileSize')
-        newValue = [parseInt(settings[el]), parseInt(settings[el])];
+        newValue = [parseInt(config[el]), parseInt(config[el])];
       else if (!(el === 'name' || el === 'type'))
-        newValue = parseInt(settings[el]);
+        newValue = parseInt(config[el]);
+    });
+    config['backgroundTile'] = this.#backgroundTile;
+    return config;
+  }
 
-      if ((el !== 'defaultTileSize' && self.mapEditor.mapEditor[el] !== newValue) ||
-        (el === 'defaultTileSize' && self.mapEditor.mapEditor[el][0] !== newValue[0] && self.mapEditor.mapEditor[el][1] !== newValue[1]))
+  saveAndClose() {
+    // this updates the map editor with the config values
+    ['name','defaultTileSize','type','worldWidth','worldHeight','viewportWidth','viewportHeight'].forEach(el => {
+      let newValue = this.byId(`wo-${el}`).value;
+      if (el === 'defaultTileSize')
+        newValue = new Array(2).fill(parseInt(newValue));
+      else if (!(el === 'name' || el === 'type'))
+        newValue = parseInt(newValue);
+
+      if (self.mapEditor.mapEditor[el] !== newValue)
           self.mapEditor.mapEditor[el] = newValue;
     });
-    settings['backgroundTile'] = this.#backgroundTile;
-    this.tileMapEditor.saveSetting('worldEditor', settings);
     this.tileMapEditor.mapEditor.backgroundTile = this.#backgroundTile;
-
+    this.tileMapEditor.saveExtConfig('worldEd', this.#saveSettings());
     super.close();
   }
 }

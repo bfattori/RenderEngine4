@@ -193,7 +193,7 @@ export default class DefaultToolbarButton {
    * Activate the toolbar button and add it to the toolbar
    * @param {TilemapEditor} editor - The tile map editor that owns the toolbar
    */
-  activate(editor, bar) {
+  async activate(editor, bar) {
     this.#loaded = true;
     this.#editor = editor;
 

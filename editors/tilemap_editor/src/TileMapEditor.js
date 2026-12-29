@@ -26,6 +26,7 @@ export default class TileMapEditor {
   #tileResolver = null;
 
   #actionHandlers = new Map();
+  #externalEditors = new Map();
 
   static getInstance() {
     return self.mapEditor;
@@ -143,6 +144,14 @@ export default class TileMapEditor {
     return this.#tileResolver ? this.#tileResolver(tileId) : null;
   }
 
+  addExternalEditor(id, editorClass) {
+    this.#externalEditors.set(id, editorClass);
+  }
+
+  getExternalEditor(id) {
+    return this.#externalEditors.get(id);
+  }
+
   /**
    * Retrieve a single setting by name.
    * @param {String} setting - The name of the setting
@@ -162,17 +171,23 @@ export default class TileMapEditor {
     this.#editorConfig.saveSettings();
   }
 
+  saveExtConfig(id, config) {
+    this.#editorConfig.storeExtConfig(id, config);
+  }
+
+  async getExtConfig(id) {
+    return await this.#editorConfig.getExtConfig(id);
+  }
+
   async #initialize() {
     const settings = await this.#editorConfig.loadSettings();
-    const edSettings = settings.worldEditor;
-    const dtz = parseInt(edSettings?.defaultTileSize || 32);
     this.#mapEditor = new MapEditor(this, {
-      name: edSettings?.name || 'Untitled Map',
-      type: edSettings?.type || 'platformer',
-      tileSize: [dtz, dtz],
-      world: [parseInt(edSettings?.worldWidth) || 50, parseInt(edSettings?.worldHeight) || 18],
-      viewport: [parseInt(edSettings?.viewportWidth) || 25, parseInt(edSettings?.viewportHeight) || 18],
-      container: editorContainer
+      name: 'Untitled Map',
+      type: 'platformer',
+      tileSize: [32, 32],
+      world: [50, 18],
+      viewport: [25, 18],
+      container: this.#editorEl
     });
 
     this.#mapEditor.onChange = () => {
@@ -217,15 +232,8 @@ export default class TileMapEditor {
       if (!workspace)
         workspace = await this.#editorConfig.loadWorkspace();
 
-      if (workspace.mapEditor && workspace.mapEditor.tileSheets) {
-        const keys = Object.keys(workspace.mapEditor.tileSheets);
-        const rel = TileMapEditor.editorUrl + 'samples/';
-        keys.forEach(async (key) => {
-          const sheetUrl = workspace.mapEditor.tileSheets[key];
-          const {default: tileSheet} = await import(new URL(sheetUrl, rel), {with: {type: 'text'}});
-          await this.#tileBrowser.addTileSheet(sheetUrl, JSON.parse(tileSheet));
-        })
-      }
+      if (workspace.mapEditor)
+        await this.mapEditor.load(workspace.mapEditor);
 
       return workspace;
     } catch (ex) {

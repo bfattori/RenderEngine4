@@ -4,15 +4,52 @@ import Plugins from '../app/Plugins.js';
 import Util from '../app/Util.js';
 
 class EditorTool extends DefaultToolbarButton {
-  #editors = new Map();
+  static #editors = new Map();
 
   constructor(name, description) {
     super(name, description);
   }
 
-  async enabled() {
+  get id() {
+    return null;
+  }
+
+  set configuration(config) {
+    const editor = EditorTool.#editors.get(this.id);
+    if (editor)
+      editor.editorClass.configuration = config;
+  }
+
+  get configuration() {
+    const editor = EditorTool.#editors.get(this.id);
+    return editor?.editorClass.configuration || null;
+  }
+
+  async activate(editor, bar) {
+    await super.activate(editor, bar);
+    const file = await import(new URL(this.classFile, this.tileMapEditor.libUrl));
+    const clazz = new file.default();
+    const {default: urlContent} = await import(new URL(clazz.contentLocation, this.tileMapEditor.libUrl), { with: { type: 'text' } });
+    let storedConfig = null;
+    try {
+      storedConfig = await this.tileMapEditor.getExtConfig(this.id);
+    } catch (ex) {}
+    EditorTool.#editors.set(this.id, {
+      editorClass: clazz,
+      windowContent: urlContent
+    });
+    this.tileMapEditor.addExternalEditor(this.id, clazz);
+    if (storedConfig)
+      clazz.configuration = storedConfig;
+  }
+
+  resolveEditorTool(id) {
+    return EditorTool.#editors.get(id);
+  }
+
+  enabled() {
     super.enabled();
-    await this.open();
+    this.open();
     this.disabled();
   }
 
@@ -20,27 +57,24 @@ class EditorTool extends DefaultToolbarButton {
 
   //--------------------------------
 
-  async openEditor(id, title, classFile, width, height, max, min) {
-    let editorState = this.#editors.get(id);
-    if (!editorState) {
-      const clazz = await import(new URL(classFile, this.tileMapEditor.libUrl));
-      const editor = new clazz.default();
-      const {default: urlContent} = await import(new URL(editor.contentLocation, this.tileMapEditor.libUrl), { with: { type: 'text' } });
-      this.#editors.set(id, {
-        editorClass: editor,
-        windowContent: urlContent
-      });
-      editorState = this.#editors.get(id);
-    }
-
-    editorState.editorClass.window = Util.openWindow(id, title, editorState.windowContent, width, height, max, min);
+  openEditor(title, width, height, max, min) {
+    const editorState = EditorTool.#editors.get(this.id);
+    editorState.editorClass.window = Util.openWindow(this.id, title, editorState.windowContent, width, height, max, min);
     editorState.editorClass.initializeWindow();
   }
 }
 
 class WorldEditor extends EditorTool {
   constructor() {
-    super('WorldEditor', 'World editor');
+    super('worldEd', 'World Configuration');
+  }
+
+  get id() {
+    return 'worldEd';
+  }
+
+  get classFile() {
+    return './editors/world/WorldEditor.js';
   }
 
   get icon() {
@@ -54,14 +88,22 @@ class WorldEditor extends EditorTool {
     };
   }
 
-  async open() {
-    await this.openEditor('worldEd', 'World Editor', './editors/world/WorldEditor.js', 340, 465, [340, 465]);
+  open() {
+    this.openEditor('World Configuration', 340, 465, [340, 465]);
   }
 }
 
 class TriggersEditor extends EditorTool {
   constructor() {
-    super('TriggerEditor', 'Triggers editor');
+    super('triggerEd', 'Triggers editor');
+  }
+
+  get id() {
+    return 'triggerEd';
+  }
+
+  get classFile() {
+    return './editors/triggers/TriggersEditor.js';
   }
 
   get icon() {
@@ -75,14 +117,22 @@ class TriggersEditor extends EditorTool {
     };
   }
 
-  async open() {
-    await this.openEditor('triggersEd', 'Triggers Editor');
+  open() {
+    this.openEditor('Triggers Editor');
   }
 }
 
 class StatesEditor extends EditorTool {
   constructor() {
-    super('StatesEditor', 'States editor');
+    super('statesEd', 'States editor');
+  }
+
+  get id() {
+    return 'statesEd';
+  }
+
+  get classFile() {
+    return './editors/states/StatesEditor.js';
   }
 
   get icon() {
@@ -96,14 +146,22 @@ class StatesEditor extends EditorTool {
     };
   }
 
-  async open() {
-    await this.openEditor('statesEd', 'States Editor');
+  open() {
+    this.openEditor('States Editor');
   }
 }
 
 class ActorsEditor extends EditorTool {
   constructor() {
-    super('ActorsEditor', 'Actors editor');
+    super('actorsEd', 'Actors editor');
+  }
+
+  get id() {
+    return 'actorsEd';
+  }
+
+  get classFile() {
+    return './editors/actors/ActorsEditor.js';
   }
 
   get icon() {
@@ -117,14 +175,22 @@ class ActorsEditor extends EditorTool {
     };
   }
 
-  async open() {
-    await this.openEditor('actorsEd', 'Actors Editor');
+  open() {
+    this.openEditor('Actors Editor');
   }
 }
 
 class ScriptingEditor extends EditorTool {
   constructor() {
-    super('ScriptingEditor', 'Scripting editor');
+    super('scriptingEd', 'Scripting editor');
+  }
+
+  get id() {
+    return 'scriptingEd';
+  }
+
+  get classFile() {
+    return './editors/scripting/ScriptEditor.js';
   }
 
   get icon() {
@@ -138,8 +204,8 @@ class ScriptingEditor extends EditorTool {
     };
   }
 
-  async open() {
-    await this.openEditor('scriptingEd', 'Scripting Editor');
+  open() {
+    this.openEditor('Scripting Editor');
   }
 }
 

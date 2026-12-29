@@ -9,6 +9,17 @@
   display: inline-block;
 }
 
+.tm-dialog-content label {
+  display: inline-block;
+  padding-top: 5px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #c5c5cc;
+  margin-bottom: 8px;
+  margin-left: 18px;
+}
+
 div.tile-and-name {
   position: relative;
   width: 92px;

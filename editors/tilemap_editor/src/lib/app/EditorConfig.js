@@ -21,6 +21,7 @@ export default class EditorConfig {
 
   static TYPE_SETTINGS = 'settings';
   static TYPE_CONFIG = 'config';
+  static TYPE_EXT_CONFIG = 'extConfig';
 
   #editor = null;
   #db = null;
@@ -68,7 +69,7 @@ export default class EditorConfig {
           const fileName = `workspace-${d.getMonth()}${d.getDate()}${d.getFullYear()}.bak`;
           const file = window.prompt('Enter file name to export workspace to', fileName);
           if (file) {
-            const blob = new Blob([JSON.stringify(this.#collectWorkspace(), null, 2)], { type: 'application/json' });
+            const blob = new Blob([JSON.stringify(this.tileMapEditor.mapEditor.saveWorkspace(), null, 2)], { type: 'application/json' });
             const data = URL.createObjectURL(blob, { type: 'application/json' });
             const a = document.createElement('a');
             a.href = data;
@@ -150,7 +151,7 @@ export default class EditorConfig {
   async saveWorkspace() {
     const data = {
       type: EditorConfig.TYPE_CONFIG,
-      ... this.#collectWorkspace()
+      mapEditor: this.tileMapEditor.mapEditor.saveWorkspace()
     };
 
     if (this.#settings.autoSave)
@@ -168,6 +169,39 @@ export default class EditorConfig {
     });
   }
 
+  async storeExtConfig(id, config) {
+    const data = {
+      type: EditorConfig.TYPE_EXT_CONFIG
+    };
+    data[id] = config;
+    return new Promise((res, rej) => {
+      const transaction = this.#getTransaction('readwrite');
+      const result = transaction.put(data);
+      result.onsuccess = (e) => {
+        res(e);
+      };
+      result.onerror = (e) => {
+        rej(e);
+      };
+    });
+  }
+
+  async getExtConfig(id) {
+    return new Promise((res, rej) => {
+      const workspace = this.#getTransaction('readonly').get(EditorConfig.TYPE_EXT_CONFIG);
+      workspace.onsuccess = () => {
+        if (workspace.result) {
+          let workspaceConfig = structuredClone(workspace.result);
+          delete workspaceConfig[EditorConfig.PRIMARY_KEY];
+          res(workspaceConfig[id]);
+        } else {
+          rej();
+        }
+      }
+      workspace.onerror = (e) => rej(e);
+    });
+  }
+
   //-----------------------------------------------
 
   #createStorage(e) {
@@ -182,14 +216,6 @@ export default class EditorConfig {
   #getTransaction(type = 'readwrite', store = EditorConfig.STORAGE_OBJ) {
     const transaction = this.#db.transaction([store], type);
     return transaction.objectStore(store);
-  }
-
-  #collectWorkspace() {
-    const mapEditor = this.tileMapEditor.mapEditor;
-
-    return {
-      mapEditor: mapEditor.saveWorkspace()
-    };
   }
 
   async #importWorkspace(e) {

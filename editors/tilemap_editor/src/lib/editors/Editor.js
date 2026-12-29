@@ -3,6 +3,7 @@ import TileMapEditor from '../../TileMapEditor.js';
 export default class Editor {
   #window;
   #mapEditor;
+  #config = {};
 
   constructor() {
     this.#mapEditor = TileMapEditor.getInstance();
@@ -22,6 +23,14 @@ export default class Editor {
 
   get window() {
     return this.#window;
+  }
+
+  set configuration(config) {
+    this.#config = config;
+  }
+
+  get configuration() {
+    return this.#config;
   }
 
   initializeWindow() {
