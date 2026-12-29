@@ -698,25 +698,11 @@ export default class MapEditor {
     if (map.tileSize) this.#tileSize = [map.tileSize[0] ?? map.tileSize, map.tileSize[1] ?? map.tileSize];
     this.#syncDrawingConfig();
 
-    let placed = 0, missing = new Set();
-    const layout = map.tiles || {};
-    for (const [tileName, positions] of Object.entries(layout)) {
-      const descriptor = this.resolveTile(tileName);
-      for (const [x, y] of positions) {
-        if (!descriptor) { missing.add(tileName); continue; }
-        const spanX = Math.max(1, Math.round(descriptor.w / this.#tileSize[0]));
-        const spanY = Math.max(1, Math.round(descriptor.h / this.#tileSize[1]));
-        const cx = Math.round(x), cy = Math.round(y);
-        if (cy < 0 || cy >= this.worldHeight || cx < 0 || cx >= this.worldWidth) continue;
-        for (let dy = 0; dy < spanY; dy++) {
-          for (let dx = 0; dx < spanX; dx++) {
-            const yy = cy + dy, xx = cx + dx;
-            if (yy < this.worldHeight && xx < this.worldWidth) this.#world[yy][xx] = descriptor;
-          }
-        }
-        placed++;
-      }
+    if (Array.from(Object.keys(map)).length > 0) {
+      const deserializer = MapSerializers.get(this.#type);
+      deserializer.resolveLayout(map, sizes.world[0], sizes.world[1], this.#world, (tileId) => { return this.resolveTile(tileId); });
     }
+
     this.#triggers = def.triggers || [];
     this.#actions = def.actions || [];
     this.#states = def.states || [];
@@ -725,11 +711,7 @@ export default class MapEditor {
     this.#drawing.setSelectionRegions(this.#selection);
     this.#updateWorld();
     this.#notify();
-    if (missing.size) {
-      this.#status(`Loaded map "${this.#name}" (${placed} tiles) but missing tile sheets for: ${[...missing].join(', ')}`, true);
-    } else {
-      this.#status(`Loaded map "${this.#name}" (${placed} tiles).`);
-    }
+    this.#status(`Loaded map "${this.#name}"`);
   }
 
   /** Fetch and load a tile map JSON file from a URL. */
@@ -825,13 +807,13 @@ export default class MapEditor {
       } catch { /* not a tile drag */ }
       if (!payload)
         payload = this.dropTile;
-      if (!payload || !payload.tileId) {
+      if (!payload || !payload.id) {
         this.#status('Dropped item is not a tile.', true);
         return;
       }
-      const descriptor = this.resolveTile(payload.tileId);
+      const descriptor = this.resolveTile(payload.id);
       if (!descriptor) {
-        this.#status(`Unknown tile "${payload.tileId}".`, true);
+        this.#status(`Unknown tile "${payload.id}".`, true);
         return;
       }
       const fit = this.checkTileFit(descriptor);

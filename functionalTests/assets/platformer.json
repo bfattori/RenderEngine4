@@ -5,7 +5,7 @@
   "tileSheet": "./floor_tiles.json",
   "size": [25, 18],
   "runs": [
-      { 
+      {
           "tile": "steel",
           "horiz": [
               [0, 24, 3],
@@ -16,10 +16,6 @@
       },
       {
           "tile": "glassMid",
-          "caps": {
-              "start": "glassLeft",
-              "end": "glassRight"
-          },
           "horiz": [
               [1, 5, 8]
           ],
