@@ -394,6 +394,7 @@ export default class MapEditor {
       }
     }
     if (!noCommit) {
+      this.tileMapEditor.triggerHandler('addTile', tile, x, y);
       this.#status(`Placed "${descriptor.name}" at (${x}, ${y}).`);
       this.#notify();
     }
@@ -417,6 +418,7 @@ export default class MapEditor {
         if (yy < this.worldHeight && xx < this.worldWidth) this.#world[yy][xx] = null;
       }
     }
+    this.tileMapEditor.triggerHandler('removeTile', tile, cellX, cellY);
     this.#notify();
     return true;
   }
@@ -426,6 +428,7 @@ export default class MapEditor {
       for (let x = region.x; x < region.x + region.w; x++)
         this.addTile(tile, x, y, true);
 
+    this.tileMapEditor.triggerHandler('fillTiles', tile, region);
     this.#status(`Created "${tile.name}" in area (${region.x}, ${region.y}, ${region.x + region.w}, ${region.y + region.h}).`);
     this.#notify();
   }
@@ -453,6 +456,7 @@ export default class MapEditor {
       }
     }
     this.#status(`Removed ${removed} tile(s).`);
+    this.tileMapEditor.triggerHandler('deleteSelection', seen);
     this.#notify();
     return removed;
   }
@@ -461,6 +465,7 @@ export default class MapEditor {
     for (const row of this.#world) row.fill(null);
     this.#selection = [];
     this.#dirty = false;
+    this.tileMapEditor.triggerHandler('clearMap');
     this.#notify();
   }
 
@@ -487,6 +492,7 @@ export default class MapEditor {
     this.#syncDrawingConfig();
     this.#updateWorld();
     this.#status('New map.');
+    this.tileMapEditor.triggerHandler('reset', options);
     this.#notify();
   }
 
@@ -506,6 +512,7 @@ export default class MapEditor {
       this.#selection = [{ x: cellX, y: cellY, w: 1, h: 1 }];
     }
     this.#drawing.setSelectionRegions(this.#selection);
+    this.tileMapEditor.triggerHandler('selection', 'cell', this.#selection)
     this.#notify();
   }
 
@@ -515,6 +522,7 @@ export default class MapEditor {
     if (ctrlKey)
       this.fillWithTile(this.getTileAt(this.#dragStart.x, this.#dragStart.y), region);
     this.#drawing.setSelectionRegions(this.#selection);
+    this.tileMapEditor.triggerHandler('selection', 'region', this.#selection);
     this.#notify();
   }
 
@@ -555,6 +563,7 @@ export default class MapEditor {
     );
     this.#drawing.setSelectionRegions(this.#selection);
     this.#updateWorld();
+    this.tileMapEditor.triggerHandler('resizeMap', newW, newH)
     this.#notify();
   }
 
@@ -593,6 +602,7 @@ export default class MapEditor {
       z = Math.min(rect.width / (this.worldWidth * tw), rect.height / (this.worldHeight * th));
     }
     this.zoom = Math.max(MapEditor.MIN_ZOOM, Math.min(MapEditor.MAX_ZOOM, z));
+    this.tileMapEditor.triggerHandler('fitZoom', this.zoom);
     this.#status(`Zoom ${Math.round(this.zoom * 100)}% (fit world).`);
   }
 
@@ -645,6 +655,7 @@ export default class MapEditor {
 
   /** Save the map as a JSON file (browser download). */
   save(filename) {
+    this.tileMapEditor.triggerHandler('saveMap');
     const json = this.toJSON();
     const blob = new Blob([JSON.stringify(json, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -655,6 +666,7 @@ export default class MapEditor {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+    this.tileMapEditor.triggerHandler('mapSaved', json);
     this.#status(`Saved ${a.download}.`);
     return json;
   }
@@ -680,6 +692,9 @@ export default class MapEditor {
   async load(json) {
     if (!json || json.tileMap !== true) throw new Error('Not a tile map document.');
     const def = json.definition || {};
+
+    this.tileMapEditor.triggerHandler('loadMap', json);
+
     this.#name = def.name || this.#name;
     if (def.type) this.#type = def.type;
     const sizes = def.sizes || {};
@@ -712,6 +727,8 @@ export default class MapEditor {
     this.#updateWorld();
     this.#notify();
     this.#status(`Loaded map "${this.#name}"`);
+
+    this.tileMapEditor.triggerHandler('mapLoaded');
   }
 
   /** Fetch and load a tile map JSON file from a URL. */

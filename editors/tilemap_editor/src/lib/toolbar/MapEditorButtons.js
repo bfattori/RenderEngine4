@@ -29,6 +29,7 @@ class EditorTool extends DefaultToolbarButton {
     await super.activate(editor, bar);
     const file = await import(new URL(this.classFile, this.tileMapEditor.libUrl));
     const clazz = new file.default();
+    clazz.init(editor);
     const {default: urlContent} = await import(new URL(clazz.contentLocation, this.tileMapEditor.libUrl), { with: { type: 'text' } });
     let storedConfig = null;
     try {
@@ -60,7 +61,7 @@ class EditorTool extends DefaultToolbarButton {
   openEditor(title, width, height, max, min) {
     const editorState = EditorTool.#editors.get(this.id);
     editorState.editorClass.window = Util.openWindow(this.id, title, editorState.windowContent, width, height, max, min);
-    editorState.editorClass.initializeWindow();
+    editorState.editorClass.openEditor();
   }
 }
 
@@ -118,7 +119,7 @@ class TriggersEditor extends EditorTool {
   }
 
   open() {
-    this.openEditor('Triggers Editor');
+    this.openEditor('Triggers Editor', 503, 465, [503, 1000], [503, 465]);
   }
 }
 
@@ -370,7 +371,9 @@ class ZoomInTool extends DefaultToolbarButton {
   }
 
   #zoomIn() {
+    const was = this.tileMapEditor.mapEditor.zoom;
     this.tileMapEditor.mapEditor.zoom = this.tileMapEditor.mapEditor.zoom * 1.25;
+    this.tileMapEditor.triggerHandler('zoomIn', was, this.tileMapEditor.mapEditor.zoom);
   }
 }
 
@@ -397,7 +400,9 @@ class ZoomOutTool extends DefaultToolbarButton {
   }
 
   #zoomOut() {
+    const was = this.tileMapEditor.mapEditor.zoom;
     this.tileMapEditor.mapEditor.zoom = this.tileMapEditor.mapEditor.zoom / 1.25;
+    this.tileMapEditor.triggerHandler('zoomOut', was, this.tileMapEditor.mapEditor.zoom);
   }
 }
 

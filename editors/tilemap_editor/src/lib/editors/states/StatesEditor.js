@@ -28,8 +28,8 @@ export default class StatesEditor extends Editor {
     return config;
   }
 
-  initializeWindow() {
-    super.initializeWindow();
+  openEditor() {
+    super.openEditor();
     // this.byId('wo-save').addEventListener('click', () => this.saveAndClose());
     // this.byId('wo-cancel').addEventListener('click', () => super.close());
 

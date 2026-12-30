@@ -1,6 +1,6 @@
 # Tile Map Editor
 
-![Tile Map Editor](image.png)
+![Progress](image-1.png)
 
 A sprite-based tile map **layout** editor (ES modules, no build step, no dependencies).
 It lays out tiles from tile sheets onto a grid and manages triggers, actions,

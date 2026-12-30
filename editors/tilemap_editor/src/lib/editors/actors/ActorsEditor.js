@@ -1,6 +1,18 @@
 import Editor from '../Editor.js';
+import DefaultActor from './DefaultActor.js';
 
 export default class ActorsEditor extends Editor {
+  static DEFAULT_ACTORS = {
+    'player': new DefaultActor('player'),
+    'npc': new DefaultActor('npc'),
+    'enemy': new DefaultActor('enemy'),
+    'item': new DefaultActor('item')
+  };
+
+  // default list of actors, expect these to
+  // be overwritten with actual game objects
+  #actors = new Map(Object.entries(ActorsEditor.DEFAULT_ACTORS));
+
   get contentLocation() {
     return './editors/actors/actors.html';
   }
@@ -28,8 +40,16 @@ export default class ActorsEditor extends Editor {
     return config;
   }
 
-  initializeWindow() {
-    super.initializeWindow();
+  get actors() {
+    return this.#actors;
+  }
+
+  addActor(type, actorClazz) {
+    this.#actors.set(type, actorClazz);
+  }
+
+  openEditor() {
+    super.openEditor();
     // this.byId('wo-save').addEventListener('click', () => this.saveAndClose());
     // this.byId('wo-cancel').addEventListener('click', () => super.close());
 

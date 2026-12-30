@@ -289,8 +289,9 @@ export default class TileMapEditor {
       'loadSettings', 'saveSettings', 'clearUndoBuffer',
 
       /* editor actions */
-      'zoomIn', 'zoomOut', 'fitZoom', 'clearGrid',
-      'loadMap', 'mapLoaded', 'saveMap', 'mapSaved'
+      'zoomIn', 'zoomOut', 'fitZoom', 'clearMap', 'reset', 'resizeMap',
+      'deleteSelection', 'loadMap', 'mapLoaded', 'saveMap', 'mapSaved',
+      'addTile', 'removeTile', 'fillTiles'
 
     ].forEach(e => this.addEventType(e));
   }

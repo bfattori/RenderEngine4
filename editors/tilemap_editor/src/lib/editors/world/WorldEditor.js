@@ -7,8 +7,8 @@ export default class WorldEditor extends Editor {
     return './editors/world/world.html';
   }
 
-  initializeWindow() {
-    super.initializeWindow();
+  openEditor() {
+    super.openEditor();
     this.byId('wo-save').addEventListener('click', () => this.saveAndClose());
     this.byId('wo-cancel').addEventListener('click', () => super.close());
 

@@ -33,7 +33,9 @@ export default class Editor {
     return this.#config;
   }
 
-  initializeWindow() {
+  init(editor) {}
+
+  openEditor() {
     this.activate(this.#mapEditor.settings);
   }
 
