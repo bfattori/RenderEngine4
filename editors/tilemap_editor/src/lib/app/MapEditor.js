@@ -55,6 +55,8 @@ export default class MapEditor {
   #dragStart = null;     // {x, y} cell where a drag-selection began
   #dragging = false;
   #pendingDropTile = null; // tile descriptor being dragged over the grid
+  #dragCells = null;
+  #dragImage = null;
 
   #triggers = [];
   #actions = [];
@@ -68,6 +70,7 @@ export default class MapEditor {
   #onStatus = null;      // (message, isError) => void
 
   #dirty = false;
+  #copyBlankTiles = false;
 
   /**
    * @param {TileMapEditor} tileMapEditor - The tile map editor instance
@@ -154,6 +157,14 @@ export default class MapEditor {
 
   get backgroundTile() {
     return this.#backgroundTile;
+  }
+
+  get copyEmpty() {
+    return this.#copyBlankTiles;
+  }
+
+  set copyEmpty(state) {
+    this.#copyBlankTiles = state;
   }
 
   get viewportWidth() {
@@ -517,10 +528,11 @@ export default class MapEditor {
   }
 
   /** Replace the selection with a rectangle (used when a drag ends). */
-  selectRegion(ctrlKey, region) {
+  selectRegion(isFill, region) {
     this.#selection = [region];
-    if (ctrlKey)
+    if (isFill)
       this.fillWithTile(this.getTileAt(this.#dragStart.x, this.#dragStart.y), region);
+
     this.#drawing.setSelectionRegions(this.#selection);
     this.tileMapEditor.triggerHandler('selection', 'region', this.#selection);
     this.#notify();
@@ -548,6 +560,15 @@ export default class MapEditor {
       }
     }
     return cells;
+  }
+
+  inSelection([x, y]) {
+    if (!this.#selection) return false;
+    let inRegion = false;
+    this.#selection.forEach(s => {
+      inRegion = inRegion || (x >= s.x && x <= s.x + s.w && y >= s.y && y <= s.y + s.h);
+    });
+    return inRegion;
   }
 
   // ============================================================ world
@@ -745,7 +766,7 @@ export default class MapEditor {
 
     // --- mouse: selection + drag-select rectangle ---
     canvas.addEventListener('mousedown', (e) => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || this.#canvas.draggable) return;
       this.#scroll.focus({ preventScroll: true });
       const [cx, cy] = this.#cellFromEvent(e);
       this.#dragStart = { x: cx, y: cy };
@@ -757,33 +778,63 @@ export default class MapEditor {
     canvas.addEventListener('mousemove', (e) => {
       const [cx, cy] = this.#cellFromEvent(e);
       this.#status(`cell (${cx}, ${cy})` + (this.getTileAt(cx, cy) ? ` — ${this.getTileAt(cx, cy).name}` : ''));
-      if (this.#dragStart && (e.buttons & 1)) {
+      let shouldUpdateGrid = false;
+
+      if (!(e.buttons & 1) && this.#selection) {
+        if (this.inSelection(this.#cellFromEvent(e))) {
+          this.#drawing.setHover(this.getSelectedCells(), true, true);
+          this.#canvas.draggable = true;
+          shouldUpdateGrid = true;
+        } else if (this.#drawing.hover !== null) {
+          this.#drawing.setHover(null);
+          this.#canvas.draggable = false;
+          shouldUpdateGrid = true;
+        }
+      } else if (this.#dragStart && (e.buttons & 1)) {
         const x0 = Math.min(this.#dragStart.x, cx);
         const y0 = Math.min(this.#dragStart.y, cy);
         const x1 = Math.max(this.#dragStart.x, cx);
         const y1 = Math.max(this.#dragStart.y, cy);
         if (!this.#dragging && (x1 !== x0 || y1 !== y0)) this.#dragging = true;
         if (this.#dragging) {
-          this.#drawing.setDragRegion(e.ctrlKey, { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 });
-          this.#drawing.draw(this.#world);
+          if (this.#drawing.hover)  // clear hover before highlight select
+            this.#drawing.setHover(null);
+
+          // ctrl+shift will copy the origin tile across the entire region
+          this.#drawing.setDragRegion((e.shiftKey && e.ctrlKey), { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 });
+          shouldUpdateGrid = true;
         }
       }
+
+      if (shouldUpdateGrid)
+        this.#drawing.draw(this.#world);
     });
 
     canvas.addEventListener('mouseup', (e) => {
-      if (e.button !== 0 || !this.#dragStart) return;
+      if (e.button !== 0 || this.#canvas.draggable || !this.#dragStart) return;
       const [cx, cy] = this.#cellFromEvent(e);
       if (this.#dragging) {
         const x0 = Math.min(this.#dragStart.x, cx);
         const y0 = Math.min(this.#dragStart.y, cy);
         const x1 = Math.max(this.#dragStart.x, cx);
         const y1 = Math.max(this.#dragStart.y, cy);
-        this.selectRegion(e.ctrlKey, { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 });
+        this.selectRegion((e.ctrlKey && e.shiftKey), { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 });
       } else if (e.shiftKey) {
         this.selectCell(cx, cy, true);
       }
+
+      if (this.#selection) {
+        this.#dragCells = this.getSelectedCells();
+        this.#drawing.genDragImage(this.#world, this.worldWidth, this.worldHeight, this.#dragCells,
+          (data) => {
+            this.#dragImage = new Image();
+            this.#dragImage.src = data;
+          });
+      }
+
       this.#dragStart = null;
       this.#dragging = false;
+      this.#canvas.draggable = false;
       this.#drawing.setDragRegion(null);
       this.#drawing.draw(this.#world);
     });
@@ -791,6 +842,7 @@ export default class MapEditor {
     canvas.addEventListener('mouseleave', () => {
       this.#drawing.setDragRegion(null);
       this.#drawing.setHover(null);
+      this.#canvas.draggable = false;
       this.#drawing.draw(this.#world);
     });
 
@@ -805,43 +857,87 @@ export default class MapEditor {
     // --- drag & drop of tiles from the TileSheet browser ---
     canvas.addEventListener('dragover', (e) => {
       e.preventDefault(); // allow the drop
-      this.#drawing.setHover(this.#cellsForHover(e), this.#pendingDropTile !== null);
+
+      this.#drawing.setHover(this.#cellsForHover(e), e.dataTransfer.types.find(type => {
+        return ['application/x-tilemap-tile','application/x-tilemap-selection'].includes(type);
+      }));
       this.#drawing.draw(this.#world);
+    });
+
+    canvas.addEventListener('dragstart', (e) => {
+      if (!this.#dragCells) return;
+
+      e.dataTransfer.setData('application/x-tilemap-selection', JSON.stringify(this.#dragCells));
+      e.dataTransfer.setDragImage(this.#dragImage, 20, 20);
     });
 
     canvas.addEventListener('dragleave', () => {
       this.#drawing.setHover(null);
       this.#drawing.draw(this.#world);
+      this.#canvas.draggable = false;
     });
 
     canvas.addEventListener('drop', (e) => {
-      e.preventDefault();
       let payload = null;
+      try {
+        if (e.dataTransfer.types.includes('application/x-tilemap-tile'))
+          payload = JSON.parse(e.dataTransfer.getData('application/x-tilemap-tile'));
+        else
+          payload = JSON.parse(e.dataTransfer.getData('application/x-tilemap-selection'));
+      } catch { /* not a tile drag */ }
+
       this.#drawing.setHover(null);
       this.#drawing.draw(this.#world);
-      try {
-        payload = JSON.parse(e.dataTransfer.getData('application/x-tilemap-tile'));
-      } catch { /* not a tile drag */ }
-      if (!payload)
-        payload = this.dropTile;
-      if (!payload || !payload.id) {
-        this.#status('Dropped item is not a tile.', true);
+      this.#canvas.draggable = false;
+
+      e.preventDefault();
+
+      if (payload && payload.id) {
+        const descriptor = this.resolveTile(payload.id);
+        if (!descriptor) {
+          this.#status(`Unknown tile "${payload.id}".`, true);
+          return;
+        }
+        const fit = this.checkTileFit(descriptor);
+        if (!fit.valid) {
+          this.#status(fit.reason, true);
+          return; // inform the user why the tile cannot be dropped
+        }
+
+        const [cx, cy] = this.#cellFromEvent(e);
+        this.addTile(descriptor, cx, cy);
+        this.dropTile = null;
+      } else if (payload && Array.isArray(payload)) {
+        const atCell = this.#cellFromEvent(e);
+        const diff = [atCell[0] - payload[0][0], atCell[1] - payload[0][1]];
+
+        // move or copy the cells
+        payload.forEach(c => {
+          if (this.#copyBlankTiles || this.#world[c[1]][c[0]] !== null)
+            this.#world[c[1] + diff[1]][c[0] + diff[0]] = this.#world[c[1]][c[0]];
+
+          if (!e.ctrlKey)
+            this.#world[c[1]][c[0]] = null;
+        });
+
+        // move the selection with the tiles
+        this.#selection.forEach((sel, i) => {
+          this.#selection[i].x += diff[0];
+          this.#selection[i].y += diff[1];
+        });
+
+        // move where drag tiles is now
+        this.#dragCells.forEach((c, i) => {
+          this.#dragCells[i][0] += diff[0];
+          this.#dragCells[i][1] += diff[1];
+        })
+
+      } else {
+        this.#status('Cannot drop here.', true);
         return;
       }
-      const descriptor = this.resolveTile(payload.id);
-      if (!descriptor) {
-        this.#status(`Unknown tile "${payload.id}".`, true);
-        return;
-      }
-      const fit = this.checkTileFit(descriptor);
-      if (!fit.valid) {
-        this.#status(fit.reason, true);
-        return; // inform the user why the tile cannot be dropped
-      }
-      const [cx, cy] = this.#cellFromEvent(e);
-      this.addTile(descriptor, cx, cy);
+
       this.#drawing.draw(this.#world);
-      this.dropTile = null;
     });
 
     // --- delete key ---

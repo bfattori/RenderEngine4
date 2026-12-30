@@ -51,13 +51,12 @@
   border: 1px solid #2c3140;
   border-radius: 4px;
   cursor: grab;
-  user-select: none;
 }
 .tsb-tile:hover { border-color: #2f7bff; }
 .tsb-tile canvas {
   image-rendering: pixelated;
   background:
-    repeating-conic-gradient(#181b23 0% 25%, #232733 0% 50%) 0 0 / 12px 12px;
+    repeating-conic-gradient(#3f3f3f 0% 25%, #26262d 0% 50%) 0 0 / 16px 16px;
 }
 .tsb-tile-label {
   font-size: 10px;

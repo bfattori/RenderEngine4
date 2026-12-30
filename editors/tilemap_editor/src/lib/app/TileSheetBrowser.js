@@ -168,11 +168,11 @@ export default class TileSheetBrowser {
     wrap.append(thumb, label);
 
     wrap.addEventListener('dragstart', (e) => {
-      this.tileMapEditor.mapEditor.dropTile = descriptor;
+      e.dataTransfer.effectAllowed = 'copy';
       e.dataTransfer.setData('application/x-tilemap-tile',
         JSON.stringify({ id: descriptor.id }));
-      e.dataTransfer.effectAllowed = 'copy';
       this.#selectTile(descriptor, record);
+      this.tileMapEditor.mapEditor.dropTile = descriptor;
     });
 
     wrap.addEventListener('click', () => this.#selectTile(descriptor, record));

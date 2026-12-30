@@ -26,9 +26,11 @@ export default class WorldEditor extends Editor {
       this.setBackgroundTile(tile ? JSON.parse(tile) : null);
     });
     this.byId('wo-clearBgTile').addEventListener('click', () => { this.clearBackgroundTile(); });
+    this.byId('wo-copyBlank').checked = this.configuration.copyEmptyTiles;
 
     Object.keys(this.configuration).forEach(key => {
-      this.byId(`wo-${key}`).value = this.configuration[key];
+      if (key !== 'copyEmptyTiles')
+        this.byId(`wo-${key}`).value = this.configuration[key];
     });
 
     if (this.configuration.backgroundTile)
@@ -73,6 +75,11 @@ export default class WorldEditor extends Editor {
       if (self.mapEditor.mapEditor[el] !== newValue)
           self.mapEditor.mapEditor[el] = newValue;
     });
+
+    const copyEmpty = this.byId('wo-copyBlank').checked;
+    self.mapEditor.mapEditor.copyEmpty = copyEmpty;
+    config['copyEmptyTiles'] = copyEmpty;
+
     config['backgroundTile'] = this.#backgroundTile;
     return config;
   }

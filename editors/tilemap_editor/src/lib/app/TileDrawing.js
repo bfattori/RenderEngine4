@@ -15,6 +15,7 @@
 export default class TileDrawing {
   static MAP_TYPES = ['platformer', 'overhead', 'isometric'];
 
+  #dragCanvas;
   #bgCanvas;
   #bgCtx;
   #canvas;
@@ -42,11 +43,14 @@ export default class TileDrawing {
   #selectionStroke = '#2f7bff';
   #hoverValidColor = 'rgba(64, 220, 96, 0.35)';
   #hoverInvalidColor = 'rgba(235, 64, 64, 0.40)';
+  #hoverMouseOverColor = 'rgba(139, 188, 255, 0.3)';
+
 
   constructor(mapEditor, canvas) {
     this.#editor = mapEditor;
     this.#canvas = canvas;
     this.#bgCanvas = new OffscreenCanvas(canvas.width, canvas.height);
+    this.#dragCanvas = document.createElement('canvas');
 
     this.#ctx = canvas.getContext('2d');
     this.#bgCtx = this.#bgCanvas.getContext('2d', { willReadFrequently: true });
@@ -92,8 +96,8 @@ export default class TileDrawing {
   }
 
   /** In-progress drag rectangle (cells), or null. */
-  setDragRegion(ctrlKey, region) {
-    this.#isCreateRun = ctrlKey;
+  setDragRegion(fillWithTiles, region) {
+    this.#isCreateRun = fillWithTiles;
     this.#dragRegion = region;
   }
 
@@ -101,9 +105,57 @@ export default class TileDrawing {
    * Hover shading while dragging a tile over the grid.
    * @param {Array<[number,number]>} cells cell coords
    * @param {boolean} valid whether the tile may be placed there
+   * @param {boolean} mouseOver whether mouse is over the selection
    */
-  setHover(cells, valid) {
-    this.#hover = cells && cells.length ? { cells, valid } : null;
+  setHover(cells, valid, mouseOver = false) {
+    this.#hover = cells && cells.length ? { cells, valid, mouseOver } : null;
+  }
+
+  get hover() {
+    return this.#hover;
+  }
+
+  genDragImage(world, worldWidth, worldHeight, dragCells, dragImage) {
+    // determine boundary
+    let tl = [Number.MAX_VALUE,Number.MAX_VALUE], br = [-100,-100];
+    dragCells.forEach(c => {
+      if (c[0] < tl[0]) tl[0] = c[0];
+      if (c[0] > br[0]) br[0] = c[0];
+
+      if (c[1] < tl[1]) tl[1] = c[1];
+      if (c[1] > br[1]) br[1] = c[1];
+    });
+
+    // create a canvas matching the current one
+    const [width, height] = this.pixelSize();
+    const o = this.#dragCanvas;
+    o.width = width;
+    o.height = height;
+    const ctx = o.getContext('2d', {alpha:true, willReadFrequently: true});
+
+    // only render the tiles being copied
+    let ourWorld = Array.from({ length: worldHeight }, () => new Array(worldWidth).fill(null));
+    dragCells.forEach(c => {
+      ourWorld[c[1]][c[0]] = world[c[1]][c[0]];
+    });
+    this.#drawOrthoTiles(ctx, ourWorld);
+
+    // get the screen coordinates of the cells
+    const [tw, th] = this.#tileSize;
+    const sTL = this.cellToScreen(tl[0], tl[1]);
+    const sBR = this.cellToScreen(br[0] + tw, br[1] + th);
+
+    // extract the image from the canvas
+    const x = sTL[0], y = sTL[1], w = sBR[0] - sTL[0], h = sBR[1] - sTL[1];
+    const imgData = ctx.getImageData(x,y,w,h);
+
+    // resize the canvas to just hold the image
+    o.width = w; o.height = h;
+    ctx.clearRect(0,0,w,h);
+    ctx.putImageData(imgData, 0, 0);
+    o.toBlob((data) => {
+      dragImage(URL.createObjectURL(data));
+    });
   }
 
   clearTransient() {
@@ -420,7 +472,7 @@ export default class TileDrawing {
       ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
     }
     if (this.#hover) {
-      const color = this.#hover.valid ? this.#hoverValidColor : this.#hoverInvalidColor;
+      const color = this.#hover.mouseOver ? this.#hoverMouseOverColor : (this.#hover.valid ? this.#hoverValidColor : this.#hoverInvalidColor);
       ctx.fillStyle = color;
       for (const [x, y] of this.#hover.cells) {
         const [px, py] = this.cellToScreen(x, y);
