@@ -14,7 +14,7 @@
 }
 
 .tm-dialog-content label span {
-  font-size: 12pt;
+  font-size: 10pt;
 }
 
 /* ------------------------------------------- */
@@ -87,16 +87,22 @@ div.world-options {
   height: 16px;
 }
 
-
-
 #tr-type {
+  display: inline-block;
+  width: 57px;
   font-weight: bold;
   color: rgb(252, 98, 98);
 }
 
 #tr-coords {
+  display: inline-block;
+  width: 100px;
   color: rgb(169, 169, 248);
-  margin-left: 10px;
+  margin-left: 4px;
+}
+
+#tr-event-id {
+  width: 160px;
 }
 
 #triggers-editor div.triggers-list {
@@ -122,18 +128,22 @@ div.world-options {
   background-color: #414161;
 }
 
+#triggers-editor table tr td {
+    font-size: 11px;
+}
+
 #triggers-editor table tr .actor {
-  width: 115px;
+  width: 70px;
   text-align: left;
 }
 
 #triggers-editor table tr .event {
-  width: 65px;
+  width: 55px;
   text-align: left;
 }
 
 #triggers-editor table tr .proximity {
-  width: 65px;
+  width: 50px;
   text-align: center;
 }
 
@@ -141,4 +151,33 @@ div.world-options {
   width: 185px;
   text-align: left;
   padding-left: 20px;
+}
+
+#triggers-editor table tr .ident {
+  width: 185px;
+  text-align: left;
+  padding-left: 20px;
+}
+
+#actors-editor table th {
+  background-color: #414161;
+}
+
+#actors-editor table tr td {
+    font-size: 11px;
+}
+
+#actors-editor table tr .actorClass {
+  width: 130px;
+  text-align: left;
+}
+
+#actors-editor table tr .actorName {
+  width: 130px;
+  text-align: left;
+}
+
+#actors-editor table tr .actorType {
+  width: 75px;
+  text-align: center;
 }

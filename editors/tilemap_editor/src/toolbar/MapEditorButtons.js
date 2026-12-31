@@ -206,7 +206,7 @@ class ActorsEditor extends EditorTool {
   }
 
   open() {
-    this.openEditor('Actors Editor');
+    this.openEditor('Actors Editor', 403, 465, [403, 1000], [403, 465]);
   }
 }
 

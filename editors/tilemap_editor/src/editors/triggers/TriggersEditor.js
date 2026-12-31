@@ -52,7 +52,7 @@ export default class TriggersEditor extends Editor {
       eventEl.appendChild(opt);
     });
 
-    this.#actorsEditor = this.tileMapEditor.getExternalEditor('actorsEd');
+    this.#actorsEditor = this.tileMapEditor.getExternalEditor('actorsConfig');
     const actorsEl = this.byId('tr-actors');
     this.#actorsEditor.actors.forEach((_, key) => {
       const opt = document.createElement('option');
@@ -99,10 +99,15 @@ export default class TriggersEditor extends Editor {
     tdSelection.classList.add('trigger-cell','trigger');
     tdSelection.textContent = this.#currentSelection;
 
+    const tdIdent = document.createElement('td');
+    tdIdent.classList.add('trigger-cell','ident');
+    tdIdent.textContent = this.byId('tr-event-id').value;
+
+    row.appendChild(tdSelection);
     row.appendChild(tdActor);
     row.appendChild(tdEvent);
     row.appendChild(tdProximity);
-    row.appendChild(tdSelection);
+    row.appendChild(tdIdent);
 
     this.byId('tr-triggers-table').appendChild(row);
   }

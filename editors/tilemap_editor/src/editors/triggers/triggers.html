@@ -3,7 +3,8 @@
     <label for="tr-actors">Actor: <select id="tr-actors"></select></label>
     <label for="tr-event">Event: <select id="tr-event"></select></label>
     <label for="tr-proximity">Proximity: <input id="tr-proximity" type="number" min="1" value="1" disabled> cells</label>
-    <label>Trigger: <span id="tr-type"></span><span id="tr-coords"></span><input type="hidden" id="tr-selection" readonly></label>
+    <label>Coords: <span id="tr-type"></span><span id="tr-coords"></span><input type="hidden" id="tr-selection" readonly></label>
+    <label for="tr-event-id">Ident: <input type="text" id="tr-event-id"></label>
   </div>
   <div class="panel triggers-list">
     <div class="section-title">Map Triggers</div>
@@ -11,10 +12,11 @@
       <table id="tr-triggers-table">
         <thead>
           <tr>
+            <th class="trigger">Coordinates</th>
             <th class="actor">Actor</th>
             <th class="event">Event</th>
-            <th class="proximity">Proximity</th>
-            <th class="trigger">Trigger</th>
+            <th class="proximity">Prox</th>
+            <th class="ident">Ident</th>
           </tr>
         </thead>
       </table>

@@ -1,9 +1,34 @@
 <div id="actors-editor">
   <div class="panel">
-    <div class="section-title">Actors</div>
+    <label for="act-type">Actor Type: <input list="act-actor-types" id="act-type" name="type">
+      <datalist id="act-actor-types">
+      </datalist>
+    </label>
+    <label for="act-class">Actor Class Name: <input type="text" id="act-class"></label>
+    <div class="r-align">
+      <button id="act-load" class="tertiary">Load Actor</button>
+    </div>
+    <div class="hidden">
+      <input type="file" id="act-load-file" accept="application/javascript" />
+    </div>
+
+  </div>
+  <div class="panel actors-list">
+    <div class="section-title">Loaded Actors</div>
+    <div class="scrollable-content">
+      <table id="act-actors-table">
+        <thead>
+          <tr>
+            <th class="actorClass">Class</th>
+            <th class="actorType">Type</th>
+            <th class="actorName">Name</th>
+          </tr>
+        </thead>
+      </table>
+    </div>
   </div>
   <div class="r-align">
-    <button id="wo-cancel" class="secondary">Cancel</button>
-    <button id="wo-save" class="primary">Save</button>
+    <button id="act-cancel" class="secondary">Cancel</button>
+    <button id="act-save" class="primary">Save</button>
   </div>
 </div>

@@ -169,11 +169,8 @@ export default class EditorConfig {
     });
   }
 
-  async storeExtConfig(id, config) {
-    const data = {
-      type: id
-    };
-    data[id] = config;
+  async storeExtConfig(id, data) {
+    data[EditorConfig.PRIMARY_KEY] = id;
     return new Promise((res, rej) => {
       const transaction = this.#getTransaction('readwrite');
       const result = transaction.put(data);
@@ -188,17 +185,17 @@ export default class EditorConfig {
 
   async getExtConfig(id) {
     return new Promise((res, rej) => {
-      const workspace = this.#getTransaction('readonly').get(id);
-      workspace.onsuccess = () => {
-        if (workspace.result) {
-          let workspaceConfig = structuredClone(workspace.result);
-          delete workspaceConfig[EditorConfig.PRIMARY_KEY];
-          res(workspaceConfig);
+      const extConfig = this.#getTransaction('readonly').get(id);
+      extConfig.onsuccess = () => {
+        if (extConfig.result) {
+          let config = structuredClone(extConfig.result);
+          delete config[EditorConfig.PRIMARY_KEY];
+          res(config);
         } else {
           rej();
         }
       }
-      workspace.onerror = (e) => rej(e);
+      extConfig.onerror = (e) => rej(e);
     });
   }
 
