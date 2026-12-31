@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>RenderEngine4 - Editors</title>
+  <link rel="stylesheet" href="../../src/re4.css">
+  <style>
+    div.test-description {
+      font-size: 9pt;
+      border: 1px solid gray;
+      box-shadow: 2px 5px 8px rgba(39, 1, 1, 0.4);
+      margin: 5px 0 15px 0;
+      padding: 8px;
+      width: 700px;
+    }
+
+    ul.tests {
+      list-style-type: none;
+    }
+
+    li a {
+      font-weight: bold;
+    }
+
+    div.notice {
+      border: 1px solid black;
+      margin: 5px;
+      padding: 8px;
+      position: fixed;
+      bottom: 5px;
+      background-color: white;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>RenderEngine4 - Editors</h1>
+  <ul class="tests">
+    <li><a href="./sprite_editor/index.html">Sprite Editor</a>
+      <div class="test-description">
+        <p>The sprite editor is a tool like many other sprite editing tools out there. It has
+        per-pixel editing, frame management, a sprite sheet editor, and several
+        built-in tools for pixel manipulation. The editor workspace is auto-saved to
+        IndexedDB in the browser to preserve your work, and can be exported &
+        imported from files.</p>
+        <h3>Features</h3>
+        <ul>
+          <li>Pixel-scale editing: paint, erase, fill, pixel shift, mirror, and rotate</li>
+          <li>Tool options for variable functionality: smudge, blend, mirror paint, and more</li>
+          <li>Image and Colorspace Filters: <em>blur, sharpen, posterize, brightness, color temperature, exposure, and more</em></li>
+          <li>Flexible cell sizing with standard defaults</li>
+          <li>Workspace organizer: reorder and group frames into animation states</li>
+          <li>Edit frames with layers: reorder, flatten, hide, and change transparency</li>
+          <li>Color palettes with swatch management and color generation</li>
+          <li>Undo/redo history <em>per sprite</em></li>
+          <li>Onion-skinning for frame-by-frame animation</li>
+          <li>A sprite sheet editor that can be used with RenderEngine4 <code>SpriteSheet</code> assets</li>
+          <li>Auto-layout and sprite snapping in the sheet editor</li>
+          <li>Configurable auto-save for workspace peace of mind</li>
+          <li>Export and import entire workspaces for backing up or to share with others</li>
+        </ul>
+      </div>
+    </li>
+    <li><a href="./tilemap_editor/index.html">TileMap Editor</a>
+      <div class="test-description">
+        <p>A sprite-based tile map layout editor for creating tile-based worlds. The editor supports both orthographic
+        and isometric layout of the tiles in the grid. With orthographic layout, there are distinct tools supporting both the
+        <code>Overhead</code> and <code>Platformer</code> types. For isometric layouts, there are tools supporting <code>Flatmap</code>
+        and <code>Heightmap</code> types. Lay out tiles from your own <code>TileSheet</code>s and <code>SpriteSheet</code>s into a
+        grid you define. The world can be larger than the viewport allowing for large maps.</p>
+        <h3>Triggers, Actors, States, &amp; Scripting</h3>
+        <ul>
+          <li><b>Triggers</b><p><code>Triggers</code> are a single tile or a region of tiles that are used to fire events when <code>Actors</code>
+            interact with them. Interaction is anything from entering and exiting the trigger, to being within a proximal distance from it.</p></li>
+          <li><b>Actors</b><p>Supporting your game can be difficult when the map editor knows nothing about it. Load <code>Actors</code>
+            (classes) from your game and interact with them via scripting and states. <code>Actors</code> define the live objects in your maps,
+            from players to enemies, NPC's and even items.</p></li>
+          <li><b>States</b><p><code>States</code> are...</p></li>
+          <li><b>Scripting</b><p>A map is just a picture without knowing  </p></li>
+        </ul>
+        </p>
+        <p></p>
+        <p></p>
+      </div>
+    </li>
+  </ul>
+  <div style="height: 50px;">&nbsp;</div>
+  <div class="notice">&copy;2026 - Brett Fattori, All rights reserved. Licensed with the <a
+      href="https://www.gnu.org/licenses/gpl-3.0.html"><code>GNU General Public License v3.0 or Later (GPL-3.0)</code></a>
+  </div>
+</body>
+
+</html>

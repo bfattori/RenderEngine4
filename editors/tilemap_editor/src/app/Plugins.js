@@ -1,6 +1,3 @@
-// The editor grid
-import MapEditor from './MapEditor.js';
-
 /* --- Default Buttons Added to the toolbar --- */
 import DefaultToolbarButton from '../toolbar/DefaultToolbarButton.js';
 

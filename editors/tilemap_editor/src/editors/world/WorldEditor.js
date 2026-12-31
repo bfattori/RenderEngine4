@@ -7,6 +7,10 @@ export default class WorldEditor extends Editor {
     return './editors/world/world.html';
   }
 
+  get id() {
+    return 'worldSettings';
+  }
+
   openEditor() {
     super.openEditor();
     this.byId('wo-save').addEventListener('click', () => this.saveAndClose());
@@ -26,11 +30,9 @@ export default class WorldEditor extends Editor {
       this.setBackgroundTile(tile ? JSON.parse(tile) : null);
     });
     this.byId('wo-clearBgTile').addEventListener('click', () => { this.clearBackgroundTile(); });
-    this.byId('wo-copyBlank').checked = this.configuration.copyEmptyTiles;
 
     Object.keys(this.configuration).forEach(key => {
-      if (key !== 'copyEmptyTiles')
-        this.byId(`wo-${key}`).value = this.configuration[key];
+      this.byId(`wo-${key}`).value = this.configuration[key];
     });
 
     if (this.configuration.backgroundTile)
@@ -76,17 +78,13 @@ export default class WorldEditor extends Editor {
           self.mapEditor.mapEditor[el] = newValue;
     });
 
-    const copyEmpty = this.byId('wo-copyBlank').checked;
-    self.mapEditor.mapEditor.copyEmpty = copyEmpty;
-    config['copyEmptyTiles'] = copyEmpty;
-
     config['backgroundTile'] = this.#backgroundTile;
     return config;
   }
 
   saveAndClose() {
     this.tileMapEditor.mapEditor.backgroundTile = this.#backgroundTile;
-    this.tileMapEditor.saveExtConfig('worldEd', this.#saveSettings());
+    this.tileMapEditor.saveExtConfig(this.id, this.#saveSettings());
     super.close();
   }
 }

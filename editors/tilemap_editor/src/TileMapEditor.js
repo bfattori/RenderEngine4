@@ -1,12 +1,12 @@
-import EditorConfig from './lib/app/EditorConfig.js';
-import MapEditor from './lib/app/MapEditor.js';
-import TileSheetBrowser from './lib/app/TileSheetBrowser.js';
-import WindowManager from './lib/app/WindowManager.js';
-import Plugins from './lib/app/Plugins.js';
-import DefaultToolbarButton from './lib/toolbar/DefaultToolbarButton.js';
+import EditorConfig from './app/EditorConfig.js';
+import MapEditor from './app/MapEditor.js';
+import TileSheetBrowser from './app/TileSheetBrowser.js';
+import WindowManager from './app/WindowManager.js';
+import Plugins from './app/Plugins.js';
 
 // toolbars
-import mapEditorButtons from './lib/toolbar/MapEditorButtons.js';
+import DefaultToolbarButton from './toolbar/DefaultToolbarButton.js';
+import mapEditorButtons from './toolbar/MapEditorButtons.js';
 
 export default class TileMapEditor {
   static #instance = null;
@@ -33,8 +33,11 @@ export default class TileMapEditor {
   }
 
   static start(editorEl, browserEl, windowsEl, editorBaseURL = null) {
-    if (editorBaseURL !== null)
-      TileMapEditor.#editorUrl = editorBaseURL;
+    if (editorBaseURL !== null) {
+      const base = '/editors/tilemap_editor';
+      const ind = editorBaseURL.indexOf(base);
+      TileMapEditor.#editorUrl = `${editorBaseURL.substring(0, ind + base.length)}/`;
+    }
 
     if (TileMapEditor.#instance === null)
       TileMapEditor.#instance = new TileMapEditor(editorEl, browserEl, windowsEl);
@@ -73,11 +76,11 @@ export default class TileMapEditor {
   }
 
   getLibUrl(url) {
-    return `${TileMapEditor.editorUrl}src/lib/${url}`;
+    return `${TileMapEditor.editorUrl}src/${url}`;
   }
 
   get libUrl() {
-    return `${TileMapEditor.editorUrl}src/lib/`;
+    return `${TileMapEditor.editorUrl}src/`;
   }
 
   getSrcUrl(url) {

@@ -5,6 +5,10 @@ export default class ScriptEditor extends Editor {
     return './editors/scripting/scripting.html';
   }
 
+  get id() {
+    return 'scriptingConfig';
+  }
+
   set configuration(config) {
     // Object.keys(config).forEach(key => {
     //   this.byId(`tr-${key}`).value = config[key];
@@ -44,5 +48,9 @@ export default class ScriptEditor extends Editor {
 
     // this.byId('wo-backgroundTile').addEventListener('drop', (e) => { this.setBackgroundTile(JSON.parse(e.dataTransfer.getData('application/x-tilemap-tile'))); });
     // this.byId('wo-clearBgTile').addEventListener('click', () => { this.clearBackgroundTile(); });
+  }
+
+  save() {
+    this.tileMapEditor.saveExtConfig(this.id, {});
   }
 }

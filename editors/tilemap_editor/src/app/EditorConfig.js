@@ -171,7 +171,7 @@ export default class EditorConfig {
 
   async storeExtConfig(id, config) {
     const data = {
-      type: EditorConfig.TYPE_EXT_CONFIG
+      type: id
     };
     data[id] = config;
     return new Promise((res, rej) => {
@@ -188,12 +188,12 @@ export default class EditorConfig {
 
   async getExtConfig(id) {
     return new Promise((res, rej) => {
-      const workspace = this.#getTransaction('readonly').get(EditorConfig.TYPE_EXT_CONFIG);
+      const workspace = this.#getTransaction('readonly').get(id);
       workspace.onsuccess = () => {
         if (workspace.result) {
           let workspaceConfig = structuredClone(workspace.result);
           delete workspaceConfig[EditorConfig.PRIMARY_KEY];
-          res(workspaceConfig[id]);
+          res(workspaceConfig);
         } else {
           rej();
         }

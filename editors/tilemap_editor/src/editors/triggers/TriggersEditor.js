@@ -10,6 +10,10 @@ export default class TriggersEditor extends Editor {
     return './editors/triggers/triggers.html';
   }
 
+  get id() {
+    return 'triggersConfig';
+  }
+
   set configuration(config) {
     // Object.keys(config).forEach(key => {
     //   this.byId(`tr-${key}`).value = config[key];
@@ -112,5 +116,9 @@ export default class TriggersEditor extends Editor {
       this.byId('tr-type').textContent = type.toUpperCase();
       this.byId('tr-coords').textContent = selectionStr;
     }
+  }
+
+  save() {
+    this.tileMapEditor.saveExtConfig(this.id, {});
   }
 }

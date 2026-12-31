@@ -65,13 +65,42 @@ class EditorTool extends DefaultToolbarButton {
   }
 }
 
-class WorldEditor extends EditorTool {
+class EditorSettings extends EditorTool {
   constructor() {
-    super('worldEd', 'World Configuration');
+    super('editorCfg', 'Editor Settings');
   }
 
   get id() {
-    return 'worldEd';
+    return 'editorSettings';
+  }
+
+  get classFile() {
+    return './editors/mapeditor/Settings.js';
+  }
+
+  get icon() {
+    return super.icon + 'settings.png';
+  }
+
+  get options() {
+    return {
+      hotkey: 'Tab',
+      momentary: true
+    };
+  }
+
+  open() {
+    this.openEditor('Editor Settings', 340, 465, [340, 465]);
+  }
+}
+
+class WorldEditor extends EditorTool {
+  constructor() {
+    super('worldEd', 'World Settings');
+  }
+
+  get id() {
+    return 'worldSettings';
   }
 
   get classFile() {
@@ -90,7 +119,7 @@ class WorldEditor extends EditorTool {
   }
 
   open() {
-    this.openEditor('World Configuration', 340, 465, [340, 465]);
+    this.openEditor('World Settings', 340, 435, [340, 435]);
   }
 }
 
@@ -100,7 +129,7 @@ class TriggersEditor extends EditorTool {
   }
 
   get id() {
-    return 'triggerEd';
+    return 'triggersConfig';
   }
 
   get classFile() {
@@ -129,7 +158,7 @@ class StatesEditor extends EditorTool {
   }
 
   get id() {
-    return 'statesEd';
+    return 'statesEditor';
   }
 
   get classFile() {
@@ -158,7 +187,7 @@ class ActorsEditor extends EditorTool {
   }
 
   get id() {
-    return 'actorsEd';
+    return 'actorsConfig';
   }
 
   get classFile() {
@@ -187,7 +216,7 @@ class ScriptingEditor extends EditorTool {
   }
 
   get id() {
-    return 'scriptingEd';
+    return 'scriptingConfig';
   }
 
   get classFile() {
@@ -350,7 +379,7 @@ class LoadMapTool extends DefaultToolbarButton {
 
 class ZoomInTool extends DefaultToolbarButton {
   constructor() {
-    super('ZoomIn', 'Increase magnification');
+    super('ZoomIn', 'Zoom In');
   }
 
   get icon() {
@@ -379,7 +408,7 @@ class ZoomInTool extends DefaultToolbarButton {
 
 class ZoomOutTool extends DefaultToolbarButton {
   constructor() {
-    super('ZoomOut', 'Decrease magnification');
+    super('ZoomOut', 'Zoom Out');
   }
 
   get icon() {
@@ -408,7 +437,7 @@ class ZoomOutTool extends DefaultToolbarButton {
 
 class FitToWindowTool extends DefaultToolbarButton {
   constructor() {
-    super('FitZoom', 'Fit map to window');
+    super('FitZoom', 'Zoom to Fit');
   }
 
   get icon() {
@@ -466,12 +495,14 @@ const mapEditorButtons = () => {
     new NewMapTool(), new LoadMapTool(), new SaveMapTool(),
     //{ spacer: 10 },
     //new UndoTool(), new RedoTool(),
+    { spacer: 30 },
+    new EditorSettings(), new WorldEditor(),
+    { spacer: 5},
+    new ActorsEditor(), new TriggersEditor(), new StatesEditor(), new ScriptingEditor(),
+    { spacer: 30 },
+    new RotateTool(),
     { spacer: 20 },
-    new WorldEditor(), new TriggersEditor(), new StatesEditor(), new ActorsEditor(), new ScriptingEditor(),
-    { spacer: 15 },
-    new ZoomInTool(), new ZoomOutTool(), new FitToWindowTool(),
-    { spacer: 20 },
-    new RotateTool()
+    new ZoomInTool(), new ZoomOutTool(), new FitToWindowTool()
   );
 };
 

@@ -1,4 +1,4 @@
-import TileMapEditor from '../../TileMapEditor.js';
+import TileMapEditor from '../TileMapEditor.js';
 
 export default class Util {
 
