@@ -54,7 +54,7 @@ export default class Grid {
   #cellContents = [];
   #foregroundColor = 'rgba(255,255,255,1)';
   #backgroundColor = 'rgba(0,0,0,0)';
-  
+
   // ---- canvas & preview -----------------------------------------------
   #canvas = null;
   #ctx = null;
@@ -191,7 +191,10 @@ export default class Grid {
   }
 
   setContentArray(array) {
-    this.#cellContents = array;
+    if (array)
+      this.#cellContents = array;
+    else
+      this.clear();
     this.#redraw(false);
   }
 
@@ -263,7 +266,7 @@ export default class Grid {
 
   async setPreviousOnionSkin(skin) {
     this.#skinPrev = skin ? await createImageBitmap(skin) : null;
-  }  
+  }
 
   async setNextOnionSkin(skin) {
     this.#skinNext = skin ? await createImageBitmap(skin) : null;
@@ -336,6 +339,7 @@ export default class Grid {
    * @returns {Array<Array<string>>} - A 2D array of color strings representing the source contents
    */
   getContentArrayFrom(source) {
+    if (!source) return null;
     let imgData = source;
     let contentArray = Array.from({ length: this.#cellsY }, () =>
       new Array(this.#cellsX).fill(Grid.BACKGROUND_COLOR)
@@ -371,7 +375,7 @@ export default class Grid {
         );
       }
     }
-    
+
     return contentArray;
   }
 
@@ -533,7 +537,7 @@ export default class Grid {
     }
 
     if (this.nextOnionSkin) {
-      sCtx.clearRect(0,0,canvas.width,canvas.height);        
+      sCtx.clearRect(0,0,canvas.width,canvas.height);
       sCtx.save();
       sCtx.drawImage(this.nextOnionSkin, 0, 0, this.#gridWidth, this.#gridHeight);
       sCtx.globalCompositeOperation = 'source-atop';
@@ -956,7 +960,7 @@ export default class Grid {
     while (i < contents.length) {
       const len = contents[i];
       const pix = contents[i + 1];
-      
+
       elr.fill(pix === 0 ? this.#backgroundColor : ColorUtil.Int32ToRgba(pix), i, len);
       i += 2;
     }

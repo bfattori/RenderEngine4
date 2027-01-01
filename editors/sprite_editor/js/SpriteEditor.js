@@ -17,6 +17,9 @@ import LayersOrganizer from './lib/app/LayersOrganizer.js';
 export default class SpriteEditor {
   static #instance = null;
 
+  // lean purple - I hate pure white as the default
+  static #defaultForegroundColor = 'rgba(130,18,201,0.8)';
+
   #previewCtx;
   #previewEl;
   #editorEl;
@@ -240,7 +243,7 @@ export default class SpriteEditor {
       await this.restoreWorkspace();
     } else {
       // force an initial palette entry of the foreground color
-      this.#setForegroundColor(document.getElementById('fg').value, document.getElementById('fg-alpha').value);
+      this.#setForegroundColor(SpriteEditor.#defaultForegroundColor);
 
       // add an empty frame
       this.#organizer.addTrackItem();
@@ -254,7 +257,8 @@ export default class SpriteEditor {
       setTimeout(async () => await this.saveWorkspace(), (settings.autoSaveInterval * 1000));
 
     setTimeout(() => {
-      this.#organizer.firstTrackItem.selected = true;
+      if (this.#organizer.firstTrackItem)
+        this.#organizer.firstTrackItem.selected = true;
       this.refreshPreview();
     }, 50);
     this.#fileSystem.initialized = true;
